@@ -17,3 +17,11 @@ jobs:
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/pass-nutrition-ui.mjs
+
+      - name: Upload mobile nutrition preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nutrition-preview-screenshots
+          path: screenshots/nutrition-preview/
+          if-no-files-found: ignore
