@@ -1197,8 +1197,7 @@ const CLINIC_SPECIES_GROUPS=[
 const CLINIC_CAPABILITIES=[['general','일반 진료'],['surgery','수술'],['inpatient','입원'],['emergency','응급 진료']];
 const CLINIC_BOOKING_FIELDS=[['firstVisit','초진 예약'],['followUp','재진 예약'],['sameDay','당일 예약'],
  ['walkIn','예약 없이 방문'],['reservationPriority','예약 환자 우선']];
-const CLINIC_CARE_FIELDS=[['outpatient24','24시간 외래 진료'],['nightEmergency','야간 응급 진료'],
- ['exoticWard','특수동물 독립 입원실'],['transfer','전원 연계']];
+const CLINIC_CARE_FIELDS=[["outpatient24","24시간 외래 진료"],["emergency24","24시간 응급진료"],["nightEmergency","야간 응급 진료"],["catWaitingRoom","고양이 분리 대기실"],["catTreatmentRoom","고양이 분리 처치실"],["exoticWard","특수동물 독립 입원실"],["temperatureManagement","온도 관리"],["humidityManagement","습도 관리"],["uvb","UVB 설비"],["transfer","전원 연계"]];
 const CLINIC_INTAKE_LABELS={
  purpose:'방문 목적',onset:'증상 발생 시점',appetite:'식욕 변화',activity:'활동량 변화',stool:'배변 변화',
  history:'기존 질환 및 복용약',environment:'사육환경',change:'이전 진료 이후 증상 변화',improved:'개선 여부',
@@ -1233,7 +1232,7 @@ function hiKeywordEvidenceCard(r,i){
 const HI_CARE_FIELDS=[
  ['inpatient','입원',[['available','가능'],['unavailable','불가'],['unknown','미확인']]],
  ['nightVet','야간 수의사',[['resident','상주'],['oncall','당직 호출'],['none','비상주'],['unknown','미확인']]],
- ['nightStaff','야간 관리 인력',[['resident','상주'],['none','비상주'],['unknown','미확인']]],
+ ['nightStaff','야간 테크니션',[['resident','상주'],['none','비상주'],['unknown','미확인']]],
  ['care24','24시간 입원 관리',[['available','가능'],['unavailable','불가'],['unknown','미확인']]],
  ['monitoring','입원환자 모니터링',[['continuous','상시 관찰'],['periodic','주기적 확인'],['other','기타'],['unknown','미확인']]],
  ['catWard','고양이 분리 입원실',[['operated','운영'],['not_operated','미운영'],['unknown','미확인']]],
@@ -1251,7 +1250,7 @@ function hiClinicExtension(p){
   +fields(CLINIC_BOOKING_FIELDS)+select('electronicIntake','전자문진 받기',profile.electronicIntake,[['available','사용'],['unavailable','사용 안 함']])
   +'</div>'+input('bookingNote','병원별 예약 안내',300)+'</details>'
   +'<details class="hi-clinic-section"><summary>외래·응급 및 입원 정보</summary><div class="hi-care-grid">'
-  +fields([...CLINIC_CARE_FIELDS,['generalCare','일반 진료']])+'</div>'+input('intensiveHours','야간 입원 환자 집중 관리 시간',80)+'</details>'
+  +fields([...CLINIC_CARE_FIELDS,['generalCare','일반 진료']])+'</div>'+input('intensiveHours','야간 입원 환자 집중 관리 시간',80)+input('careEvidence','입원·야간 관리 근거',300)+input('careSourceUrl','입원·야간 관리 출처 URL',300)+'</details>'
   +'<details class="hi-clinic-section"><summary>특수동물 종별 진료</summary>'+CLINIC_SPECIES_GROUPS.map(([group,species])=>
    '<h4>'+e(group)+'</h4>'+species.map(animal=>'<details><summary>'+e(animal)+'</summary><div class="hi-care-grid">'
     +CLINIC_CAPABILITIES.map(([key,label])=>select(animal+':'+key,label,profile.species?.[animal]?.[key])).join('')
@@ -1582,6 +1581,7 @@ if(id==='hospital-care'){
  payload.extension=Object.fromEntries([...CLINIC_BOOKING_FIELDS,...CLINIC_CARE_FIELDS,['electronicIntake'],['generalCare']].map(([key])=>[key,val(d[key])||'unknown']));
  payload.extension.bookingNote=val(d.bookingNote);
  payload.extension.intensiveHours=val(d.intensiveHours);
+ payload.extension.careEvidence=val(d.careEvidence);payload.extension.careSourceUrl=val(d.careSourceUrl);
  payload.extension.species=Object.fromEntries(CLINIC_SPECIES_GROUPS.flatMap(([,animals])=>animals.map(animal=>
   [animal,Object.fromEntries(CLINIC_CAPABILITIES.map(([key])=>[key,val(d[animal+':'+key])||'unknown']))])));
  payload.nightVetHours=val(d.nightVetHours);payload.checkInterval=val(d.checkInterval);payload.monitoringNote=val(d.monitoringNote);
