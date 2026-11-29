@@ -3934,7 +3934,7 @@ const CLINIC_SPECIES_GROUPS=[
 const CLINIC_CAPABILITIES=[['general','일반 진료'],['surgery','수술'],['inpatient','입원'],['emergency','응급 진료']];
 const CLINIC_BOOKING_FIELDS=[['firstVisit','초진 예약'],['followUp','재진 예약'],['sameDay','당일 예약'],
  ['walkIn','예약 없이 방문'],['reservationPriority','예약 환자 우선']];
-const CLINIC_CARE_FIELDS=[["outpatient24","24시간 외래 진료"],["emergency24","24시간 응급진료"],["nightEmergency","야간 응급 진료"],["catWaitingRoom","고양이 분리 대기실"],["catTreatmentRoom","고양이 분리 처치실"],["exoticWard","특수동물 독립 입원실"],["temperatureManagement","온도 관리"],["humidityManagement","습도 관리"],["uvb","UVB 설비"],["transfer","전원 연계"]];
+const CLINIC_CARE_FIELDS=[["outpatient24","24시간 외래 진료"],["emergency24","24시간 응급진료"],["nightEmergency","야간 응급 진료"],["catWaitingRoom","고양이 분리 대기실"],["catTreatmentRoom","고양이 분리 처치실"],["catExamRoom","고양이 분리 진료실"],["criticalCare","중환자 집중 관리"],["exoticWard","특수동물 독립 입원실"],["temperatureManagement","온도 관리"],["humidityManagement","습도 관리"],["uvb","UVB 설비"],["transfer","전원 연계"]];
 const CLINIC_INTAKE_LABELS={
  purpose:'방문 목적',onset:'증상 발생 시점',appetite:'식욕 변화',activity:'활동량 변화',stool:'배변 변화',
  history:'기존 질환 및 복용약',environment:'사육환경',change:'이전 진료 이후 증상 변화',improved:'개선 여부',
@@ -4174,11 +4174,11 @@ async function zenoLoadPublicHospitalSettings(){
 const ZENO_CARE_ZENO_CHECKED={
  pub008:{fields:{outpatient24:'unavailable'},checkedAt:'2026-11-29',evidence:'병원 공식 홈페이지 https://dkanimalhospital.imweb.me/ : 진료시간 09:30–19:30, 일요일 휴무. 입원 및 야간 인력은 미확인'},
  pub027:{fields:{outpatient24:'unavailable',emergency24:'available',inpatient:'available'},checkedAt:'2026-11-29',evidence:'병원 공식 진료 안내 https://www.cbuanimal.co.kr/?pg_idx=128 : 정상진료와 별도로 365일 24시간 응급진료. 공식 응급진료 안내 https://www.cbuanimal.co.kr/?pg_idx=110&spg_idx=111 : 응급진료 후 입원 경과 관찰. 야간 인력 및 24시간 입원 관리는 미확인'},
- cj24:{fields:{nightVet:'resident',nightStaff:'none'},userFields:['nightVet','nightStaff'],nightOutpatient:'가능',checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 야간 수의사 상주, 야간 진료 가능, 야간 테크니션 비상주'},
- pub007:{fields:{nightVet:'resident',nightStaff:'resident',emergency24:'available'},userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주'}, 
- pub028:{fields:{inpatient:'available',catWard:'operated'},recheck:['inpatient','catWard'],checkedAt:'2026-11-29',evidence:'외부 병원 소개 핏펫 https://hospital.fitpetmall.com/hospitals/5965 : 고양이 전용 처치·입원실 안내(개원 당시 소개, 현재 운영 여부 병원 전화 확인 필요)'},
- naeum:{fields:{inpatient:'available',catWard:'operated',nightVet:'resident',outpatient24:'unavailable'},userFields:['nightVet','outpatient24'],outpatientHours:'09:30~24:00',intensiveHours:'00:00~09:30',checkedAt:'2026-11-29',userEvidence:'사용자 제공 정보: 야간 수의사 상주, 외래 09:30~24:00, 00:00~09:30 입원환자 집중 관리, 야간 테크니션 미확인',evidence:'병원 공식 고양이센터 안내 https://naeumamc.co.kr/cat/ : 고양이 전용 입원실 운영 안내'},
- pub038:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'resident',care24:'available',icu:'operated'},checkedAt:'2026-11-27',evidence:'병원 공식 인스타그램 @kamc_1988 소개 및 진료·예약 안내 캡처: 24시간 수의사·동물보건사 상주, 중환자케어센터(24시간 집중입원관리) 운영'},
+ cj24:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'none',nightEmergency:'available'},userFields:['inpatient','nightVet','nightStaff','nightEmergency'],nightOutpatient:'가능',checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 야간 수의사 상주, 야간 진료 가능, 야간 테크니션 비상주 · 입원 가능, 야간 응급진료 가능'},
+ pub007:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'resident',emergency24:'available'},userFields:['inpatient','nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주 · 입원 가능'}, 
+ pub028:{fields:{inpatient:'available',catWard:'operated',nightVet:'none',catWaitingRoom:'available',catExamRoom:'available',catTreatmentRoom:'available'},userFields:['inpatient','nightVet'],certificationNote:'금등급 조건 충족 안내; 실제 인증 및 유효기간 미검증',userEvidence:'2026-11-29 사용자 직접 조사: 입원 가능, 야간 수의사 비상주',checkedAt:'2026-11-29',evidence:'외부 병원 소개 핏펫 https://hospital.fitpetmall.com/hospitals/5965 : 고양이 전용 처치·입원실 안내(개원 당시 소개, 현재 운영 여부 병원 전화 확인 필요) · 외부 소개 및 사용자 제공 시설 조사: 고양이 전용 대기실·진료실·처치실·입원실 안내; 현재 운영은 병원 문의 권장'},
+ naeum:{fields:{inpatient:'available',catWard:'operated',nightVet:'resident',outpatient24:'unavailable',care24:'available',criticalCare:'available'},userFields:['nightVet','outpatient24','care24','criticalCare'],outpatientHours:'09:30~24:00',intensiveHours:'00:00~09:30',checkedAt:'2026-11-29',userEvidence:'사용자 제공 정보: 야간 수의사 상주, 외래 09:30~24:00, 00:00~09:30 입원환자 집중 관리, 야간 테크니션 미확인, 중환자 집중 관리 및 24시간 집중 케어 가능',evidence:'병원 공식 고양이센터 안내 https://naeumamc.co.kr/cat/ : 고양이 전용 입원실 운영 안내 · 중환자 집중 관리 및 24시간 집중 케어 가능(사용자 조사)'},
+ pub038:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'resident',care24:'available',icu:'operated',criticalCare:'available'},checkedAt:'2026-11-27',evidence:'병원 공식 인스타그램 @kamc_1988 소개 및 진료·예약 안내 캡처: 24시간 수의사·동물보건사 상주, 중환자케어센터(24시간 집중입원관리) 운영 · 2026-11-29 사용자 조사 중환자 집중 관리 확인'},
  pub016:{fields:{inpatient:'available',catWard:'operated',nightSurgery:'available',nightVet:'resident',nightStaff:'resident',emergency24:'available'},recheck:['nightSurgery'],userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',userEvidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주',evidence:'병원 공식 홈페이지 https://www.24daomamc.com/internal-medicine/intro : 고양이·대형견·음압 격리 전문 입원 병동. 야간 응급수술: 2026-11-27 공식 인스타그램 @daom24_amc 안내 캡처, 현재 운영 여부 전화 확인 필요'},
  pub006:{fields:{inpatient:'available',catWard:'operated'},checkedAt:'2026-11-29',evidence:'병원 공식 시설 안내 https://dalamc.co.kr/facilities/ : 강아지·고양이 입원실 분리. 기존 2026-11-14 네이버 플레이스 입원 안내 유지'},
  tnd:{fields:{inpatient:'available'},checkedAt:'2026-11-15',evidence:'네이버 플레이스 병원 소개 · 처치실·입원실 분리 안내'},
@@ -4198,15 +4198,15 @@ const ZENO_CARE_ROWS=[
  ['nightSurgery','야간 응급수술',{available:'가능',unavailable:'불가'}],
  ...CLINIC_CARE_FIELDS.map(([key,label])=>[key,label,{available:'가능',unavailable:'불가'}])
 ];
-const ZENO_CARE_FILTERS=['입원 가능','야간 수의사 상주','24시간 입원 관리','고양이 분리 입원실','중환자실(ICU)','야간 테크니션 상주',...CLINIC_CARE_FIELDS.map(([,label])=>label)];
+const ZENO_CARE_FILTERS=['입원 가능','야간 수의사 상주','24시간 입원 관리','고양이 분리 입원실','중환자실(ICU)','야간 테크니션 상주',...CLINIC_CARE_FIELDS.filter(([key])=>!['outpatient24','catWaitingRoom','catTreatmentRoom','catExamRoom','transfer'].includes(key)).map(([,label])=>label)];
 const ZENO_CARE_FILTER_TEST={
  '입원 가능':p=>p.inpatient.value==='available',
  '야간 수의사 상주':p=>p.nightVet.value==='resident',
- '24시간 입원 관리':p=>p.care24.value==='available',
- '고양이 분리 입원실':p=>p.catWard.value==='operated',
- '중환자실(ICU)':p=>p.icu.value==='operated',
+ '24시간 입원 관리':p=>p.inpatient.value!=='unavailable'&&p.care24.value==='available',
+ '고양이 분리 입원실':p=>p.inpatient.value!=='unavailable'&&p.catWard.value==='operated',
+ '중환자실(ICU)':p=>p.inpatient.value!=='unavailable'&&p.icu.value==='operated',
  '야간 테크니션 상주':p=>p.nightStaff.value==='resident',
- ...Object.fromEntries(CLINIC_CARE_FIELDS.map(([key,label])=>[label,p=>p[key].value==='available']))
+ ...Object.fromEntries(CLINIC_CARE_FIELDS.map(([key,label])=>[label,p=>p[key].value==='available'&&(!['criticalCare','exoticWard','temperatureManagement','humidityManagement','uvb'].includes(key)||p.inpatient.value!=='unavailable')]))
 };
 function zenoCareProfile(h){
  const registered=(state.hospitalCare||{})[h&&h.id]||null,checked=ZENO_CARE_ZENO_CHECKED[h&&h.id]||null;
@@ -4244,52 +4244,44 @@ function zenoCareValue(p,key){
 function zenoCareRow(label,text){
  return '<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd class="'+(/^(확인 필요|재확인 필요|미확인)/.test(text)?'is-unknown':'')+'">'+e(text)+'</dd></div>';
 }
-function zenoCareHoursDetail(h){
- const p=zenoCareProfile(h);
- const rows=[zenoCareRow('24시간 외래 진료',zenoCareValue(p,'outpatient24'))];
- if(p.checked?.outpatientHours)rows.push(zenoCareRow('외래 진료시간',p.checked.outpatientHours));
- if(p.checked?.nightOutpatient)rows.push(zenoCareRow('야간 외래 진료',p.checked.nightOutpatient));
- return '<dl class="zeno-care-list">'+rows.join('')+'</dl>';
+function zenoCareDetail(h){
+ const p=zenoCareProfile(h),reg=p.registered||{},exoticAnimals=zenoExoticSearchAnimals(h);
+ const hasExotic=exoticAnimals.length>0,hasReptile=CLINIC_SPECIES_GROUPS.find(([group])=>group==='파충류')[1].some(species=>exoticAnimals.includes(species));
+ const inpatientKeys=['care24','monitoring','catWard','icu','criticalCare','exoticWard','temperatureManagement','humidityManagement','uvb'];
+ const row=(label,value)=>'<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd>'+e(value)+'</dd></div>';
+ const rows=[];
+ for(const [key,label,labels] of ZENO_CARE_ROWS){
+  if(['outpatient24','catWaitingRoom','catTreatmentRoom','catExamRoom','transfer','emergency24','nightEmergency'].includes(key))continue;
+  if(p.inpatient.value==='unavailable'&&inpatientKeys.includes(key))continue;
+  if(key==='uvb'&&!hasReptile||['exoticWard','temperatureManagement','humidityManagement'].includes(key)&&!hasExotic)continue;
+  const cell=p[key];
+  const displayLabel=({inpatient:'입원 가능 여부',nightVet:'야간 수의사 상주',nightStaff:'야간 테크니션 상주',monitoring:'입원환자 확인 주기',exoticWard:'특수동물 분리 입원실',uvb:'UV램프(UVB)'})[key]||label;
+  if(key==='inpatient'&&cell.value==='unknown'){rows.push(row('입원 가능 여부','문의'));continue}
+  if(key==='monitoring'&&p.inpatient.value==='available'&&reg.checkInterval){rows.push(row(displayLabel,[labels[cell.value],cell.value==='other'?reg.monitoringNote:'',reg.checkInterval].filter(Boolean).join(' · ')));continue}
+  if(cell.value==='unknown')continue;
+  let value=labels[cell.value];
+  if(key==='nightVet'&&['resident','oncall'].includes(cell.value)&&reg.nightVetHours)value+=' · '+reg.nightVetHours;
+  if(key==='monitoring'&&cell.value==='other'&&reg.monitoringNote)value+=' · '+reg.monitoringNote;
+  rows.push(row(displayLabel,value));
+ }
+ if(p.emergency24.value==='available')rows.push(row('야간 응급진료','24시간 가능'));
+ else if(p.nightEmergency.value!=='unknown')rows.push(row('야간 응급진료',p.nightEmergency.value==='available'?'가능':'불가'));
+ const intensive=p.checked?.intensiveHours||clinicProfile(h).intensiveHours;
+ if(p.inpatient.value!=='unavailable'&&intensive&&!(p.checked?.intensiveHours&&clinicProfile(h).intensiveHours&&p.checked.intensiveHours!==clinicProfile(h).intensiveHours))rows.push(row('야간 입원 집중 관리 시간',intensive));
+ const call=h.phone?'<a class="zeno-care-call" href="tel:'+e(h.phone)+'">전화로 확인하기</a>':'';
+ return '<section class="section zeno-care-section" aria-labelledby="zeno-care-title-'+e(h.id)+'"><h3 id="zeno-care-title-'+e(h.id)+'">입원·야간 관리</h3><dl class="zeno-care-list">'+rows.join('')+'</dl><p class="zeno-care-note">입원 및 응급 수용 상황은 바뀔 수 있으니 방문 전 전화로 확인해 주세요.</p>'+call+'</section>';
 }
 function zenoCareFacilityDetail(h){
  const p=zenoCareProfile(h);
- return '<section class="section"><h3>병원 시설 정보</h3><dl class="zeno-care-list">'+zenoCareRow('고양이 분리 처치실',zenoCareValue(p,'catTreatmentRoom'))+'</dl></section>';
+ const rows=[['catWaitingRoom','고양이 전용 대기실'],['catExamRoom','고양이 전용 진료실'],['catTreatmentRoom','고양이 전용 처치실']].filter(([key])=>p[key].value!=='unknown').map(([key,label])=>'<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd>'+e(p[key].value==='available'?'운영':'미운영')+'</dd></div>');
+ return rows.length?'<section class="section"><h3>병원 시설 정보</h3><dl class="zeno-care-list">'+rows.join('')+'</dl></section>':'';
 }
-function zenoCareDetail(h){
- const p=zenoCareProfile(h),reg=p.registered||{};
- const exoticAnimals=zenoExoticSearchAnimals(h);
- const hasExotic=exoticAnimals.length>0;
- const hasReptile=CLINIC_SPECIES_GROUPS.find(([group])=>group==='파충류')[1].some(species=>exoticAnimals.includes(species));
- const row=(key,label)=>zenoCareRow(label,zenoCareValue(p,key));
- const monitoring=zenoCareValue(p,'monitoring');
- const interval=reg.checkInterval||'확인 필요';
- const night=zenoCareValue(p,'nightEmergency'),allDay=zenoCareValue(p,'emergency24');
- const emergency=p.emergency24.value==='available'&&p.nightEmergency.value==='unknown'&&p.nightEmergency.status!=='재확인 필요'?'24시간 응급진료 가능':night+' · 24시간 응급진료 '+allDay;
- const rows=[
-  row('inpatient','입원 가능 여부'),row('care24','24시간 입원 관리'),
-  row('nightVet','야간 수의사 상주'),row('nightStaff','야간 테크니션 상주'),
-  zenoCareRow('입원환자 확인 주기',interval+(monitoring==='확인 필요'?'':' · '+monitoring)),
-  row('catWard','고양이 분리 입원실'),row('icu','중환자실(ICU)'),
-  zenoCareRow('야간 응급진료',emergency),row('nightSurgery','야간 응급수술')
- ];
- const checkedHours=p.checked?.intensiveHours,registeredHours=clinicProfile(h).intensiveHours;
- if(checkedHours||registeredHours)rows.push(zenoCareRow('야간 입원 집중 관리 시간',checkedHours&&registeredHours&&checkedHours!==registeredHours?'재확인 필요 · 기존 '+checkedHours+' / 병원 등록 '+registeredHours:checkedHours||registeredHours));
- if(hasExotic){
-  rows.push(row('exoticWard','특수동물 분리 입원실'),row('temperatureManagement','온도 관리'),row('humidityManagement','습도 관리'));
-  if(hasReptile)rows.push(row('uvb','UV램프(UVB)'));
- }
- const sources=[];
- if(reg.updatedAt||reg.extension||ZENO_CARE_ROWS.some(([key])=>p[key].hospital))sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
- if(ZENO_CARE_ROWS.some(([key])=>p[key].source==='zeno'||p[key].research?.source==='zeno')){
-  const evidence=String(p.checked?.evidence||'').replace(/\([^)]*전원[^)]*\)/g,'');
-  sources.push('ZENO 확인 · '+zenoCareDate(p.checked?.checkedAt)+' 확인'+(evidence&&!evidence.includes('사용자 제공 정보')?' · '+evidence:''));
- }
- if(reg.extension?.careEvidence&&!reg.extension.careEvidence.includes('사용자 제공 정보'))sources.push('병원 제공 근거 · '+reg.extension.careEvidence);
- if(reg.extension?.careSourceUrl)sources.push('병원 제공 출처 URL · '+reg.extension.careSourceUrl);
- const source=sources.length?'<p class="zeno-care-source">출처: '+sources.map(e).join('<br>')+'</p>':ZENO_CARE_ROWS.some(([key])=>p[key].value!=='unknown')?'':'<p class="zeno-care-source">아직 확인된 입원·야간 관리 정보가 없어요.</p>';
- const call=h.phone?'<a class="zeno-care-call" href="tel:'+e(h.phone)+'">전화로 확인하기</a>':'';
- return '<section class="section zeno-care-section" aria-labelledby="zeno-care-title-'+e(h.id)+'"><h3 id="zeno-care-title-'+e(h.id)+'">입원·야간 관리</h3><dl class="zeno-care-list">'+rows.join('')+'</dl>'+source
-  +'<p class="zeno-care-note">입원 상황은 바뀔 수 있으니 방문 전 전화로 확인해 주세요.</p>'+call+'</section>';
+function zenoCareHoursDetail(h){
+ const p=zenoCareProfile(h),rows=[];
+ if(p.outpatient24.value!=='unknown')rows.push(['24시간 외래 진료',p.outpatient24.value==='available'?'가능':'불가']);
+ if(p.checked?.outpatientHours)rows.push(['외래 진료시간',p.checked.outpatientHours]);
+ if(p.checked?.nightOutpatient)rows.push(['야간 외래 진료',p.checked.nightOutpatient]);
+ return rows.length?'<dl class="zeno-care-list">'+rows.map(([label,value])=>'<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd>'+e(value)+'</dd></div>').join('')+'</dl>':'';
 }
 /* 특수동물 입원실 (수동물병원 2026-11-27 수의사 직접 인터뷰). 입원실이 있다는 사실만으로 24시간 입원 관리·야간 수의사 상주로 분류하지 않는다. */
 function zenoExoticInpatient(h){return h&&h.exoticInpatientCare&&typeof h.exoticInpatientCare==='object'?h.exoticInpatientCare:null}
