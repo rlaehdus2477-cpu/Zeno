@@ -1,0 +1,19 @@
+name: ZENO nutrition catalog checks
+on:
+  pull_request:
+    paths: ['owner.html', 'worker.js', 'tests/pass-nutrition-unit.mjs', 'tests/pass-nutrition-ui.mjs', '.github/workflows/test-nutrition-catalog.yml']
+permissions:
+  contents: read
+jobs:
+  nutrition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check worker.js
+      - run: node tests/pass-nutrition-unit.mjs
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/pass-nutrition-ui.mjs

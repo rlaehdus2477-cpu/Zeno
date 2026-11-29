@@ -453,6 +453,20 @@ jobs:
           path: screenshots/live-detail/
           if-no-files-found: ignore
 
+      - name: Verify deployed nutrition catalog in mobile Chromium (read-only fixtures)
+        run: node tests/pass-nutrition-ui.mjs
+        env:
+          ZENO_LIVE_URL: https://zeno.rlaehdus2477.workers.dev/owner
+
+      - name: Upload production nutrition screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-nutrition-screenshots
+          path: screenshots/live-nutrition/
+          if-no-files-found: ignore
+
       - name: Restore previous Cloudflare Worker after failed live check
         if: ${{ failure() && steps.deploy.outcome == 'success' }}
         run: npx wrangler rollback --name zeno --message "Auto rollback - ZENO production smoke check failed"

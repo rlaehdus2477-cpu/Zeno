@@ -77,7 +77,7 @@ check('U3', '비용: 하루·30일·소진 기간, 직접 입력 급여량 우�
 });
 function renderFor(pet, profile, opts = {}) {
   const n = T.zpNu();
-  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null}, opts);
+  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand'}, opts);
   T.zpState().view = 'nutrition'; T.zpState().pass = {active: true}; T.zpState().passLoaded = true;
   return T.ZP_VIEWS.nutrition.render();
 }
@@ -96,7 +96,7 @@ check('U4', '일반 사료 필터: 종·나이·형태·특성, 처방식 제외
   const weight = ids(renderFor(cat5, prof({}), {feat: ['체중 관리']})).map(byId);
   if (!weight.length || weight.some(p => !p.features.includes('체중 관리'))) throw new Error('체중 관리 필터 이상');
   const html = renderFor(cat5, prof({}));
-  if (!html.includes('공식 자료 확인 전')) throw new Error('미확인 브랜드 상태 미표시');
+  if (html.includes('data-value="뉴트로"')) throw new Error('미등록 브랜드가 표시됨');
   if (/병원|제휴병원|수의사/.test(html.replace(/<p class="zp-disclaimer">[\s\S]*?<\/p>/, '').split('브랜드별 등록 현황')[0].split('일반 사료</h2>')[1] || '')) throw new Error('일반 사료 목록에 병원 관련 안내가 있음');
 });
 check('U5', '처방식: 권고 없으면 숨김, 진단·권고 있으면 해당 질환 제품만', () => {
@@ -214,11 +214,12 @@ check('U9', '연령 필터: 4개 버튼, 아이 나이로 기본 선택, 안내 
 });
 check('U10', '알레르기 부분 원료 안내, 캔당 열량 표기, 처방식 탭 분리 유지', () => {
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
-  const html = renderFor(cat, prof({allergies: ['양고기']}), {feat: ['관절']});
+  const partial = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.features.includes('관절')&&p.ingredientsPartial&&!p.ingredients?.includes('양고기')&&['adult','all'].includes(p.lifeStage));
+  const html = partial.map(p=>renderFor(cat, prof({allergies: ['양고기']}), {feat: ['관절'],open:p.id})).join('');
   if (!html.includes('앞부분 원료에는 양고기')) throw new Error('부분 원료 알레르기 안내 없음');
-  const hit = renderFor(cat, prof({allergies: ['연어']}), {age: 'all'});
+  const hit = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.ingredients?.includes('연어')).map(p=>renderFor(cat, prof({allergies: ['연어']}), {age:'all',open:p.id})).join('');
   if (!html.includes('알레르기 확인') || !hit.includes('표기 원료에 연어 포함')) throw new Error('알레르기 일치 표시 없음');
-  const w = renderFor(cat, prof({}), {feat: ['체중 관리'], form: '습식'});
+  const w = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.form==='습식'&&p.features.includes('체중 관리')).map(p=>renderFor(cat, prof({}), {feat:['체중 관리'],form:'습식',open:p.id})).join('');
   if (!w.includes('62 kcal / 82g 캔')) throw new Error('캔당 열량 미표시');
   const rx = ids(renderFor(cat, prof({conditions: ['위장관 질환'], vetRecommended: true}), {tab: 'rx'})).map(byId);
   if (!rx.length || rx.some(p => p.kind !== '처방식')) throw new Error('처방식 탭 이상');
@@ -236,12 +237,29 @@ check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진 파�
     target.photo = undefined;
     const plain = renderFor(cat, prof({}), {age: 'all'});
     const withPhotos = Object.keys(photos).length;
-    if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이').length) throw new Error('사진 없는 제품에 사진 칸이 생김');
+    if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이').length) throw new Error('등록 이미지 수 불일치');
+    if (!plain.includes('class="nu-photo-box"')) throw new Error('기본 이미지 영역 없음');
     target.photo = {url: 'https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp', source: '테스트'};
     const html = renderFor(cat, prof({}), {age: 'all'});
     if (!html.includes('<img class="zp-nu-photo" src="https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp" alt="로얄캐닌 인도어" loading="lazy"')) throw new Error('사진 표시 안 됨');
     void withPhotos;
   } finally { target.photo = saved; }
+});
+check('U12','브랜드·검색·아코디언·정렬',()=>{
+ const pet={id:'cat1',name:'테스트',species:'고양이',age:'5살',weight:'4kg'};
+ const base=renderFor(pet,prof({}),{age:'all'});
+ const brands=[...base.matchAll(/data-zp="nu-brand" data-value="([^"]+)"/g)].map(m=>m[1]);
+ if(!brands.includes('all')||!brands.includes('로얄캐닌')||brands.includes('뉴트로'))throw Error('브랜드 목록');
+ const subset=renderFor(pet,prof({}),{age:'all',brand:'로얄캐닌',query:'인도어'});
+ const matches=ids(subset).map(byId);
+ if(!matches.length||matches.some(p=>p.brand!=='로얄캐닌'))throw Error('브랜드 검색');
+ if(subset.includes('class="nu-detail"'))throw Error('기본 상세가 열려 있음');
+ const opened=renderFor(pet,prof({}),{age:'all',brand:'로얄캐닌',query:'인도어',open:matches[0].id});
+ if(!opened.includes('class="nu-detail"')||!opened.includes('공식 자료')||!opened.includes('가격 입력'))throw Error('상세 기능');
+ const empty=renderFor(pet,prof({}),{query:'존재하지않는제품'});
+ if(ids(empty).length||!empty.includes('조건에 맞는 제품이 없어요'))throw Error('검색 빈 결과');
+ const sorted=ids(renderFor(pet,prof({}),{age:'all',sort:'name'})).map(byId);
+ if(sorted.some((p,i)=>i&&sorted[i-1].name.localeCompare(p.name,'ko')>0))throw Error('제품명 정렬');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
