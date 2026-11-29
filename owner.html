@@ -8136,25 +8136,22 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-detail{margin-top:4px}
 
 /* PASS nutrition full-bleed catalog */
-.zp-nu{display:flex;flex-direction:column;min-width:0;background:#fff}
+.zp-nu{--nu-listhead-height:38px;display:flex;flex-direction:column;min-width:0;background:#fff}
 .zp-nu .nu-fixed{flex:none;min-width:0;background:#fff}
 .zp-nu .nu-heading{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 9px}
 .zp-nu .nu-heading .zp-title{font-size:17px;line-height:1.3;margin:0;flex:1}
 .zp-nu .nu-heading .zp-back{font-size:0;margin:0;padding:0;width:32px;min-height:40px;justify-content:center}
 .zp-nu .nu-icon{border:0;background:none;color:#142e4c;display:grid;place-items:center;width:36px;height:36px;flex:none;box-shadow:none}
-.zp-nu .nu-pets{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:0 10px 2px}
-.zp-nu .nu-pets .zp-chip{flex:none;min-height:26px;padding:0 10px;border-radius:13px;font-size:12px;border-color:#e2e4e8}
-.zp-nu .nu-pets .zp-chip[aria-pressed="true"]{color:#142e4c;background:#eef1f5;border-color:#dce1e7}
 .zp-nu .zp-nu-pet{padding:0 10px;border:0;border-radius:0;gap:4px;align-items:center}
 .zp-nu .zp-nu-pet span{font-size:12px;font-weight:600;line-height:1.35}
 .zp-nu .zp-nu-pet small{display:block;font-size:11px;line-height:1.4;color:#72777f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zp-nu .zp-nu-tabs{display:flex;justify-content:flex-start;gap:21px;margin:0;padding:0 15px;border:0}
-.zp-nu .zp-nu-tabs .zp-chip{flex:0 0 auto;position:relative;border:0;border-radius:0;background:transparent;color:#777e86;min-height:36px;font-size:14px;padding:0;font-weight:600;box-shadow:none}
+.zp-nu .zp-nu-tabs{display:flex;gap:0;margin:0;padding:0 8px;border:0}
+.zp-nu .zp-nu-tabs .zp-chip{flex:1;position:relative;border:0;border-radius:0;background:transparent;color:#777e86;min-height:32px;font-size:14px;padding:0;font-weight:600;box-shadow:none}
 .zp-nu .zp-nu-tabs .zp-chip[aria-pressed="true"]{color:#142e4c;background:transparent;font-weight:700}
 .zp-nu .zp-nu-tabs .zp-chip[aria-pressed="true"]::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:#142e4c;border-radius:2px}
-.zp-nu .nu-filterbar{display:flex;flex-wrap:nowrap;gap:6px;padding:5px 10px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.zp-nu .nu-filterbar{display:flex;flex-wrap:nowrap;gap:6px;padding:3px 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 .zp-nu .nu-filterbar::-webkit-scrollbar{display:none}
-.zp-nu .nu-filterbar button{flex:none;min-height:29px;padding:0 11px;border:1px solid #e1e3e7;border-radius:999px;background:#fff;color:#525861;font:inherit;font-size:12px;white-space:nowrap;box-shadow:none}
+.zp-nu .nu-filterbar button{flex:none;min-height:26px;padding:0 9px;border:1px solid #e1e3e7;border-radius:999px;background:#fff;color:#525861;font:inherit;font-size:12px;white-space:nowrap;box-shadow:none}
 .zp-nu .nu-filterbar button[aria-expanded="true"]{border-color:#142e4c;color:#142e4c;font-weight:700}
 .zp-nu .nu-filterpanel{padding:6px 12px;background:#fff;border:0}
 .zp-nu .nu-filterpanel[hidden],.zp-nu .nu-filterpanel .zp-filter[hidden]{display:none!important}
@@ -8172,10 +8169,14 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-nu .nu-brands button{display:block;width:100%;border:0;background:transparent;text-align:left;font-family:inherit;font-size:12px;color:#606976;font-weight:500;padding:7px 5px;min-height:38px;margin:0 0 2px;border-radius:6px;overflow-wrap:anywhere;line-height:1.35;box-shadow:none}
 .zp-nu .nu-brands button[aria-pressed="true"]{background:#fff;color:#142e4c;font-weight:700;box-shadow:inset 3px 0 #142e4c;border-radius:0}
 .zp-nu .nu-right{display:flex;min-width:0;min-height:0;flex-direction:column;background:#fff}
-.zp-nu .nu-listhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:28px;padding:2px 7px;border-bottom:1px solid #eef1f4}
-.zp-nu .nu-listhead strong{font-size:13px;overflow-wrap:anywhere}
-.zp-nu .nu-listhead span{font-size:11px;color:#777e86;display:inline;margin-left:5px}
-.zp-nu .nu-listhead select{max-width:86px;min-width:0;font-size:11px;border:0;background:#fff;color:#646b74}
+.zp-nu .nu-listhead{box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--nu-listhead-height);padding:0 9px;border-bottom:1px solid #eef1f4;white-space:nowrap}
+.zp-nu .nu-count{font-size:13px;font-weight:600;color:#334155}
+.zp-nu .nu-select-wrap{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.zp-nu .nu-select-wrap select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:auto;max-width:100%;min-width:0;min-height:0;margin:0;padding:0 17px 0 0;border:0;border-radius:0;box-shadow:none;background:transparent;font-family:inherit;line-height:1.3;cursor:pointer;text-overflow:ellipsis}
+.zp-nu .nu-select-wrap svg{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:12px;height:12px;pointer-events:none}
+/* Global mobile form rules use !important. Keep these two compact native pickers at their intended sizes. */
+.zp-nu .nu-listhead select{height:36px;font-size:12px!important;font-weight:400;color:#64748B}
+.zp-nu .nu-sort{color:#64748B}
 .zp-nu .nu-list{flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:0 0 8px;scrollbar-width:thin}
 .zp-nu .nu-row{border:0;border-bottom:1px solid #eef1f4;box-shadow:none;min-width:0;background:#fff}
 .zp-nu .nu-row-button{display:grid;grid-template-columns:56px minmax(0,1fr) 12px;align-items:center;gap:8px;width:100%;min-height:74px;padding:2px 7px;border:0;border-radius:0;background:#fff;text-align:left;color:#20252d;box-shadow:none;font-family:inherit}
@@ -8204,7 +8205,8 @@ html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!impo
 .content:has(.zp-nu)>.footer{display:none}
 @media(max-width:750px){
  html body main.content:has(.zp-nu){max-width:none!important;width:100%!important;padding-bottom:calc(59px + env(safe-area-inset-bottom))!important}
- .zp-nu{height:calc(100dvh - 59px - env(safe-area-inset-bottom));min-height:0;overflow:hidden}.zp-nu .nu-fixed{max-height:56%;overflow-y:auto;overscroll-behavior-y:contain}
+ .zp-nu{height:calc(100dvh - 59px - env(safe-area-inset-bottom));min-height:0;overflow:hidden}
+ .zp-nu .nu-fixed{max-height:min(56%,calc(240px - var(--nu-listhead-height) - env(safe-area-inset-top)));overflow-y:auto;overscroll-behavior-y:contain}
 }
 @media(min-width:751px){.zp-nu{height:calc(100dvh - 65px);min-height:0;overflow:hidden}.zp-nu .nu-fixed{max-height:56%;overflow-y:auto}}
 @media(max-width:350px){.zp-nu .nu-row-button{grid-template-columns:50px minmax(0,1fr) 12px;gap:6px;padding-inline:6px}.zp-nu .nu-photo-box,.zp-nu .nu-photo-box img{width:50px;height:64px}}
@@ -8219,14 +8221,20 @@ html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!impo
 .zp-nu .nu-text strong{font-size:15px;line-height:1.26;font-weight:600}
 .zp-nu .nu-text small{font-size:12px;line-height:1.32}
 .zp-nu .nu-text .nu-match{color:#334e6c;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.zp-nu .nu-personal{padding:5px 12px 6px;background:#f7f9fb;border-bottom:1px solid #edf0f3;color:#142e4c}
-.zp-nu .nu-personal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.zp-nu .nu-personal{padding:2px 12px 5px;background:#f7f9fb;border-bottom:1px solid #edf0f3;color:#142e4c}
+.zp-nu .nu-personal-top{display:flex;align-items:center;gap:8px}
+.zp-nu .nu-profile-label{flex:none;font-size:12px;color:#64748B}
+.zp-nu .nu-pet-picker{margin-right:auto}
+.zp-nu .nu-pet-picker select{height:28px;font-size:14px!important;font-weight:600;color:#142e4c}
+.zp-nu .nu-personal-top button{flex:none}
 .zp-nu .nu-personal-top button,.zp-nu .nu-edit-link{font:inherit;font-size:12px;background:transparent;border:0;color:#334e6c;min-height:26px;padding:0 3px;box-shadow:none}
 .zp-nu .nu-personal-basics,.zp-nu .nu-auto,.zp-nu .nu-profile-note{font-size:12px;line-height:1.45;overflow-wrap:anywhere;margin:1px 0}
+.zp-nu .nu-personal-basics{display:flex;gap:5px;white-space:nowrap}
+.zp-nu .nu-personal-basics span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.zp-nu .nu-personal-basics .nu-conditions{color:#475569}
+.zp-nu .nu-profile-details{padding:3px 0}
 .zp-nu .nu-auto{color:#334e6c}.zp-nu .nu-auto b{font-weight:600;margin-right:4px}
 .zp-nu .nu-profile-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-top:5px;font-size:12px;color:#637080}.zp-nu .nu-profile-data b{color:#142e4c;font-weight:600}
-.zp-nu .nu-listhead{min-height:32px;padding:3px 9px}.zp-nu .nu-listhead select{max-width:100px;font-size:12px}
-.zp-nu .zp-nu-tabs{gap:0;justify-content:space-around;padding:0 8px}.zp-nu .zp-nu-tabs .zp-chip{flex:1;text-align:center;min-height:38px}
 @media(min-width:751px){.zp-nu .nu-row-button{grid-template-columns:72px minmax(0,1fr) 20px;padding-inline:16px;gap:16px}.zp-nu .nu-text strong{font-size:16px}.zp-nu .nu-text small{font-size:13px}.zp-nu .nu-brands button{padding-inline:15px}.zp-nu .nu-personal{padding-inline:20px}.zp-nu .nu-listhead{padding-inline:16px}}
 @media(max-width:375px){.zp-nu .nu-row-button{gap:6px;padding-inline:6px}.zp-nu .nu-brands button{font-size:12px;padding-inline:5px}.zp-nu .nu-text strong{font-size:15px}}
 
@@ -8872,7 +8880,13 @@ ZP_VIEWS.fees={
 const ZP_NU_FEATURES=['체중 관리','헤어볼','소화','피부·피모','실내','관절','치아','노령','면역','활동량 많음','고단백'];
 /* 특성 필터: 노령은 연령 필터와 겹쳐 빼고, 제품 표기(features)는 그대로 둡니다. */
 const ZP_NU_FILTER_FEATURES=ZP_NU_FEATURES.filter(f=>f!=='노령');
-const ZP_NU_STAGE={young:'어린 시기',adult:'성견·성묘',senior:'노령',all:'전 연령',unknown:'연령 미확인'};
+const ZP_NU_STAGE={young:'어린 시기',adult:'성체',senior:'노령',all:'전 연령',unknown:'연령 미확인'};
+function zpNuStageLabel(stage,species){
+ if(stage==='adult'&&species==='고양이')return '성묘';
+ if(stage==='adult'&&species==='강아지')return '성견';
+ return ZP_NU_STAGE[stage]||ZP_NU_STAGE.unknown;
+}
+const zpNuSelectArrow='<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>';
 /* 연령 필터: 전 연령 제품은 모든 연령에, 연령 미확인 제품은 '전체'에서만 보여 줍니다. */
 function zpNuStageOf(p){return p.lifeStage==='kitten'||p.lifeStage==='puppy'?'young':(p.lifeStage||'unknown')}
 function zpNuInStage(p,stage){const s=zpNuStageOf(p);return !stage||s==='all'||s===stage}
@@ -8986,7 +9000,7 @@ function zpNuProduct(p,pet,prof,stage){
  if(open){
   const kg=zpParseKg(pet.weight),feed=zpFeedFor(p,kg,prof,stage),ci=p.feeding?zpFeedCol(p.feeding,prof,stage):0;
   detail='<div class="nu-detail"><strong class="nu-full-name">'+e(fullName)+'</strong>'+(p.claims?.length?'<p class="zp-help">제조사 표기 특징</p>'+p.claims.map(c=>'<p>'+e(c)+'</p>').join(''):'')
-   +'<p class="zp-help">'+e([p.species,p.ageText||ZP_NU_STAGE[zpNuStageOf(p)],p.form,p.kind==='처방식'?'관리 목적(제조사 표기): '+(p.conditions||[]).join(', '):null,...(p.features||[])].filter(Boolean).join(' · '))+'</p>'
+   +'<p class="zp-help">'+e([p.species,p.ageText||zpNuStageLabel(zpNuStageOf(p),p.species),p.form,p.kind==='처방식'?'관리 목적(제조사 표기): '+(p.conditions||[]).join(', '):null,...(p.features||[])].filter(Boolean).join(' · '))+'</p>'
    +zpNuGrid(p)+'<div class="zp-kv"><span>급여량</span><b>'+e(feed.text)+'</b></div>'+zpNuCostLine(p,pet.id,feed,prof.budgetMonthly)
    +zpAllergyLine(p,prof.allergies||[])+(p.kind==='처방식'?zpNuStock(p):'')
    +(n.tab==='personal'?'<p class="zp-help">탐색 근거: '+e(matches.join(' · ')||'제품 표기 확인 필요')+' · 적합성 판단이 아닙니다.</p>':'')
@@ -8996,7 +9010,7 @@ function zpNuProduct(p,pet,prof,stage){
    +'<div class="zp-btn-row inline"><button type="button" class="zp-btn small secondary" data-zp="nu-price" data-id="'+e(p.id)+'">'+(n.prices[p.id]?'가격·급여량 수정':'가격 입력')+'</button><a class="zp-btn small secondary" href="'+e(p.url)+'" target="_blank" rel="noopener noreferrer">공식 자료</a></div>'
    +(n.priceFor===p.id?zpNuPriceForm(p,pet.id):'')+'</div>';
  }
- return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(shortName)+'</strong><small>'+e([p.form,ZP_NU_STAGE[zpNuStageOf(p)]].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small>'+reason+'</span>'+zpChevron+'</button>'+detail+'</article>';
+ return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(shortName)+'</strong><small>'+e([p.form,zpNuStageLabel(zpNuStageOf(p),p.species)].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small>'+reason+'</span>'+zpChevron+'</button>'+detail+'</article>';
 }
 function zpAllergyLine(p,allergies){
  if(!allergies.length)return '';
@@ -9042,15 +9056,28 @@ function zpNuMatchRank(p,personal){
  return personal.traits.some(t=>t.test(p))?0:1;
 }
 function zpNuProfileSummary(pet,prof,data,years){
- const n=zpNu(),p=zpNuPersonal(pet,prof,years),conditions=prof.conditions||[];
- const labels=[pet.species,data.stage?ZP_NU_STAGE[data.stage]:'연령 전체',...p.traits.map(t=>t.label+' 우선')].filter(Boolean);
- const notes=[prof.neutered==='yes'?'중성화 후 체중 변화 확인':null,prof.bodyCondition==='over'?'체형과 급여량 확인':prof.bodyCondition==='thin'?'체중 변화 확인':null,prof.activity==='low'?'활동량과 급여량 확인':prof.activity==='high'?'활동량에 따른 급여량 확인':null].filter(Boolean);
- const info=[['중성화',{yes:'완료',no:'미완료'}[prof.neutered]],['활동량',{low:'적음',normal:'보통',high:'많음'}[prof.activity]],['체형',{thin:'마른 편',ideal:'적정',over:'과체중'}[prof.bodyCondition]],['등록 질환',conditions.join(', ')],['알레르기',(prof.allergies||[]).join(', ')]];
- return '<div class="nu-personal"><div class="nu-personal-top"><strong>'+e(pet.name)+'의 영양 프로필</strong><button type="button" data-zp="nu-profile-toggle" aria-expanded="'+!!n.profileExpanded+'">상세 '+(n.profileExpanded?'접기':'보기')+'</button></div><div class="nu-personal-basics">'+e([pet.species,pet.age||'나이 미입력',pet.weight||'체중 미입력'].filter(Boolean).join(' · '))+'</div>'
- +(n.tab==='personal'?'<div class="nu-auto"><b>'+ (n.age==='auto'?'자동 탐색':'탐색 조건')+'</b> '+e(labels.join(' · '))+'</div>':'')
- +(n.tab==='personal'&&notes.length?'<p class="nu-profile-note">'+e(notes[0])+'</p>':'')
- +(n.profileExpanded?'<div class="nu-profile-data">'+info.map(([k,v])=>'<span>'+e(k)+' <b>'+e(v||'미입력')+'</b></span>').join('')+'</div><p class="nu-profile-note">'+e(notes.join(' · ')||'프로필 정보를 채우면 제품 표기와 제조사 급여표를 확인할 수 있어요.')+'</p><button type="button" class="nu-edit-link" data-zp="nu-edit">영양 프로필 수정</button>':'')
- +(conditions.length?'<p class="nu-profile-note">등록 질환: '+e(conditions.join(', '))+' · 사료 변경 전 수의사 상담이 필요해요.</p>':'')+'</div>';
+ const n=zpNu(),conditions=prof.conditions||[];
+ const neutered={yes:'중성화 완료',no:'중성화 미완료'}[prof.neutered]||'중성화 미입력';
+ const basics=[pet.age||'나이 미입력',pet.weight||'체중 미입력',neutered].join(' · ');
+ const conditionText='등록 질환 '+(conditions.join(', ')||'없음');
+ const pets=n.pets.map(p=>'<option value="'+e(p.id)+'"'+(p.id===pet.id?' selected':'')+'>'+e(p.name)+'</option>').join('');
+ const picker='<span class="nu-select-wrap nu-pet-picker"><select data-zp-input="nu-pet" aria-label="반려동물 선택">'+pets+'</select>'+zpNuSelectArrow+'</span>';
+ const toggle='<button type="button" data-zp="nu-profile-toggle" aria-controls="nu-profile-details" aria-expanded="'+!!n.profileExpanded+'">상세 '+(n.profileExpanded?'접기':'보기')+'</button>';
+ let details='';
+ if(n.editing)details=zpNuProfileForm(pet,prof);
+ else if(n.profileExpanded){
+  const labels=[pet.species,data.stage?zpNuStageLabel(data.stage,pet.species):'연령 전체',...zpNuPersonal(pet,prof,years).traits.map(t=>t.label+' 우선')];
+  const notes=[prof.neutered==='yes'?'중성화 후 체중 변화 확인':null,prof.bodyCondition==='over'?'체형과 급여량 확인':prof.bodyCondition==='thin'?'체중 변화 확인':null,prof.activity==='low'?'활동량과 급여량 확인':prof.activity==='high'?'활동량에 따른 급여량 확인':null].filter(Boolean);
+  const info=[['활동량',{low:'적음',normal:'보통',high:'많음'}[prof.activity]],['체형',{thin:'마른 편',ideal:'적정',over:'과체중'}[prof.bodyCondition]],['등록 질환',conditions.join(', ')||'없음'],['알레르기',(prof.allergies||[]).join(', ')]];
+  details='<div class="nu-profile-data">'+info.map(([k,v])=>'<span>'+e(k)+' <b>'+e(v||'미입력')+'</b></span>').join('')+'</div>'
+   +(n.tab==='personal'?'<p class="nu-auto"><b>'+(n.age==='auto'?'자동 탐색':'탐색 조건')+'</b> '+e(labels.join(' · '))+'</p>':'')
+   +(notes.length?'<p class="nu-profile-note">'+e(notes.join(' · '))+'</p>':'')
+   +(conditions.length?'<p class="nu-profile-note">사료 변경 전 수의사와 상담해 주세요.</p>':'')
+   +'<button type="button" class="nu-edit-link" data-zp="nu-edit">영양 프로필 수정</button>';
+ }
+ return '<section class="nu-personal" aria-label="영양 프로필"><div class="nu-personal-top"><span class="nu-profile-label">영양 프로필</span>'+picker+(n.editing?'':toggle)+'</div>'
+  +'<div class="nu-personal-basics"><span>'+e(basics)+'</span><span class="nu-conditions" title="'+e(conditionText)+'">· '+e(conditionText)+'</span></div>'
+  +'<div id="nu-profile-details" class="nu-profile-details"'+(details?'':' hidden')+'>'+details+'</div></section>';
 }
 function zpNuFiltered(pet,prof,years){
  const n=zpNu(),auto=zpPetStage(years),rx=n.tab==='rx',stage=n.age==='auto'?(rx?null:auto):n.age==='all'?null:n.age;
@@ -9068,13 +9095,13 @@ function zpNuFiltered(pet,prof,years){
  list.sort((a,b)=>n.sort==='match'&&n.tab==='personal'?zpNuMatchRank(a,personal)-zpNuMatchRank(b,personal)||alpha(a,b):n.sort==='name'?a.name.localeCompare(b.name,'ko')||alpha(a,b):alpha(a,b));
  return {list,brands,feat,stage,auto,allowed,rx};
 }
-function zpNuFilters(data){
+function zpNuFilters(data,species){
  const n=zpNu(),panel=n.filterPanel||'',ageOn=data.stage||'all';
  const btn=(key,v,l,on)=>'<button type="button" class="zp-chip" data-zp="nu-'+key+'" data-value="'+e(v)+'" aria-pressed="'+on+'">'+e(l)+'</button>';
  const group=(key,label,items)=>'<div class="zp-filter"'+(panel!=='all'&&panel!==key?' hidden':'')+'><span>'+label+'</span><div class="zp-chips zp-wrap">'+items+'</div></div>';
- const tabs=[['age',ageOn==='all'?'연령':'연령 · '+ZP_NU_STAGE[ageOn]],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['all','전체 필터']];
+ const tabs=[['age',ageOn==='all'?'연령':'연령 · '+zpNuStageLabel(ageOn,species)],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['all','전체 필터']];
  return '<div class="nu-filterbar">'+tabs.map(([key,label])=>'<button type="button" data-zp="nu-panel" data-value="'+key+'" aria-expanded="'+(panel===key)+'" title="'+e(label)+'">'+e(label)+' ▾</button>').join('')+'</div><div class="nu-filterpanel"'+(!panel?' hidden':'')+'>'
- +group('age','연령',[...(n.tab==='personal'?[['auto','프로필 연령']]:[]),['all','전체'],['young','어린 시기'],['adult','성견·성묘'],['senior','노령']].map(([v,l])=>btn('age',v,l,v==='auto'?n.age==='auto':n.age!=='auto'&&ageOn===v)).join(''))
+ +group('age','연령',[...(n.tab==='personal'?[['auto','프로필 연령']]:[]),['all','전체'],['young','어린 시기'],['adult',zpNuStageLabel('adult',species)],['senior','노령']].map(([v,l])=>btn('age',v,l,v==='auto'?n.age==='auto':n.age!=='auto'&&ageOn===v)).join(''))
  +group('form','형태',[['all','전체'],['건식','건식'],['습식','습식']].map(([v,l])=>btn('form',v,l,n.form===v)).join(''))
  +group('feat','특성',data.feat.map(f=>btn('feat',f,f,n.feat.includes(f))).join(''))
  +'<div class="nu-panel-actions"><button type="button" data-zp="nu-reset">초기화</button><button type="button" data-zp="nu-panel" data-value="">닫기</button></div></div>';
@@ -9082,7 +9109,10 @@ function zpNuFilters(data){
 function zpNuBrowser(pet,prof,years,data){
  const n=zpNu(),{list,brands,allowed,rx,stage,auto}=data;
  const empty=!allowed?'처방식은 수의사 진단과 권고가 있을 때만 표시합니다. 반려동물 정보를 수정해 주세요.':'조건에 맞는 제품이 없어요. 검색이나 필터를 줄여 보세요.';
- return '<div class="nu-browser"><aside class="nu-brands" aria-label="사료 브랜드">'+[['all','전체'],...brands.map(b=>[b,b])].map(([v,l])=>'<button type="button" data-zp="nu-brand" data-value="'+e(v)+'" aria-pressed="'+(n.brand===v)+'">'+e(l)+'</button>').join('')+'</aside><div class="nu-right"><div class="nu-listhead"><div><strong>'+e(n.brand==='all'?'전체':n.brand)+'</strong><span>'+list.length+'개 · '+(n.sort==='match'&&n.tab==='personal'?'조건 일치순':n.sort==='name'?'제품명순':'브랜드 가나다순')+'</span></div><select aria-label="상품 정렬" data-zp-input="nu-sort">'+(n.tab==='personal'?[['match','조건 일치순'],['brand','브랜드순'],['name','제품명순']]:[['brand','브랜드순'],['name','제품명순']]).map(([v,l])=>'<option value="'+v+'"'+(n.sort===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="nu-list" tabindex="0" aria-label="사료 상품 목록">'+(list.length?list.map(p=>zpNuProduct(p,pet,prof,stage||auto)).join(''):'<p class="zp-empty">'+e(empty)+'</p>')+zpNuCompare(list,pet)
+ const orders=[...(n.tab==='personal'?[['match','조건 일치순']]:[]),['brand','브랜드순'],['name','제품명순']];
+ const sort='<span class="nu-select-wrap nu-sort"><select aria-label="상품 정렬" data-zp-input="nu-sort">'+orders.map(([v,l])=>'<option value="'+v+'"'+(n.sort===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'+zpNuSelectArrow+'</span>';
+ const header='<div class="nu-listhead"><span class="nu-count">상품 '+list.length+'개</span>'+sort+'</div>';
+ return '<div class="nu-browser"><aside class="nu-brands" aria-label="사료 브랜드">'+[['all','전체'],...brands.map(b=>[b,b])].map(([v,l])=>'<button type="button" data-zp="nu-brand" data-value="'+e(v)+'" aria-pressed="'+(n.brand===v)+'">'+e(l)+'</button>').join('')+'</aside><div class="nu-right">'+header+'<div class="nu-list" tabindex="0" aria-label="사료 상품 목록">'+(list.length?list.map(p=>zpNuProduct(p,pet,prof,stage||auto)).join(''):'<p class="zp-empty">'+e(empty)+'</p>')+zpNuCompare(list,pet)
  +(rx?zpNuNotes(years):'<p class="zp-disclaimer">일반 사료는 질환별 치료 추천이 아닙니다. 영양성분·급여량은 제조사 공식 자료 기준이며, 확인되지 않은 값은 미확인으로 표시합니다. 로얄캐닌은 국내 표시사항과 일부 다를 수 있습니다. 고단백은 건식 등록성분 조단백 강아지 30%·고양이 36% 이상입니다. 가격은 직접 입력한 값으로만 계산합니다. 건물 기준과 등록성분 기준은 직접 비교하기 어렵습니다.</p>')+'</div></div></div>';
 }
 function zpNuRender(keep=true){
@@ -9108,19 +9138,14 @@ ZP_VIEWS.nutrition={
    const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
    body='<div class="zp-nu"><div class="nu-fixed"><div class="nu-heading">'+body+'<button type="button" class="nu-icon" aria-label="사료 검색" data-zp="nu-search-toggle">'+icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')+'</button></div>';
    if(n.searching||n.query)body+='<form class="nu-search" data-zp-form="nu-search"><input type="search" name="query" aria-label="브랜드 제품 특성 검색" placeholder="브랜드·제품·특성" value="'+e(n.query||'')+'"><button type="submit">검색</button><button type="button" data-zp="nu-search-clear">초기화</button></form>';
-   body+='<div class="nu-pets" role="group" aria-label="아이 선택">'+n.pets.map(p=>'<button type="button" class="zp-chip" data-zp="nu-pet" data-value="'+e(p.id)+'" aria-pressed="'+(p.id===pet.id)+'">'+e(p.name)+'</button>').join('')+'</div>';
-   if(n.editing)body+='<section><div class="zp-section-head"><h2>'+e(pet.name)+'의 정보</h2></div>'+zpNuProfileForm(pet,prof)+'</section>';
-   else{
-    body+=zpNuProfileSummary(pet,prof,data,years);
-   }
+   body+=zpNuProfileSummary(pet,prof,data,years);
    body+='<div class="zp-chips zp-nu-tabs" role="group" aria-label="사료 종류">'+[['personal','맞춤 탐색'],['general','일반 사료'],['rx','처방식']].map(([v,l])=>'<button type="button" class="zp-chip" data-zp="nu-tab" data-value="'+v+'" aria-pressed="'+(n.tab===v)+'">'+l+'</button>').join('')+'</div>';
    if(n.tab==='rx')body+='<p class="nu-alert">'+(n.tab==='rx'?'처방식은 수의사 상담 및 급여 지도가 필요합니다.':'진단 질환이 있는 경우 사료 변경 전 수의사와 상담하세요. 일반 사료 목록은 치료 추천이 아닙니다.')+'</p>';
-   return body+zpNuFilters(data)+'</div>'+zpNuBrowser(pet,prof,years,data)+'</div>';
+   return body+zpNuFilters(data,pet.species)+'</div>'+zpNuBrowser(pet,prof,years,data)+'</div>';
  
 },
  async click(a,el){
   const n=zpNu();
-  if(a==='nu-pet'){n.petId=el.dataset.value;n.age=n.tab==='personal'?'auto':'all';n.profileExpanded=false;n.sort=n.tab==='personal'?'match':'brand';n.form='all';n.feat=[];n.brand='all';n.query='';n.filterPanel='';n.editing=false;n.priceFor=null;n.open=null;zpNuRender(false);return}
    if(a==='nu-tab'){n.tab=el.dataset.value;n.sort=n.tab==='personal'?'match':'brand';n.age=n.tab==='personal'?'auto':'all';n.form='all';n.feat=[];n.brand='all';n.filterPanel='';n.priceFor=null;n.open=null;zpNuRender(false);return}
    if(a==='nu-brand'){n.brand=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-panel'){n.filterPanel=n.filterPanel===el.dataset.value?'':el.dataset.value;zpNuRender();return}
@@ -9148,7 +9173,16 @@ if(a==='nu-profile-toggle'){n.profileExpanded=!n.profileExpanded;zpNuRender();re
    zpNuRender();
   }
  },
- change(el){if(el.dataset.zpInput==='nu-sort'){zpNu().sort=el.value;zpNuRender(false)}},
+ change(el){
+  const n=zpNu(),input=el.dataset.zpInput;
+  if(input==='nu-pet'){
+   const personal=n.tab==='personal';
+   Object.assign(n,{petId:el.value,age:personal?'auto':'all',sort:personal?'match':'brand',form:'all',feat:[],brand:'all',query:'',filterPanel:'',editing:false,profileExpanded:false,priceFor:null,open:null});
+  }else if(input==='nu-sort')n.sort=el.value;
+  else return;
+  zpNuRender(false);
+  if(typeof document.querySelector==='function')document.querySelector('.zp-nu [data-zp-input="'+input+'"]')?.focus({preventScroll:true});
+ },
  async submit(kind,f){
   const n=zpNu(),fd=new FormData(f),petId=n.petId||n.pets[0]?.id;
   if(kind==='nu-search'){n.query=String(fd.get('query')||'').trim();n.open=null;n.priceFor=null;zpNuRender(false);return}
