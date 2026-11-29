@@ -140,26 +140,16 @@ async function main() {
     });
 
     let owner;
-    await check(2, '보호자용: 상세 필터에 최신 입원·야간 관리 조건, 복수 선택 시 모두 충족 병원만', async () => {
+    await check(2, '보호자용: 검색 필터에는 기존 조건만 표시, 입원·야간 세부 정보는 병원 상세에서 표시', async () => {
       owner = await browser.newPage(ctx);
       owner.on('pageerror', err => errors.push('owner: ' + err.message));
       await owner.goto(BASE + '/owner', {waitUntil: 'domcontentloaded'});
       await owner.waitForFunction(() => typeof state === 'object' && state.hospitalCare && state.hospitalCare.soo, null, {timeout: 20000});
       await owner.evaluate(() => { state.page = 'search'; state.query = ''; render(); });
       await owner.locator('.zeno-filter-more summary').click();
-      const chips = await owner.locator('.zeno-filter-care .filter').allTextContents();
-      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['입원 가능', '야간 수의사 상주', '24시간 입원 관리', '고양이 분리 입원실', '중환자실(ICU)', '야간 테크니션 상주', '24시간 외래 진료', '24시간 응급진료', '야간 응급 진료', '고양이 분리 대기실', '고양이 분리 처치실', '특수동물 독립 입원실', '온도 관리', '습도 관리', 'UVB 설비', '전원 연계']), '필터 칩 ' + chips);
-      await owner.locator('.zeno-filter-care .filter', {hasText: '입원 가능'}).click();
-      const ids1 = await owner.evaluate(() => filteredHospitals().map(h => h.id).sort());
-      expect(JSON.stringify(ids1) === JSON.stringify(['naeum', 'pub006', 'pub016', 'pub027', 'pub034', 'pub038', 'pub056', 'soo', 'tnd']), '입원 가능 결과 ' + ids1);
-      await owner.evaluate(() => { document.querySelector('.zeno-filter-more').open = true; });
-      await owner.locator('.zeno-filter-care .filter', {hasText: '야간 수의사 상주'}).click();
-      await owner.evaluate(() => { document.querySelector('.zeno-filter-more').open = true; });
-      await owner.locator('.zeno-filter-care .filter', {hasText: '중환자실(ICU)'}).click();
-      const ids2 = await owner.evaluate(() => filteredHospitals().map(h => h.id).sort());
-      expect(JSON.stringify(ids2) === JSON.stringify(['pub038','soo']), '복수 조건 결과 ' + ids2);
-      const cards = await owner.locator('.zeno-search-card').count();
-      expect(cards === ids2.length, '화면 카드 수 ' + cards);
+      expect(await owner.locator('.zeno-filter-care').count() === 0, '검색에 입원·야간 세부 조건이 중복 표시됨');
+      const chips = await owner.locator('.zeno-filter-extras .filter').allTextContents();
+      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['예약 요청 가능','네이버 예약','홈페이지 예약','예약 없이 방문 가능','내 주변','고양이 친화','강아지 피어프리·스트레스 케어','저장한 병원']), '기존 필터 변경 ' + chips);
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-filter.png'), fullPage: false});
     });
 
@@ -198,7 +188,7 @@ async function main() {
       const sec = owner.locator('.zeno-care-section');
       await sec.waitFor();
       const labels = await sec.locator('dt').allTextContents();
-      for (const l of ['입원', '야간 수의사', '야간 테크니션', '24시간 입원 관리', '입원환자 모니터링', '고양이 분리 입원실', '중환자실(ICU)', '야간 응급수술']) expect(labels.includes(l), '항목 없음 ' + l);
+      for (const l of ['입원', '야간 수의사', '야간 테크니션', '24시간 입원 관리', '입원환자 모니터링', '고양이 분리 입원실', '중환자실(ICU)', '야간 응급수술', '입원환자 확인 주기', '24시간 외래 진료', '24시간 응급진료', '야간 응급 진료', '고양이 분리 대기실', '고양이 분리 처치실', '특수동물 독립 입원실', '온도 관리', '습도 관리', 'UVB 설비', '전원 연계']) expect(labels.includes(l), '항목 없음 ' + l);
       const text = await sec.innerText();
       expect(/상주 · 20:00~09:00/.test(text) && /1시간마다/.test(text) && /병원 직접 등록/.test(text) && /\d{4}\.\d{2}\.\d{2} 확인/.test(text), '상세 내용 ' + text);
       expect(await sec.locator('a[href^="tel:"]').count() === 1, '전화 문의 링크 없음');
