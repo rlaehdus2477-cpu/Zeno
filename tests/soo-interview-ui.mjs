@@ -158,20 +158,27 @@ await check(4,'특수동물 진료 정보: 진료 가능 동물종 · 수술 가
  await context.close();
 });
 
-await check(5,'특수동물 입원실: 독립 공간·온습도 관리 표시, 24시간 관리 불가·전원 안내, 야간 수의사 미확인',async()=>{
+await check(5,'특수동물 입원 정보 통합 표시 및 전원 안내 내부 보존',async()=>{
  const {context,page}=await openPage(360);
- await page.evaluate(()=>{state.detailTab='services';openModal('details','soo')});
- const ward=await page.locator('.modal .zeno-exotic-ward .zeno-care-row').evaluateAll(r=>r.map(x=>x.querySelector('dt').textContent+'='+x.querySelector('dd').textContent));
- assert.deepEqual(ward,['독립 입원 공간=운영','온도 관리=동물종에 맞춰 관리','습도 관리=동물종에 맞춰 관리','24시간 입원환자 관리=불가','야간 수의사 상주=미확인','지속 관리가 필요할 때=24시간 동물병원으로 전원 안내']);
- const care=await page.locator('.modal .zeno-care-section').innerText();
- assert.ok(care.includes('현장 확인 정보: 2026.11.27 수의사 직접 인터뷰'),'입원실 출처');
- const main=await page.locator('.modal .zeno-care-section > .zeno-care-list').first().evaluate(dl=>Object.fromEntries([...dl.querySelectorAll(':scope > .zeno-care-row')].map(r=>[r.querySelector('dt').textContent,r.querySelector('dd').textContent])));
- assert.equal(main['24시간 입원 관리'],'불가');
- assert.equal(main['야간 수의사'],'확인 필요');
- assert.equal(main['특수동물 독립 입원실'],'가능');
- assert.equal(main['전원 연계'],'가능');
- await page.locator('.modal .zeno-care-section').screenshot({path:path.join(shots,'soo-inpatient-360.png')});
- await context.close();
+ try{
+  await page.evaluate(()=>{state.detailTab='services';openModal('details','soo')});
+  const sec=page.locator('.modal .zeno-care-section');
+  const main=await sec.locator(':scope > .zeno-care-list').first().evaluate(dl=>Object.fromEntries([...dl.querySelectorAll(':scope > .zeno-care-row')].map(r=>[r.querySelector('dt').textContent,r.querySelector('dd').textContent])));
+  assert.equal(main['24시간 입원 관리'],'불가');
+  assert.equal(main['야간 수의사 상주'],'확인 필요');
+  assert.equal(main['특수동물 분리 입원실'],'가능');
+  assert.equal(main['온도 관리'],'가능');
+  assert.equal(main['습도 관리'],'가능');
+  assert.ok(!Object.hasOwn(main,'전원 연계')&&!Object.hasOwn(main,'지속 관리가 필요할 때'));
+  assert.ok(!Object.hasOwn(main,'야간 입원 집중 관리 시간'));
+  const care=await sec.innerText();
+  assert.match(care,/2026\.11\.27 확인/);
+  assert.match(care,/수의사 직접 인터뷰/);
+  assert.doesNotMatch(care,/전원 안내|전원 연계|사용자 제공 정보/);
+  const raw=await page.evaluate(()=>({profile:zenoCareProfile(hospitalById('soo')).transfer.value,referral: hospitalById('soo').exoticInpatientCare.referralForContinuousCare}));
+  assert.deepEqual(raw,{profile:'available',referral:true});
+  await sec.screenshot({path:path.join(shots,'soo-inpatient-360.png')});
+ }finally{await context.close()}
 });
 
 await check(6,'필터: 야간 수의사 상주·24시간 입원 관리에 포함되지 않음, 특수동물(도마뱀) 검색에는 포함되나 예약 버튼 없음',async()=>{
