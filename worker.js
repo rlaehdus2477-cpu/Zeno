@@ -929,6 +929,10 @@ for(const p of ZP_FEED_CATALOG)zpNormalizeFeed(p);
    출처가 확인되지 않은 제품은 이미지 대체 아이콘을 유지합니다. */
 const ZP_FEED_PHOTO_BASE='https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/';
 const ZP_FEED_PHOTOS={
+  "rc-cat-renal-select-dry": {"url":"https://marspetcareaprimocdn.petcare.global/8b36ce81-e610-4eb2-8f6a-b1ef001e881a/8b36ce81-e610-4eb2-8f6a-b1ef001e881a_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
+  "rc-cat-renal-pouch": {"url":"https://marspetcareaprimocdn.petcare.global/6566a461-daa4-444f-8bd1-b2490009f950/6566a461-daa4-444f-8bd1-b2490009f950_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
+  "rc-cat-diabetic-dry": {"url":"https://marspetcareaprimocdn.petcare.global/d306a863-9c0c-4190-9d73-b2490009f963/d306a863-9c0c-4190-9d73-b2490009f963_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
+  "rc-cat-gi-hydrolysed-dry": {"url":"https://marspetcareaprimocdn.petcare.global/6be44906-8d91-474f-8f7b-b3e901307072/6be44906-8d91-474f-8f7b-b3e901307072_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
   "rc-cat-indoor-27": {
     "url": "https://marspetcareaprimocdn.petcare.global/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc_DownloadAsJpg.jpg",
     "source": "로얄캐닌 코리아 공식 제품 페이지"
