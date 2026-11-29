@@ -157,14 +157,14 @@ async function checkReservationDirectory(page,width){
  });
  const columns=width<=352?2:3;
  assert.equal(metrics.columns,columns);
- assert.equal(metrics.rowCount,6/columns);
+ assert.equal(metrics.rowCount,Math.ceil(7/columns));
  assert.deepEqual(metrics.clipped,[]);
  assert.ok(metrics.gutterDifference<=1);
  assert.equal(metrics.brokenRows,0);
  assert.ok(metrics.overflow<=0);
 
  const options=await tabs.getByRole('button').evaluateAll(nodes=>nodes.map(node=>({value:node.dataset.value,count:Number(node.querySelector('b').textContent)})));
- assert.deepEqual(options.map(option=>option.value),['all','zeno','naver','website','phone','walkin','unknown']);
+ assert.deepEqual(options.map(option=>option.value),['all','zeno','naver','website','kakao','phone','walkin','unknown']);
  for(const {value,count} of options){
   const button=tabs.locator('[data-value="'+value+'"]');
   await button.click();
