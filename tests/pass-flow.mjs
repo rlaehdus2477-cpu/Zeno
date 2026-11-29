@@ -198,7 +198,7 @@ async function sectionNutrition() {
     const r = await api('GET', '/api/pass/nutrition', {token: A});
     expect(r.status === 200 && r.data.pets.length === 2, '조회 실패');
     const gen = r.data.catalog.filter(p => p.kind === '일반식'), rx = r.data.catalog.filter(p => p.kind === '처방식');
-    expect(gen.length >= 30 && rx.length === 17, '사료 수 이상 ' + gen.length + '/' + rx.length);
+    expect(gen.length >= 30 && rx.length === 33, '사료 수 이상 ' + gen.length + '/' + rx.length);
     expect(r.data.generalCatalogStatus === 'ready', '일반 사료 상태가 준비 중');
     const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/)/;
     expect(r.data.catalog.every(p => official.test(p.url) && p.checked && p.source), '공식 출처·확인일 없는 제품 있음');
