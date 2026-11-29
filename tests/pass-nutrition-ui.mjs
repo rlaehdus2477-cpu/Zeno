@@ -19,6 +19,7 @@ try{
  await page.route('**/*',route=>{
   const request=route.request();
   if(request.url()===url)return live?route.continue():route.fulfill({status:200,contentType:'text/html',body:owner});
+  if(!live&&request.method()==='GET'&&request.resourceType()==='image'){const filename=new URL(request.url()).pathname.split('/').at(-1);if(/^[a-z0-9-]+\.webp$/.test(filename)&&fs.existsSync('images/feeds/'+filename))return route.fulfill({path:'images/feeds/'+filename,contentType:'image/webp'});}
   if(live&&request.method()==='GET'&&request.resourceType()==='image'&&(/^https:\/\/raw\.githubusercontent\.com\/rlaehdus2477-cpu\/Zeno\//.test(request.url())||request.url().startsWith(new URL(live).origin+'/images/')))return route.continue();
   return route.abort();
  });
@@ -26,13 +27,17 @@ try{
  assert.ok(response?.ok(),'owner route unavailable');
  await page.waitForFunction(()=>typeof ZP_VIEWS!=='undefined'&&typeof zpNu==='function');
  if(live){assert.ok(expected);assert.equal(await page.evaluate(()=>ZENO_OWNER_UI_REVISION),expected,'deployed owner revision mismatch');fs.mkdirSync('screenshots/live-nutrition',{recursive:true});}
+ await page.waitForFunction(()=>typeof zenoStartPending!=='undefined'&&!zenoStartPending&&!!state.appError);
  await page.evaluate(catalog=>{
+   // All account/API calls are deliberately blocked. Disable retry and clear the simulated connectivity error before rendering read-only fixtures.
+   clearTimeout(zenoStartRetry);zenoStartRetry=null;zenoStarted=true;state.appError='';
    state.ownerToken='test-only';state.page='pass';
    const z=zpState();z.view='nutrition';z.passLoaded=true;z.pass={active:true};
    const pets=[{id:'cat',name:'고양이',species:'고양이',age:'5살',weight:'4kg'},{id:'dog',name:'강아지',species:'강아지',age:'3살',weight:'7kg'}];
    Object.assign(zpNu(),{loaded:true,pets,petId:'cat',catalog,profiles:{},age:'all'});
    render();
  },catalog);
+ assert.equal(await page.locator('.content > .banner.warning').count(),0,'fixture connectivity banner');
  const rows=page.locator('.nu-row-button');
  const screenshotDir=live?'screenshots/live-nutrition':'screenshots/nutrition-preview';
  fs.mkdirSync(screenshotDir,{recursive:true});
@@ -63,6 +68,7 @@ try{
  }
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
+ await page.screenshot({path:screenshotDir+'/brand-selected.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
  await page.screenshot({path:screenshotDir+'/expanded.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),0);
