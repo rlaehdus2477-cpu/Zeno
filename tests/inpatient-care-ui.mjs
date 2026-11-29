@@ -140,7 +140,7 @@ async function main() {
     });
 
     let owner;
-    await check(2, '보호자용: 상세 필터에 입원·야간 관리 5개 조건, 복수 선택 시 모두 충족 병원만', async () => {
+    await check(2, '보호자용: 상세 필터에 최신 입원·야간 관리 조건, 복수 선택 시 모두 충족 병원만', async () => {
       owner = await browser.newPage(ctx);
       owner.on('pageerror', err => errors.push('owner: ' + err.message));
       await owner.goto(BASE + '/owner', {waitUntil: 'domcontentloaded'});
@@ -148,10 +148,10 @@ async function main() {
       await owner.evaluate(() => { state.page = 'search'; state.query = ''; render(); });
       await owner.locator('.zeno-filter-more summary').click();
       const chips = await owner.locator('.zeno-filter-care .filter').allTextContents();
-      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['입원 가능', '야간 수의사 상주', '24시간 입원 관리', '고양이 분리 입원실', '중환자실(ICU)']), '필터 칩 ' + chips);
+      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['입원 가능', '야간 수의사 상주', '24시간 입원 관리', '고양이 분리 입원실', '중환자실(ICU)', '야간 테크니션 상주', '24시간 외래 진료', '24시간 응급진료', '야간 응급 진료', '고양이 분리 대기실', '고양이 분리 처치실', '특수동물 독립 입원실', '온도 관리', '습도 관리', 'UVB 설비', '전원 연계']), '필터 칩 ' + chips);
       await owner.locator('.zeno-filter-care .filter', {hasText: '입원 가능'}).click();
       const ids1 = await owner.evaluate(() => filteredHospitals().map(h => h.id).sort());
-      expect(JSON.stringify(ids1) === JSON.stringify(['pub006', 'pub034', 'pub038', 'pub056', 'soo', 'tnd']), '입원 가능 결과 ' + ids1);
+      expect(JSON.stringify(ids1) === JSON.stringify(['naeum', 'pub006', 'pub016', 'pub027', 'pub034', 'pub038', 'pub056', 'soo', 'tnd']), '입원 가능 결과 ' + ids1);
       await owner.evaluate(() => { document.querySelector('.zeno-filter-more').open = true; });
       await owner.locator('.zeno-filter-care .filter', {hasText: '야간 수의사 상주'}).click();
       await owner.evaluate(() => { document.querySelector('.zeno-filter-more').open = true; });
@@ -163,7 +163,7 @@ async function main() {
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-filter.png'), fullPage: false});
     });
 
-    await check(3, '데이터 원칙: 24시간 병원(나음·이음·다옴)도 야간 수의사 상주 필터에서 제외(미확인)', async () => {
+    await check(3, '데이터 원칙: 야간 수의사·고양이 입원실은 확인된 정보만 포함', async () => {
       const r = await owner.evaluate(() => {
         state.activeFilters = ['야간 수의사 상주']; state.filter = '전체';
         const night = filteredHospitals().map(h => h.id);
@@ -174,10 +174,10 @@ async function main() {
         const waitingOnly = HOSPITALS.filter(h => h.catWaiting && h.id !== 'soo').map(h => h.id);
         return {night, both, catWard, waitingOnly, any24: HOSPITALS.filter(h => h.is24).map(h => h.id)};
       });
-      expect(JSON.stringify(r.night.sort()) === '["pub038","soo"]', '야간 수의사 상주 ' + r.night);
-      expect(!r.any24.some(id => id!=='pub038' && r.night.includes(id)), '24시간 병원이 자동 포함됨');
-      expect(r.both.length === 0 || r.both.every(id => ['soo','pub038'].includes(id)), '24시+상주 ' + r.both);
-      expect(JSON.stringify(r.catWard) === '["soo"]' && !r.waitingOnly.some(id => r.catWard.includes(id)), '고양이 대기실 병원이 분리 입원실로 포함됨 ' + r.catWard);
+      expect(JSON.stringify(r.night.sort()) === '["cj24","naeum","pub007","pub016","pub038","soo"]', '야간 수의사 상주 ' + r.night);
+      expect(!r.any24.some(id => !['cj24','naeum','pub007','pub016','pub038'].includes(id) && r.night.includes(id)), '미확인 24시간 병원이 자동 포함됨');
+      expect(JSON.stringify(r.both.sort()) === '["cj24","naeum","pub007","pub016","pub038"]', '24시+상주 ' + r.both);
+      expect(JSON.stringify(r.catWard.sort()) === '["naeum","pub006","pub016","soo"]', '확인된 고양이 분리 입원실 결과 ' + r.catWard);
     });
 
     await check(4, '진료과목·다른 필터 연동: 진료 분야 선택 + 입원 가능', async () => {
@@ -190,7 +190,7 @@ async function main() {
       });
       const base = await owner.evaluate(() => { state.specialty = '안과'; const x = filteredHospitals().map(h => h.id); state.specialty = ''; return x; });
       expect(r.a.every(id => base.includes(id)), '진료 분야 결과 밖의 병원이 포함됨');
-      expect(JSON.stringify(r.b) === '["soo"]', '연결 병원 + 입원 가능 ' + r.b);
+      expect(JSON.stringify(r.b.sort()) === '["naeum","soo"]', '연결 병원 + 입원 가능 ' + r.b);
     });
 
     await check(5, '보호자용 상세: 입원·야간 관리 확장 항목, 출처·확인일, 미확인/미운영 구분, 전화 문의', async () => {
@@ -198,7 +198,7 @@ async function main() {
       const sec = owner.locator('.zeno-care-section');
       await sec.waitFor();
       const labels = await sec.locator('dt').allTextContents();
-      for (const l of ['입원', '야간 수의사', '야간 입원 관리 인력', '24시간 입원 관리', '입원환자 모니터링', '고양이 분리 입원실', '중환자실(ICU)', '야간 응급수술']) expect(labels.includes(l), '항목 없음 ' + l);
+      for (const l of ['입원', '야간 수의사', '야간 테크니션', '24시간 입원 관리', '입원환자 모니터링', '고양이 분리 입원실', '중환자실(ICU)', '야간 응급수술']) expect(labels.includes(l), '항목 없음 ' + l);
       const text = await sec.innerText();
       expect(/상주 · 20:00~09:00/.test(text) && /1시간마다/.test(text) && /병원 직접 등록/.test(text) && /\d{4}\.\d{2}\.\d{2} 확인/.test(text), '상세 내용 ' + text);
       expect(await sec.locator('a[href^="tel:"]').count() === 1, '전화 문의 링크 없음');
@@ -206,10 +206,10 @@ async function main() {
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-detail-soo.png')});
       await owner.evaluate(() => { state.modal = {type: 'details', id: 'naeum'}; render(); });
       const t2 = await owner.locator('.zeno-care-section').innerText();
-      expect((t2.match(/확인 필요/g) || []).length >= 14 && /아직 확인된/.test(t2), '나음(24시간) 상세가 모두 미확인이 아님 ' + t2);
+      expect(/야간 수의사\s*상주/.test(t2) && /야간 테크니션\s*확인 필요/.test(t2) && /00:00~09:30/.test(t2), '나음 확인 정보 및 미확인 항목 구분 실패 ' + t2);
       await owner.evaluate(() => { state.modal = {type: 'details', id: 'pub006'}; render(); });
       const t3 = await owner.locator('.zeno-care-section').innerText();
-      expect(/ZENO 확인/.test(t3) && /2026\.11\.14 확인/.test(t3) && (t3.match(/확인 필요/g) || []).length >= 13, 'ZENO 확인 병원 표시 ' + t3);
+      expect(/ZENO 확인/.test(t3) && /2026\.11\.29 확인/.test(t3) && /고양이 분리 입원실\s*운영/.test(t3), 'ZENO 확인 병원 표시 ' + t3);
       await owner.locator('.zeno-care-section').scrollIntoViewIfNeeded();
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-detail-pub006.png')});
     });
