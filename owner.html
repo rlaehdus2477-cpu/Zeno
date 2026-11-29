@@ -7927,7 +7927,7 @@ async function start(){
  }finally{zenoStartPending=false}
 }
 render();start();
-const ZENO_OWNER_UI_REVISION='20261130-nutrition-personal-v64';
+const ZENO_OWNER_UI_REVISION='20261130-nutrition-personal-v65';
 let zenoLastUIVersionCheck=0;
 let zenoUIVersionChecking=false;
 async function zenoCheckOwnerUIRevision(force=false){
@@ -9002,6 +9002,7 @@ function zpNuProduct(p,pet,prof,stage){
   const kg=zpParseKg(pet.weight),feed=zpFeedFor(p,kg,prof,stage),ci=p.feeding?zpFeedCol(p.feeding,prof,stage):0;
   detail='<div class="nu-detail"><strong class="nu-full-name">'+e(fullName)+'</strong>'+(p.claims?.length?'<p class="zp-help">제조사 표기 특징</p>'+p.claims.map(c=>'<p>'+e(c)+'</p>').join(''):'')
    +'<p class="zp-help">'+e([p.species,p.ageText||zpNuStageLabel(zpNuStageOf(p),p.species),p.form,p.kind==='처방식'?'관리 목적(제조사 표기): '+(p.conditions||[]).join(', '):null,...(p.features||[])].filter(Boolean).join(' · '))+'</p>'
+   +(String(p.note||'').trim()?'<p class="zp-help nu-note">'+e(String(p.note).trim())+'</p>':'')
    +zpNuGrid(p)+'<div class="zp-kv"><span>급여량</span><b>'+e(feed.text)+'</b></div>'+zpNuCostLine(p,pet.id,feed,prof.budgetMonthly)
    +zpAllergyLine(p,prof.allergies||[])+(p.kind==='처방식'?zpNuStock(p):'')
    +(n.tab==='personal'?'<p class="zp-help">탐색 근거: '+e(matches.join(' · ')||'제품 표기 확인 필요')+' · 적합성 판단이 아닙니다.</p>':'')

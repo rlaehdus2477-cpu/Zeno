@@ -246,7 +246,7 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
   for (const id of Object.keys(photos)) {
     if (!CATALOG.some(p => p.id === id)) throw new Error('없는 제품 사진: ' + id);
     const photo=photos[id];
-    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com','www.purinapetcare.co.kr'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
+    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com','www.purinapetcare.co.kr','pxmshare.colgatepalmolive.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
     else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
   const files = fs.readdirSync(path.join(ROOT, 'images/feeds')).filter(f => f.endsWith('.webp')).sort();
@@ -331,6 +331,26 @@ await check('U15', '키튼 센서티브 스토막 & 스킨: 실제 나이 1세 �
   }
   if (!ids(renderFor(old, prof({}), {tab:'general', age:'all'})).includes(id)) throw Error('일반 사료 탭 목록에서 사라짐');
   if (!ids(renderFor(kit, prof({}), {tab:'personal', age:'young'})).includes(id)) throw Error('1세 미만 수동 연령에서 누락');
+});
+await check('U16', '힐스 사이언스 다이어트 고양이 21종: 브랜드·ID·사진·note 표시', () => {
+  const h = CATALOG.filter(p => p.brand === '힐스 사이언스 다이어트');
+  if (h.length !== 21 || h.some(p => p.species !== '고양이' || p.kind !== '일반식' || !p.id.startsWith('hills-cat-'))) throw Error('힐스 고양이 일반식 21종 아님');
+  if (new Set(CATALOG.map(p => p.id)).size !== CATALOG.length) throw Error('전체 ID 중복');
+  if (h.some(p => p.name.startsWith('사이언스 다이어트'))) throw Error('브랜드명 중복 표기');
+  if (CATALOG.some(p => p.brand === '힐스' && p.species === '고양이' && p.kind === '일반식')) throw Error('구 브랜드 고양이 일반식 잔존');
+  if (h.some(p => !p.photo?.url?.startsWith('https://pxmshare.colgatepalmolive.com/PNG_500/'))) throw Error('힐스 사진 누락');
+  if (new Set(h.map(p => p.photo.url)).size !== 21) throw Error('힐스 사진 중복');
+  const cat = {id:'cat1',name:'노아',species:'고양이',age:'5살',weight:'4kg'};
+  const list = renderFor(cat, prof({}), {age:'all', brand:'힐스 사이언스 다이어트'});
+  if (ids(list).length !== 21) throw Error('브랜드 필터 결과 수');
+  if (!list.includes('data-value="힐스 사이언스 다이어트"')) throw Error('브랜드 필터 버튼 없음');
+  const q = ids(renderFor(cat, prof({}), {age:'all', query:'힐스'}));
+  if (q.length !== 21) throw Error('힐스 검색 결과 수: ' + q.length);
+  const target = byId('hills-cat-adult-light');
+  if (renderFor(cat, prof({}), {age:'all', open:target.id}).includes('nu-note')) throw Error('빈 note 표시');
+  target.note = '  '; if (renderFor(cat, prof({}), {age:'all', open:target.id}).includes('nu-note')) { target.note = undefined; throw Error('공백 note 표시'); }
+  target.note = '테스트 안내'; const shown = renderFor(cat, prof({}), {age:'all', open:target.id}); target.note = undefined;
+  if (!shown.includes('<p class="zp-help nu-note">테스트 안내</p>')) throw Error('note 미표시');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
