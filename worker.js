@@ -900,7 +900,10 @@ const ZP_FEED_GENERAL_2=[
  /* 퓨리나 프로플랜 확충(2026-11-30) · 국내 공식몰 목록에 있으나 미등록이던 강아지 건식 */
  zpG({id:'purina-dog-performance',brand:'퓨리나 프로플랜',name:'퍼포먼스',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',packages:[17000],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
  zpG({id:'purina-dog-performance-starter',brand:'퓨리나 프로플랜',name:'퍼포먼스 스타터',species:'강아지',form:'건식',lifeStage:'young',ageText:'퍼피 (제품명 기준, 세부 연령 미확인)',packages:[12000],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
- zpG({id:'purina-dog-shredded-chicken-rice',brand:'퓨리나 프로플랜',name:'슈레드블렌드 닭고기와쌀',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',packages:[15900],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL})
+ zpG({id:'purina-dog-shredded-chicken-rice',brand:'퓨리나 프로플랜',name:'슈레드블렌드 닭고기와쌀',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',packages:[15900],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
+ zpG({id:'purina-dog-large-adult',brand:'퓨리나 프로플랜',name:'라지 어덜트',species:'강아지',form:'건식',lifeStage:'adult',ageText:'대형견 성견 (제품명 기준, 세부 연령 미확인)',packages:[15000],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:'https://www.purinapetcare.co.kr/'}),
+ zpG({id:'purina-dog-toy-puppy-babydog',brand:'퓨리나 프로플랜',name:'토이 퍼피 베이비독',species:'강아지',form:'건식',lifeStage:'young',ageText:'초소형견 퍼피 (제품명 기준, 세부 연령 미확인)',packages:[2270],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:'https://www.purinapetcare.co.kr/'}),
+ zpG({id:'purina-cat-liveclear',brand:'퓨리나 프로플랜',name:'리브클리어',species:'고양이',form:'건식',lifeStage:'unknown',ageText:'미확인',claims:['집사의 고양이 알러지 완화 사료(제조사 표기, 처방 없이 구입 가능)'],analysis:zpNA(),checked:'2026-11-30',source:'퓨리나 국내 공식몰 처방식 판매처 안내 (성분·급여표 미확인)',url:'https://www.purinapetcare.co.kr/ppvd/pro_plan.php'})
 ];
 /* 기존 제품 보완: 제품명에 적힌 특성만 추가하고(값 삭제 없음), 공식 페이지에 없던 연령 값을 화면 기준값으로 맞춥니다. */
 const ZP_FEED_NAME_TAGS={'purina-cat-senior':['노령'],'purina-cat-indoor':['실내']};
@@ -925,7 +928,34 @@ const ZP_FEED_BRANDS=[
 ];
 /* 처방식 급여표(이전 형식 [체중kg, 하루 g])를 일반 사료와 같은 표 형식으로 맞춥니다. 값은 그대로입니다. */
 for(const p of ZP_FEED_CATALOG)if(Array.isArray(p.feeding))p.feeding={unit:'g',cols:[{label:'정상 체중'}],rows:p.feeding.map(([w,g])=>({w:[w,w],v:[g]}))};
-ZP_FEED_CATALOG.push(...ZP_FEED_GENERAL,...ZP_FEED_GENERAL_2);
+/* ===== 퓨리나 프로플랜 수의사 처방식(PPVD) · 확인일 2026-11-30 =====
+   국내 공식몰 '처방사료/병원 전용 제품 판매처' 페이지의 제품군(HA·DRM·UR·NF·EN·JM·DM·OM·NC)과 관리 목적 표기,
+   제조사 국내 출시 발표(캣 EN·UR·NF·OM·DM, 독 HA 치킨·EN 로우팻 등)로 종을 확인한 제품만 넣었습니다.
+   - 성분·급여표·용량·제형 세부는 공식 자료에서 확인하지 못해 비워 둡니다(화면 '미확인'). 제형은 동물병원 확인 안내를 붙입니다.
+   - 처방식은 수의사 권고와 진단 질환이 맞을 때만 보호자 화면에 보입니다. 앱 질환 목록(ZP_CONDITIONS)에 없는 관리 목적
+     (요로 결석·비만·관절·피부·신경)은 보호자 추천에 노출되지 않고 병원 재고 등록 목록에만 쓰입니다. */
+const ZP_PURINA_PPVD_URL='https://www.purinapetcare.co.kr/ppvd/pro_plan.php';
+const ZP_PURINA_PPVD_SRC='퓨리나 국내 공식몰 처방식 판매처 안내 (제품군·관리 목적만 확인, 성분·급여표 미확인)';
+function zpPPVD(id,species,name,condition,purpose){return {id:'purina-ppvd-'+id,brand:'퓨리나 프로플랜',name:'수의사 처방식 '+name,species,kind:'처방식',form:'건식',checked:'2026-11-30',source:ZP_PURINA_PPVD_SRC,packages:[],conditions:[condition],ageText:'미확인',claims:[purpose+'(제조사 표기)','제형·용량은 공식 자료에서 확인하지 못했어요. 처방한 동물병원에 확인해 주세요.'],analysis:zpNA(),energy:null,ingredients:null,feeding:null,url:ZP_PURINA_PPVD_URL}}
+const ZP_FEED_PURINA_RX=[
+ zpPPVD('cat-en','고양이','캣 EN 소화기계','위장관 질환','소화기계 문제 관리'),
+ zpPPVD('cat-ur','고양이','캣 UR 비뇨기계','요로 결석','비뇨기계 결석 관리'),
+ zpPPVD('cat-nf-advanced','고양이','캣 NF 어드밴스드 케어 신장 기능','신장 질환','신장 기능 관리'),
+ zpPPVD('cat-om','고양이','캣 OM 체중 관리','비만','체중조절·과체중 관리'),
+ zpPPVD('cat-dm','고양이','캣 DM 혈당 관리','당뇨병','혈당 관리'),
+ zpPPVD('dog-ha','강아지','독 HA 저알러지','식이 알레르기','식이 알러지 관리'),
+ zpPPVD('dog-ha-chicken','강아지','독 HA 치킨 저알러지','식이 알레르기','식이 알러지 관리'),
+ zpPPVD('dog-en','강아지','독 EN 소화기계','위장관 질환','소화기계 문제 관리'),
+ zpPPVD('dog-en-lowfat','강아지','독 EN 로우팻 소화기계','위장관 질환','소화기계 문제 관리(저지방)'),
+ zpPPVD('dog-dm','강아지','독 DM 혈당 관리','당뇨병','혈당 관리'),
+ zpPPVD('dog-nf','강아지','독 NF 신장 기능','신장 질환','신장 기능 관리'),
+ zpPPVD('dog-jm','강아지','독 JM 관절','관절 질환','관절 질환 관리'),
+ zpPPVD('dog-drm','강아지','독 DRM 피부','피부 질환','문제성 피부 관리'),
+ zpPPVD('dog-om','강아지','독 OM 체중 관리','비만','체중조절·과체중 관리'),
+ zpPPVD('dog-ur','강아지','독 UR 비뇨기계','요로 결석','비뇨기계 결석 관리'),
+ zpPPVD('dog-nc','강아지','독 NC 신경 질환','신경 질환','신경 질환 관리')
+];
+ZP_FEED_CATALOG.push(...ZP_FEED_GENERAL,...ZP_FEED_GENERAL_2,...ZP_FEED_PURINA_RX);
 /* 중복 등록 방지: 같은 id 또는 같은 브랜드·제품명·종·형태는 처음 등록한 것(기존 자료)만 남깁니다. */
 {const ids=new Set(),keys=new Set();for(let i=0;i<ZP_FEED_CATALOG.length;i++){const p=ZP_FEED_CATALOG[i],k=[p.brand,p.name,p.species,p.form,p.kind].join('|');if(ids.has(p.id)||keys.has(k)){ZP_FEED_CATALOG.splice(i--,1);continue}ids.add(p.id);keys.add(k)}}
 for(const p of ZP_FEED_CATALOG)zpNormalizeFeed(p);
@@ -981,7 +1011,8 @@ const ZP_FEED_PHOTOS={
 };
 /* 퓨리나 프로플랜 제품 사진: 국내 공식몰(purinapetcare.co.kr) 상품 목록 썸네일. 불러오지 못하면 화면에서 아이콘으로 대체됩니다. */
 const ZP_PURINA_PHOTO_SRC='퓨리나 국내 공식몰 상품 이미지';
-for(const [id,h] of Object.entries({"purina-dog-performance": "f653cfee4683f1a88e1ccb54025405fd", "purina-dog-small-toy-adult": "a246b16b3cc5a387d71b8f510012d4e4", "purina-dog-small-toy-puppy": "b7376b669d70a8f874fe50184c9bf944", "purina-dog-small-toy-sensitive": "f44153fc4c35c3cc4f00ca65bbeafaec", "purina-dog-performance-starter": "10c4f82bc9588524f1e2136da5adc4c7", "purina-dog-large-puppy": "a4882599a6e29b9d70121435e8617e2b", "purina-dog-shredded-chicken-rice": "42bde4088b80a07bc09eddf28bf5a1bc", "purina-cat-wet-senior7": "b656e79bace2477951217e814aa8b566", "purina-cat-wet-kitten-salmon": "d908553d6c72134d0cf0b1e959f3a351", "purina-cat-wet-urinary": "dabb1f2f7d7042381c87337fdad3752e", "purina-cat-senior": "af9e2edc31acf5192dd5533cdd45ef7c", "purina-cat-salmon": "1ebde5f75267e87fe011f1d7e88964bb", "purina-cat-kitten": "e5accf28caf7e35a8c1f11a0db9d34c2", "purina-cat-urinary": "a898fdfe8e95141c5698ba2427d06d34", "purina-cat-indoor": "ef32823d37b0a82d17a2c2755076805a", "purina-cat-kitten-starter": "7c37c77df6c9d73e3dbe5ed6c9ad2337"}))if(!ZP_FEED_PHOTOS[id])ZP_FEED_PHOTOS[id]={url:'https://www.purinapetcare.co.kr/data/files/thumb1_'+h+'.png',source:ZP_PURINA_PHOTO_SRC};
+for(const [id,h] of Object.entries({"purina-dog-performance": "f653cfee4683f1a88e1ccb54025405fd", "purina-dog-small-toy-adult": "a246b16b3cc5a387d71b8f510012d4e4", "purina-dog-small-toy-puppy": "b7376b669d70a8f874fe50184c9bf944", "purina-dog-small-toy-sensitive": "f44153fc4c35c3cc4f00ca65bbeafaec", "purina-dog-performance-starter": "10c4f82bc9588524f1e2136da5adc4c7", "purina-dog-large-puppy": "a4882599a6e29b9d70121435e8617e2b", "purina-dog-shredded-chicken-rice": "42bde4088b80a07bc09eddf28bf5a1bc", "purina-dog-large-adult": "cc95ddb840fd34e2e17c534d634a6d47", "purina-cat-wet-senior7": "b656e79bace2477951217e814aa8b566", "purina-cat-wet-kitten-salmon": "d908553d6c72134d0cf0b1e959f3a351", "purina-cat-wet-urinary": "dabb1f2f7d7042381c87337fdad3752e", "purina-cat-senior": "af9e2edc31acf5192dd5533cdd45ef7c", "purina-cat-salmon": "1ebde5f75267e87fe011f1d7e88964bb", "purina-cat-kitten": "e5accf28caf7e35a8c1f11a0db9d34c2", "purina-cat-urinary": "a898fdfe8e95141c5698ba2427d06d34", "purina-cat-indoor": "ef32823d37b0a82d17a2c2755076805a", "purina-cat-kitten-starter": "7c37c77df6c9d73e3dbe5ed6c9ad2337"}))if(!ZP_FEED_PHOTOS[id])ZP_FEED_PHOTOS[id]={url:'https://www.purinapetcare.co.kr/data/files/thumb1_'+h+'.png',source:ZP_PURINA_PHOTO_SRC};
+if(!ZP_FEED_PHOTOS['purina-dog-toy-puppy-babydog'])ZP_FEED_PHOTOS['purina-dog-toy-puppy-babydog']={url:'https://www.purinapetcare.co.kr/data/files/thumb1_37c74047cab3850781e0d6aaef0cf363.jpg',source:ZP_PURINA_PHOTO_SRC};
 for(const p of ZP_FEED_CATALOG){const ph=ZP_FEED_PHOTOS[p.id];if(ph)p.photo={url:ph.url||ZP_FEED_PHOTO_BASE+encodeURIComponent(p.id)+'.webp',source:ph.source||''}}
 const ZP_FEED_BY_ID=new Map(ZP_FEED_CATALOG.map(p=>[p.id,p]));
 /* ===== PASS 01 · 제휴병원 처방식 재고 확인 =====
