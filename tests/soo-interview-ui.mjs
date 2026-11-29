@@ -274,4 +274,4 @@ await check(8,'병원용 앱(hospital.html): 수동물병원 데모 예약 버�
 await browser.close();
 const failed=results.filter(r=>!r.ok);
 console.log(`\n수동물병원 인터뷰 반영 화면 테스트: ${results.length-failed.length}/${results.length} 통과`);
-if(failed.length||results.length!==8)process.exit(1);
+if(failed.length||results.length!==9)process.exit(1);
