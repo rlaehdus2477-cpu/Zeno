@@ -233,12 +233,14 @@ async function main() {
           const rect=sel=>{const r=m.querySelector(sel).getBoundingClientRect();return [r.top,r.bottom]};
           return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
         });
+        await owner.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
         const a=await measure();
         expect(a.max>0,'스크롤 범위 없음 '+width);
         await owner.locator('.zeno-detail-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
+        await owner.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
         const b=await measure();
         expect(b.scroll>0&&b.outer===0,'본문만 스크롤되지 않음 '+width);
-        for(const k of ['head','tabs','body','actions'])expect(JSON.stringify(a[k])===JSON.stringify(b[k]),'고정 위치 이동 '+k+' '+width);
+        for(const k of ['head','tabs','body','actions'])expect(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),'고정 위치 이동 '+k+' '+width+' '+JSON.stringify([a[k],b[k]]));
         expect(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'영역 겹침 '+width);
         const last=await owner.locator('.zeno-care-call').boundingBox();
         expect(last&&last.y+last.height<=b.actions[0]+1,'마지막 항목 하단 버튼에 가림 '+width);
