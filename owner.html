@@ -7927,7 +7927,7 @@ async function start(){
  }finally{zenoStartPending=false}
 }
 render();start();
-const ZENO_OWNER_UI_REVISION='20261118-ipad-nearby-location-v60';
+const ZENO_OWNER_UI_REVISION='20261129-nutrition-fullbleed-v61';
 let zenoLastUIVersionCheck=0;
 let zenoUIVersionChecking=false;
 async function zenoCheckOwnerUIRevision(force=false){
@@ -8135,66 +8135,79 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-feed td,.zp-feed th{padding:6px 8px;font-size:12px}
 .zp-detail{margin-top:4px}
 
-/* PASS nutrition brand catalog */
-.zp-nu{display:flex;flex-direction:column;height:calc(100dvh - 150px - env(safe-area-inset-bottom));min-height:300px;min-width:0;overflow:hidden;background:white}
-.zp-nu .nu-fixed{flex:none;max-height:48%;overflow:auto;overscroll-behavior:contain;background:white}
-.zp-nu .nu-heading{display:flex;align-items:center;gap:4px;min-height:38px}
-.zp-nu .nu-heading .zp-title{font-size:18px;margin:0;flex:1}
-.zp-nu .nu-heading .zp-back{font-size:0;margin:0;min-height:36px}
-.zp-nu .nu-icon{border:0;background:none;color:#142e4c;display:grid;place-items:center;width:36px;height:34px;flex:none}
-.zp-nu .nu-pets{display:flex;flex-wrap:wrap;gap:4px;padding:2px 5px}
-.zp-nu .nu-pets .zp-chip{min-height:28px;padding:0 8px;border-radius:4px;font-size:12px}
-.zp-nu .zp-nu-pet{padding:5px 7px;border:0;border-radius:0;gap:4px}
+/* PASS nutrition full-bleed catalog */
+.zp-nu{display:flex;flex-direction:column;min-width:0;background:#fff}
+.zp-nu .nu-fixed{flex:none;min-width:0;background:#fff}
+.zp-nu .nu-heading{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 9px}
+.zp-nu .nu-heading .zp-title{font-size:18px;line-height:1.3;margin:0;flex:1}
+.zp-nu .nu-heading .zp-back{font-size:0;margin:0;padding:0;width:32px;min-height:40px;justify-content:center}
+.zp-nu .nu-icon{border:0;background:none;color:#142e4c;display:grid;place-items:center;width:36px;height:36px;flex:none;box-shadow:none}
+.zp-nu .nu-pets{display:flex;flex-wrap:wrap;gap:4px;padding:0 13px 3px}
+.zp-nu .nu-pets .zp-chip{min-height:26px;padding:0 10px;border-radius:13px;font-size:12px;border-color:#e2e4e8}
+.zp-nu .nu-pets .zp-chip[aria-pressed="true"]{color:#142e4c;background:#eef1f5;border-color:#dce1e7}
+.zp-nu .zp-nu-pet{padding:3px 13px 5px;border:0;border-radius:0;gap:4px;align-items:center}
 .zp-nu .zp-nu-pet span{font-size:12px;font-weight:600;line-height:1.35}
-.zp-nu .zp-nu-pet small{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
-.zp-nu .zp-nu-tabs{display:flex;gap:0;margin:2px 0 0;border-bottom:1px solid #e5ebf1}
-.zp-nu .zp-nu-tabs .zp-chip{flex:1;border:0;border-radius:0;background:white;color:#758292;min-height:35px;font-size:13px;border-bottom:2px solid transparent}
-.zp-nu .zp-nu-tabs .zp-chip[aria-pressed="true"]{color:#142e4c;background:white;border-bottom-color:#142e4c;font-weight:700}
-.zp-nu .nu-filterbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 4px;border-bottom:1px solid #e5ebf1}
-.zp-nu .nu-filterbar button{min-width:0;min-height:32px;padding:0 3px;border:1px solid #e4e9ee;border-radius:4px;background:#fff;color:#142e4c;font:inherit;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zp-nu .nu-filterbar button[aria-expanded="true"]{border-color:#142e4c;font-weight:700}
-.zp-nu .nu-filterpanel{padding:6px;background:#f7f9fb;border-bottom:1px solid #e5ebf1}
+.zp-nu .zp-nu-pet small{font-size:11px;line-height:1.4;color:#72777f;overflow-wrap:anywhere}
+.zp-nu .zp-nu-tabs{display:flex;justify-content:flex-start;gap:21px;margin:0;padding:0 15px;border:0}
+.zp-nu .zp-nu-tabs .zp-chip{flex:0 0 auto;position:relative;border:0;border-radius:0;background:transparent;color:#777e86;min-height:36px;font-size:14px;padding:0;font-weight:600;box-shadow:none}
+.zp-nu .zp-nu-tabs .zp-chip[aria-pressed="true"]{color:#142e4c;background:transparent;font-weight:700}
+.zp-nu .zp-nu-tabs .zp-chip[aria-pressed="true"]::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:#142e4c;border-radius:2px}
+.zp-nu .nu-filterbar{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 12px 9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.zp-nu .nu-filterbar::-webkit-scrollbar{display:none}
+.zp-nu .nu-filterbar button{flex:none;min-height:31px;padding:0 11px;border:1px solid #e1e3e7;border-radius:999px;background:#fff;color:#525861;font:inherit;font-size:12px;white-space:nowrap;box-shadow:none}
+.zp-nu .nu-filterbar button[aria-expanded="true"]{border-color:#142e4c;color:#142e4c;font-weight:700}
+.zp-nu .nu-filterpanel{padding:6px 12px;background:#fff;border:0}
 .zp-nu .nu-filterpanel[hidden],.zp-nu .nu-filterpanel .zp-filter[hidden]{display:none!important}
-.zp-nu .nu-filterpanel .zp-filter{margin:3px 0;display:flex;flex-direction:column;gap:3px}
+.zp-nu .nu-filterpanel .zp-filter{margin:4px 0;display:flex;flex-direction:column;gap:4px}
 .zp-nu .nu-filterpanel .zp-filter>span{flex:none;line-height:1.3}
 .zp-nu .nu-filterpanel .zp-chips{flex-wrap:wrap;overflow:visible}
-.zp-nu .nu-filterpanel .zp-chip{font-size:12px;min-height:30px}
+.zp-nu .nu-filterpanel .zp-chip{font-size:12px;min-height:30px;border-radius:999px}
 .zp-nu .nu-panel-actions{display:flex;justify-content:space-between}
-.zp-nu .nu-search{display:flex;gap:4px;padding:4px}
-.zp-nu .nu-search input{flex:1;min-width:0;width:100%;height:34px;border:1px solid #dce3ea;border-radius:4px;padding:0 6px;font-size:16px}
+.zp-nu .nu-search{display:flex;gap:4px;padding:4px 12px}
+.zp-nu .nu-search input{flex:1;min-width:0;width:100%;height:34px;border:1px solid #dce3ea;border-radius:6px;padding:0 8px;font-size:16px}
 .zp-nu .nu-search button,.zp-nu .nu-panel-actions button{border:0;background:none;color:#142e4c;font-size:12px;min-height:32px;padding:0 7px}
-.zp-nu .nu-alert{padding:4px 7px;color:#4f6073;font-size:11px;line-height:1.35;background:#f7f9fb}
-.zp-nu .nu-browser{flex:1;min-height:0;display:grid;grid-template-columns:23% minmax(0,1fr);border-top:1px solid #e5ebf1}
-.zp-nu .nu-brands{min-height:0;overflow:auto;overscroll-behavior:contain;background:#f1f3f5}
-.zp-nu .nu-brands button{display:block;width:100%;border:0;border-bottom:1px solid #e8ebee;background:transparent;text-align:left;font-size:12px;color:#596777;padding:9px 5px 9px 8px;min-height:43px;overflow-wrap:anywhere;line-height:1.3}
-.zp-nu .nu-brands button[aria-pressed="true"]{background:white;color:#142e4c;font-weight:700;box-shadow:inset 2px 0 #142e4c}
-.zp-nu .nu-right{display:flex;min-width:0;min-height:0;flex-direction:column;background:white}
-.zp-nu .nu-listhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:3px;min-height:38px;padding:4px 7px;border-bottom:1px solid #e5ebf1}
+.zp-nu .nu-alert{padding:4px 13px;color:#555d68;font-size:11px;line-height:1.4;background:#fff}
+.zp-nu .nu-browser{flex:1;min-width:0;display:grid;grid-template-columns:21% minmax(0,1fr);align-items:stretch;background:#fff}
+.zp-nu .nu-brands{min-width:0;background:#F2F2F4;padding:7px 5px 14px;align-self:stretch}
+.zp-nu .nu-brands button{display:block;width:100%;border:0;background:transparent;text-align:left;font-size:12px;color:#747881;font-weight:500;padding:8px 6px;min-height:40px;margin:0 0 4px;border-radius:8px;overflow-wrap:anywhere;line-height:1.3;box-shadow:none}
+.zp-nu .nu-brands button[aria-pressed="true"]{background:#fff;color:#20252d;font-weight:700;box-shadow:none}
+.zp-nu .nu-right{display:flex;min-width:0;flex-direction:column;background:#fff}
+.zp-nu .nu-listhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:37px;padding:7px 10px 3px;border:0}
 .zp-nu .nu-listhead strong{font-size:13px;overflow-wrap:anywhere}
-.zp-nu .nu-listhead span{font-size:11px;color:#758292;display:block}
-.zp-nu .nu-listhead select{max-width:86px;min-width:0;font-size:11px;border:0;background:white;color:#4f6073}
-.zp-nu .nu-list{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:10px}
-.zp-nu .nu-row{border-bottom:1px solid #edf0f2;min-width:0}
-.zp-nu .nu-row-button{display:grid;grid-template-columns:52px minmax(0,1fr) 15px;align-items:center;gap:6px;width:100%;min-height:76px;padding:6px 5px 6px 7px;border:0;background:white;text-align:left;color:#142e4c}
-.zp-nu .nu-photo-box{display:grid;place-items:center;width:52px;height:56px;background:#f4f6f8;color:#a5b0bc;border-radius:3px;overflow:hidden}
+.zp-nu .nu-listhead span{font-size:11px;color:#777e86;display:block}
+.zp-nu .nu-listhead select{max-width:86px;min-width:0;font-size:11px;border:0;background:#fff;color:#646b74}
+.zp-nu .nu-list{flex:1;min-width:0;padding:0 0 8px}
+.zp-nu .nu-row{border:0;box-shadow:none;min-width:0;background:#fff}
+.zp-nu .nu-row-button{display:grid;grid-template-columns:64px minmax(0,1fr) 13px;align-items:center;gap:9px;width:100%;min-height:76px;padding:6px 9px 6px 10px;border:0;border-radius:0;background:#fff;text-align:left;color:#20252d;box-shadow:none}
+.zp-nu .nu-photo-box{display:grid;place-items:center;width:64px;height:64px;background:transparent;color:#a3a8ae;overflow:hidden}
 .zp-nu .nu-photo-box svg,.zp-nu .nu-photo-box img{grid-area:1/1}
-.zp-nu .nu-photo-box img{width:52px;height:56px;border:0;border-radius:0;background:white;object-fit:contain;display:block}
+.zp-nu .nu-photo-box:has(img) svg{display:none}
+.zp-nu .nu-photo-box img{width:64px;height:64px;border:0;border-radius:0;background:transparent;object-fit:contain;display:block}
 .zp-nu .nu-text{min-width:0}
-.zp-nu .nu-text strong{font-size:13px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.zp-nu .nu-text small{display:block;font-size:11px;line-height:1.4;color:#637486;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zp-nu .nu-text .nu-macro{color:#142e4c}
-.zp-nu .nu-row-button .zp-chevron{width:15px}
-.zp-nu .nu-row-button[aria-expanded="true"] .zp-chevron{transform:rotate(90deg)}
-.zp-nu .nu-detail{padding:8px;background:#f8fafc;overflow-wrap:anywhere;min-width:0}
+.zp-nu .nu-text strong{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.zp-nu .nu-text small{display:block;font-size:11px;line-height:1.4;color:#737982;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zp-nu .nu-text .nu-macro{color:#59616c}
+.zp-nu .nu-row-button .zp-chevron{width:13px;transform:rotate(90deg);color:#9298a0}
+.zp-nu .nu-row-button[aria-expanded="true"] .zp-chevron{transform:rotate(-90deg)}
+.zp-nu .nu-detail{padding:10px;background:#f8fafc;overflow-wrap:anywhere;min-width:0}
+.zp-nu .nu-detail .nu-full-name{display:block;font-size:14px;margin-bottom:6px;color:#142e4c}
 .zp-nu .nu-detail .zp-nutri{grid-template-columns:repeat(3,minmax(0,1fr))}
 .zp-nu .nu-detail .zp-kv,.zp-nu .nu-detail .zp-btn-row,.zp-nu .nu-detail .zp-field-row{flex-wrap:wrap}
 .zp-nu .nu-detail .zp-kv b,.zp-nu .nu-detail .zp-field,.zp-nu .nu-detail input{min-width:0;white-space:normal;max-width:100%}
-.zp-nu .nu-list .zp-section,.zp-nu .nu-list .zp-disclaimer{margin:8px 6px}
+.zp-nu .nu-list .zp-section,.zp-nu .nu-list .zp-disclaimer{margin:8px 10px}
 .zp-nu .nu-list .zp-disclaimer,.zp-nu .nu-list .zp-empty{font-size:11px}
-.zp-page:has(.zp-nu){padding-bottom:0}
+.zp-nu .zp-scroll{overflow:visible}
+.zp-nu .zp-table{table-layout:fixed;width:100%;overflow-wrap:anywhere}
+.zp-nu .zp-table td,.zp-nu .zp-table th{padding:5px 3px;white-space:normal;font-size:11px}
+.zp-page:has(.zp-nu){max-width:none;width:100%;margin:0;padding:0}
+html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!important;background:#fff!important}
 .content:has(.zp-nu)>.footer{display:none}
-@media(min-width:900px){.zp-nu{height:calc(100dvh - 85px)}}
-@media(max-width:350px){.zp-nu .nu-row-button{grid-template-columns:48px minmax(0,1fr) 13px;gap:4px}.zp-nu .nu-photo-box,.zp-nu .nu-photo-box img{width:48px;height:52px}}
+@media(max-width:750px){
+ html body main.content:has(.zp-nu){max-width:none!important;width:100%!important;padding-bottom:calc(59px + env(safe-area-inset-bottom))!important}
+ .zp-nu{min-height:calc(100dvh - 59px - env(safe-area-inset-bottom))}
+}
+@media(min-width:751px){.zp-nu{min-height:calc(100dvh - 65px)}}
+@media(max-width:350px){.zp-nu .nu-row-button{grid-template-columns:60px minmax(0,1fr) 12px;gap:6px;padding-inline:7px}.zp-nu .nu-photo-box,.zp-nu .nu-photo-box img{width:60px;height:60px}}
 
 /* PASS 02 진료비 통합 비교 (2026-11-27): 칩 대신 목록형, 얇은 구분선 */
 .zp-fee-search input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #d6e2ee;border-radius:10px;background:#fff;color:#142e4c;font-size:16px;font-family:inherit}
@@ -8842,7 +8855,7 @@ const ZP_NU_STAGE={young:'어린 시기',adult:'성견·성묘',senior:'노령',
 /* 연령 필터: 전 연령 제품은 모든 연령에, 연령 미확인 제품은 '전체'에서만 보여 줍니다. */
 function zpNuStageOf(p){return p.lifeStage==='kitten'||p.lifeStage==='puppy'?'young':(p.lifeStage||'unknown')}
 function zpNuInStage(p,stage){const s=zpNuStageOf(p);return !stage||s==='all'||s===stage}
-function zpNu(){const z=zpState();if(!z.nu)z.nu={loaded:false,error:'',pets:[],profiles:{},prices:{},daily:{},catalog:[],conditions:[],brands:[],stock:[],petId:'',tab:'general',age:'auto',form:'all',feat:[],open:null,editing:false,priceFor:null,brand:'all',query:'',searching:false,filterPanel:'',sort:'brand'};return z.nu}
+function zpNu(){const z=zpState();if(!z.nu)z.nu={loaded:false,error:'',pets:[],profiles:{},prices:{},daily:{},catalog:[],conditions:[],brands:[],stock:[],petId:'',tab:'general',age:'auto',form:'all',feat:[],open:null,editing:false,priceFor:null,brand:'all',query:'',searching:false,filterPanel:'',sort:'brand',priceBand:'all'};return z.nu}
 async function zpNuLoad(){
  const n=zpNu();
  if(!state.ownerToken){n.loaded=true;return}
@@ -8942,14 +8955,14 @@ function zpNuStock(p){
  return '<div class="zp-stock">'+items.map(s=>{const [l,t]=ZP_RX_LABEL[s.status]||['확인 필요','mute'];return '<div class="zp-stock-row"><span>'+e(hospitalById(s.hospitalId)?.name||s.hospitalId)+'</span><span class="zp-tag '+t+'">'+l+'</span><small>확인 '+e(zpDate(s.checkedAt).slice(5))+'</small>'+(s.status!=='out'?'<button type="button" class="zp-btn small secondary" data-zp="nu-rx-request" data-h="'+e(s.hospitalId)+'" data-p="'+e(p.id)+'">수령 요청</button>':'<button type="button" class="zp-btn small secondary" data-zp="view" data-value="rx">입고 알림</button>')+'</div>'}).join('')+'</div>';
 }
 function zpNuProduct(p,pet,prof,stage){
- const n=zpNu(),open=n.open===p.id,a=p.analysis||{};
+ const n=zpNu(),open=n.open===p.id,a=p.analysis||{},fullName=p.name.startsWith(p.brand+' ')?p.name:p.brand+' '+p.name,shortName=n.brand==='all'?fullName:(p.name.startsWith(p.brand+' ')?p.name.slice(p.brand.length+1):p.name);
  const placeholder='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 3h16l-2 4 2 14H4L6 7zM6 7h12M8 14h8"/></svg>';
- const photo=p.photo?.url?'<img class="zp-nu-photo" src="'+e(p.photo.url)+'" alt="'+e(p.brand+' '+p.name)+'" loading="lazy" decoding="async" width="52" height="56" onerror="this.remove()">':'';
+ const photo=p.photo?.url?'<img class="zp-nu-photo" src="'+e(p.photo.url)+'" alt="'+e(p.brand+' '+p.name)+'" loading="lazy" decoding="async" width="64" height="64" onerror="this.remove()">':'';
  const val=v=>v==null?'미확인':e(v)+'%';
  let detail='';
  if(open){
   const kg=zpParseKg(pet.weight),feed=zpFeedFor(p,kg,prof,stage),ci=p.feeding?zpFeedCol(p.feeding,prof,stage):0;
-  detail='<div class="nu-detail">'+(p.claims?.length?'<p class="zp-help">제조사 표기 특징</p>'+p.claims.map(c=>'<p>'+e(c)+'</p>').join(''):'')
+  detail='<div class="nu-detail"><strong class="nu-full-name">'+e(fullName)+'</strong>'+(p.claims?.length?'<p class="zp-help">제조사 표기 특징</p>'+p.claims.map(c=>'<p>'+e(c)+'</p>').join(''):'')
    +'<p class="zp-help">'+e([p.species,p.ageText||ZP_NU_STAGE[zpNuStageOf(p)],p.form,p.kind==='처방식'?'관리 목적(제조사 표기): '+(p.conditions||[]).join(', '):null,...(p.features||[])].filter(Boolean).join(' · '))+'</p>'
    +zpNuGrid(p)+'<div class="zp-kv"><span>급여량</span><b>'+e(feed.text)+'</b></div>'+zpNuCostLine(p,pet.id,feed,prof.budgetMonthly)
    +zpAllergyLine(p,prof.allergies||[])+(p.kind==='처방식'?zpNuStock(p):'')
@@ -8958,7 +8971,7 @@ function zpNuProduct(p,pet,prof,stage){
    +'<div class="zp-btn-row inline"><button type="button" class="zp-btn small secondary" data-zp="nu-price" data-id="'+e(p.id)+'">'+(n.prices[p.id]?'가격·급여량 수정':'가격 입력')+'</button><a class="zp-btn small secondary" href="'+e(p.url)+'" target="_blank" rel="noopener noreferrer">공식 자료</a></div>'
    +(n.priceFor===p.id?zpNuPriceForm(p,pet.id):'')+'</div>';
  }
- return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(p.brand+' '+p.name)+'</strong><small>'+e([p.form,p.ageText||ZP_NU_STAGE[zpNuStageOf(p)],...(p.features||[])].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small></span>'+zpChevron+'</button>'+detail+'</article>';
+ return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(shortName)+'</strong><small>'+e([p.form,ZP_NU_STAGE[zpNuStageOf(p)]].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small></span>'+zpChevron+'</button>'+detail+'</article>';
 }
 function zpAllergyLine(p,allergies){
  if(!allergies.length)return '';
@@ -8992,23 +9005,25 @@ function zpNuFiltered(pet,prof,years){
  const q=String(n.query||'').trim().toLocaleLowerCase('ko');
  const base=pool.filter(p=>zpNuInStage(p,stage)&&(n.form==='all'||p.form===n.form)&&(!q||[p.brand,p.name,p.form,...(p.features||[]),...(p.conditions||[]),...(p.claims||[])].join(' ').toLocaleLowerCase('ko').includes(q)));
  const hasAll=(p,fs)=>fs.every(f=>p.features?.includes(f));
- const feat=ZP_NU_FILTER_FEATURES.filter(f=>n.feat.includes(f)||base.some(p=>hasAll(p,[...n.feat,f])));
- const filtered=base.filter(p=>hasAll(p,n.feat)),brands=[...new Set(filtered.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
+ const feat=ZP_NU_FILTER_FEATURES.filter(f=>n.feat.includes(f)||base.some(p=>zpNuPriceMatch(p,n)&&hasAll(p,[...n.feat,f])));
+ const filtered=base.filter(p=>hasAll(p,n.feat)&&zpNuPriceMatch(p,n)),brands=[...new Set(filtered.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
  if(!brands.includes(n.brand))n.brand='all';
  const list=filtered.filter(p=>n.brand==='all'||p.brand===n.brand);
  const alpha=(a,b)=>a.brand.localeCompare(b.brand,'ko')||a.name.localeCompare(b.name,'ko');
  list.sort((a,b)=>n.sort==='name'?a.name.localeCompare(b.name,'ko')||alpha(a,b):alpha(a,b));
  return {list,brands,feat,stage,auto,allowed,rx};
 }
+function zpNuPriceMatch(p,n){const band=n.priceBand||'all',price=n.prices[p.id]?.price;if(band==='all')return true;if(band==='unknown')return !Number.isFinite(price)||price<=0;if(!Number.isFinite(price)||price<=0)return false;return band==='low'?price<30000:band==='mid'?price>=30000&&price<50000:band==='high'?price>=50000:false}
 function zpNuFilters(data){
  const n=zpNu(),panel=n.filterPanel||'',ageOn=data.stage||'all';
  const btn=(key,v,l,on)=>'<button type="button" class="zp-chip" data-zp="nu-'+key+'" data-value="'+e(v)+'" aria-pressed="'+on+'">'+e(l)+'</button>';
  const group=(key,label,items)=>'<div class="zp-filter"'+(panel!=='all'&&panel!==key?' hidden':'')+'><span>'+label+'</span><div class="zp-chips zp-wrap">'+items+'</div></div>';
- const tabs=[['age',ageOn==='all'?'연령':'연령 · '+ZP_NU_STAGE[ageOn]],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['all','전체 필터']];
+ const tabs=[['age',ageOn==='all'?'연령':'연령 · '+ZP_NU_STAGE[ageOn]],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['price',({low:'3만원 미만',mid:'3~5만원 미만',high:'5만원 이상',unknown:'가격 미입력'}[n.priceBand]||'가격대')],['all','전체 필터']];
  return '<div class="nu-filterbar">'+tabs.map(([key,label])=>'<button type="button" data-zp="nu-panel" data-value="'+key+'" aria-expanded="'+(panel===key)+'" title="'+e(label)+'">'+e(label)+' ▾</button>').join('')+'</div><div class="nu-filterpanel"'+(!panel?' hidden':'')+'>'
  +group('age','연령',[['all','전체'],['young','어린 시기'],['adult','성견·성묘'],['senior','노령']].map(([v,l])=>btn('age',v,l,ageOn===v)).join(''))
  +group('form','형태',[['all','전체'],['건식','건식'],['습식','습식']].map(([v,l])=>btn('form',v,l,n.form===v)).join(''))
  +group('feat','특성',data.feat.map(f=>btn('feat',f,f,n.feat.includes(f))).join(''))
+  +group('price','직접 입력한 구매 가격',[['all','전체'],['low','3만원 미만'],['mid','3~5만원 미만'],['high','5만원 이상'],['unknown','가격 미입력']].map(([v,l])=>btn('price-band',v,l,(n.priceBand||'all')===v)).join(''))
  +'<div class="nu-panel-actions"><button type="button" data-zp="nu-reset">초기화</button><button type="button" data-zp="nu-panel" data-value="">닫기</button></div></div>';
 }
 function zpNuBrowser(pet,prof,years,data){
@@ -9019,10 +9034,10 @@ function zpNuBrowser(pet,prof,years,data){
 }
 function zpNuRender(keep=true){
  const root=typeof document.querySelector==='function'?document.querySelector('.zp-nu'):null;
- const l=root?.querySelector('.nu-list')?.scrollTop||0,b=root?.querySelector('.nu-brands')?.scrollTop||0,h=root?.querySelector('.nu-fixed')?.scrollTop||0;
+ const y=window.scrollY||0,rail=root?.querySelector('.nu-filterbar')?.scrollLeft||0;
  render();
  const next=typeof document.querySelector==='function'?document.querySelector('.zp-nu'):null;
- if(next){const list=next.querySelector('.nu-list'),brands=next.querySelector('.nu-brands'),head=next.querySelector('.nu-fixed');if(list)list.scrollTop=keep?l:0;if(brands)brands.scrollTop=b;if(head)head.scrollTop=keep?h:0;}
+ if(next){const filters=next.querySelector('.nu-filterbar');if(filters)filters.scrollLeft=rail;window.scrollTo({left:0,top:keep?y:0,behavior:'instant'});}
 }
 
 ZP_VIEWS.nutrition={
@@ -9053,16 +9068,17 @@ ZP_VIEWS.nutrition={
 },
  async click(a,el){
   const n=zpNu();
-  if(a==='nu-pet'){n.petId=el.dataset.value;n.age='auto';n.form='all';n.feat=[];n.brand='all';n.query='';n.filterPanel='';n.editing=false;n.priceFor=null;n.open=null;zpNuRender(false);return}
-   if(a==='nu-tab'){n.tab=el.dataset.value;n.age='auto';n.form='all';n.feat=[];n.brand='all';n.filterPanel='';n.priceFor=null;n.open=null;zpNuRender(false);return}
+  if(a==='nu-pet'){n.petId=el.dataset.value;n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.query='';n.filterPanel='';n.editing=false;n.priceFor=null;n.open=null;zpNuRender(false);return}
+   if(a==='nu-tab'){n.tab=el.dataset.value;n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.filterPanel='';n.priceFor=null;n.open=null;zpNuRender(false);return}
    if(a==='nu-brand'){n.brand=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-panel'){n.filterPanel=n.filterPanel===el.dataset.value?'':el.dataset.value;zpNuRender();return}
-   if(a==='nu-reset'){n.age='auto';n.form='all';n.feat=[];n.brand='all';n.open=null;n.priceFor=null;zpNuRender(false);return}
+   if(a==='nu-reset'){n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-search-toggle'){n.searching=!n.searching;if(!n.searching)n.query='';zpNuRender(false);if(n.searching&&typeof document.querySelector==='function')document.querySelector('.nu-search input')?.focus();return}
    if(a==='nu-search-clear'){n.query='';n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-age'){n.age=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-form'){n.form=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
-   if(a==='nu-feat'){const f=el.dataset.value,i=n.feat.indexOf(f);if(i>=0)n.feat.splice(i,1);else n.feat.push(f);n.open=null;n.priceFor=null;zpNuRender(false);return}
+   if(a==='nu-price-band'){n.priceBand=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
+    if(a==='nu-feat'){const f=el.dataset.value,i=n.feat.indexOf(f);if(i>=0)n.feat.splice(i,1);else n.feat.push(f);n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-open'){n.open=n.open===el.dataset.id?null:el.dataset.id;n.priceFor=null;zpNuRender();return}
    
 if(a==='nu-edit'){n.editing=true;zpNuRender();return}

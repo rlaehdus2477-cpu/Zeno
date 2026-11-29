@@ -19,6 +19,7 @@ try{
  await page.route('**/*',route=>{
   const request=route.request();
   if(request.url()===url)return live?route.continue():route.fulfill({status:200,contentType:'text/html',body:owner});
+  if(!live&&request.method()==='GET'&&request.resourceType()==='image'){const filename=new URL(request.url()).pathname.split('/').at(-1);if(/^[a-z0-9-]+\.webp$/.test(filename)&&fs.existsSync('images/feeds/'+filename))return route.fulfill({path:'images/feeds/'+filename,contentType:'image/webp'});}
   if(live&&request.method()==='GET'&&request.resourceType()==='image'&&(/^https:\/\/raw\.githubusercontent\.com\/rlaehdus2477-cpu\/Zeno\//.test(request.url())||request.url().startsWith(new URL(live).origin+'/images/')))return route.continue();
   return route.abort();
  });
@@ -26,32 +27,52 @@ try{
  assert.ok(response?.ok(),'owner route unavailable');
  await page.waitForFunction(()=>typeof ZP_VIEWS!=='undefined'&&typeof zpNu==='function');
  if(live){assert.ok(expected);assert.equal(await page.evaluate(()=>ZENO_OWNER_UI_REVISION),expected,'deployed owner revision mismatch');fs.mkdirSync('screenshots/live-nutrition',{recursive:true});}
+ await page.waitForFunction(()=>typeof zenoStartPending!=='undefined'&&!zenoStartPending&&!!state.appError);
  await page.evaluate(catalog=>{
+   // All account/API calls are deliberately blocked. Disable retry and clear the simulated connectivity error before rendering read-only fixtures.
+   clearTimeout(zenoStartRetry);zenoStartRetry=null;zenoStarted=true;state.appError='';
    state.ownerToken='test-only';state.page='pass';
    const z=zpState();z.view='nutrition';z.passLoaded=true;z.pass={active:true};
    const pets=[{id:'cat',name:'고양이',species:'고양이',age:'5살',weight:'4kg'},{id:'dog',name:'강아지',species:'강아지',age:'3살',weight:'7kg'}];
    Object.assign(zpNu(),{loaded:true,pets,petId:'cat',catalog,profiles:{},age:'all'});
    render();
  },catalog);
+ assert.equal(await page.locator('.content > .banner.warning').count(),0,'fixture connectivity banner');
  const rows=page.locator('.nu-row-button');
- for(const width of [320,360,390,412]){
+ const screenshotDir=live?'screenshots/live-nutrition':'screenshots/nutrition-preview';
+ fs.mkdirSync(screenshotDir,{recursive:true});
+ for(const width of [320,360,390,412,430]){
   await page.setViewportSize({width,height:800});
+  await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
   assert.ok(await rows.count()>4);
-  const sizes=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),b=document.querySelector('.nu-brands'),f=document.querySelector('.nu-fixed');return {overflow:l.scrollWidth-l.clientWidth,max:l.scrollHeight-l.clientHeight,brand:b.clientWidth,body:document.documentElement.scrollWidth-innerWidth,head:f.getBoundingClientRect().top};});
-  assert.ok(sizes.overflow<=1&&sizes.body<=1&&sizes.max>0&&sizes.brand>0,JSON.stringify(sizes));
-  const geometry=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),rect=l.getBoundingClientRect(),nav=document.querySelector('.mobilebar'),n=nav?.getBoundingClientRect(),visible=[...l.querySelectorAll('.nu-row-button')].filter(el=>{const r=el.getBoundingClientRect();return r.top>=rect.top-1&&r.bottom<=rect.bottom+1}).length;return {visible,bottom:rect.bottom,navTop:n&&n.height?n.top:innerHeight};});
+  const geometry=await page.evaluate(()=>{
+   const root=document.querySelector('.zp-nu'),l=document.querySelector('.nu-list'),b=document.querySelector('.nu-brands'),nav=document.querySelector('.mobilebar'),n=nav?.getBoundingClientRect(),navTop=n&&n.height?n.top:innerHeight;
+   const browser=document.querySelector('.nu-browser'),selected=b.querySelector('[aria-pressed="true"]'),row=l.querySelector('.nu-row-button'),photo=row.querySelector('.nu-photo-box'),filter=document.querySelector('.nu-filterbar button'),tab=document.querySelector('.zp-nu-tabs button');
+   const br=browser.getBoundingClientRect(),rr=root.getBoundingClientRect(),sr=b.getBoundingClientRect(),rs=row.getBoundingClientRect();
+   const css=el=>getComputedStyle(el),visible=[...l.querySelectorAll('.nu-row-button')].filter(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=navTop+1}).length;
+   return {visible,body:document.documentElement.scrollWidth-innerWidth,left:rr.left,right:rr.right,ratio:sr.width/br.width,sidebarBottom:sr.bottom,browserBottom:br.bottom,sideBg:css(b).backgroundColor,selectedBg:css(selected).backgroundColor,selectedRadius:parseFloat(css(selected).borderTopLeftRadius),selectedShadow:css(selected).boxShadow,brandBorder:parseFloat(css(selected).borderBottomWidth),rowBorder:parseFloat(css(row).borderBottomWidth),articleBorder:parseFloat(css(row.parentElement).borderBottomWidth),photoWidth:photo.getBoundingClientRect().width,photoBg:css(photo).backgroundColor,rowHeight:rs.height,filterRadius:parseFloat(css(filter).borderTopLeftRadius),filterOverflow:css(filter.parentElement).overflowX,tabFlex:css(tab).flexGrow,listOverflow:css(l).overflowY,rootHeight:rr.height,navTop};
+  });
+  assert.ok(geometry.body<=1&&Math.abs(geometry.left)<=1&&Math.abs(geometry.right-width)<=1,'not full bleed '+JSON.stringify(geometry));
+  assert.ok(Math.abs(geometry.ratio-.21)<.015&&Math.abs(geometry.sidebarBottom-geometry.browserBottom)<=1,'sidebar geometry '+JSON.stringify(geometry));
+  assert.equal(geometry.sideBg,'rgb(242, 242, 244)');assert.equal(geometry.selectedBg,'rgb(255, 255, 255)');
+  assert.ok(geometry.selectedRadius>=6&&geometry.selectedShadow==='none'&&geometry.brandBorder===0,'brand selection '+JSON.stringify(geometry));
+  assert.ok(geometry.rowBorder===0&&geometry.articleBorder===0&&geometry.photoWidth>=60&&geometry.photoWidth<=68&&geometry.rowHeight>=70&&geometry.rowHeight<=84&&geometry.photoBg==='rgba(0, 0, 0, 0)','product appearance '+JSON.stringify(geometry));
+  assert.ok(geometry.filterRadius>=15&&geometry.filterOverflow==='auto'&&geometry.tabFlex==='0'&&geometry.listOverflow==='visible','tabs/filter/scroll '+JSON.stringify(geometry));
   assert.ok(geometry.visible>=4,'fewer than four fully visible products '+JSON.stringify(geometry));
-  assert.ok(geometry.bottom<=geometry.navTop+1,'bottom navigation overlaps products '+JSON.stringify(geometry));
-  if(live)await page.screenshot({path:'screenshots/live-nutrition/catalog-'+width+'.png'});
-  await page.locator('.nu-list').evaluate(el=>el.scrollTop=el.scrollHeight);
-  assert.equal(await page.locator('.nu-fixed').evaluate(el=>el.getBoundingClientRect().top),sizes.head);
-  await page.locator('.nu-list').evaluate(el=>el.scrollTop=0);
+  await page.screenshot({path:screenshotDir+'/catalog-'+width+'.png'});
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,left:0,behavior:'instant'}));
+  await page.waitForFunction(()=>Math.abs(window.scrollY-(document.documentElement.scrollHeight-innerHeight))<=2,{},{timeout:3000});
+  const bottom=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),last=[...l.querySelectorAll('.nu-row-button')].at(-1),nav=document.querySelector('.mobilebar'),n=nav?.getBoundingClientRect();return {last:last.getBoundingClientRect().bottom,navTop:n&&n.height?n.top:innerHeight,scroll:window.scrollY}});
+  assert.ok(bottom.scroll>0&&bottom.last<=bottom.navTop+1,'last product hidden '+JSON.stringify(bottom));
+  await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
  }
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
- await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);
- if(live)await page.screenshot({path:'screenshots/live-nutrition/expanded.png'});
+ await page.screenshot({path:screenshotDir+'/brand-selected.png'});
+ await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
+ await page.screenshot({path:screenshotDir+'/expanded.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),0);
+ await page.locator('[data-zp="nu-panel"][data-value="price"]').click();await page.locator('[data-zp="nu-price-band"][data-value="low"]').click();assert.equal(await rows.count(),0);await page.locator('[data-zp="nu-reset"]').click();assert.ok(await rows.count()>0);await page.locator('.nu-panel-actions [data-value=""]').click();
  await page.locator('[data-zp="nu-search-toggle"]').click();await page.locator('.nu-search input').fill('존재하지않는제품');await page.locator('.nu-search button[type=submit]').click();assert.equal(await rows.count(),0);
  await page.locator('[data-zp="nu-search-clear"]').click();assert.ok(await rows.count()>0);
  await page.locator('[data-zp="nu-tab"][data-value="rx"]').click();assert.equal(await rows.count(),0);
