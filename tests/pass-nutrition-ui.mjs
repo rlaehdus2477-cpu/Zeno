@@ -62,6 +62,11 @@ try{
  fs.mkdirSync(screenshotDir,{recursive:true});
  for(const width of [360,390,768,1024]){
   await page.setViewportSize({width,height:800});
+  const checkMobileTop=async state=>{
+   if(width>390)return;
+   const top=await page.locator('.nu-list').evaluate(list=>list.getBoundingClientRect().top);
+   assert.ok(top>0&&top<=240,width+'px / '+state+': list starts at '+top+'px');
+  };
   await page.evaluate(()=>{Object.assign(zpNu(),{petId:'cat',tab:'personal',age:'auto',sort:'match',brand:'all',query:'',searching:false,feat:[],form:'all',filterPanel:'',open:null,profileExpanded:false});render()});
   await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
   assert.ok(await rows.count()>4);
@@ -106,9 +111,11 @@ try{
   assert.match(await page.locator('.nu-filterbar').innerText(),/성묘/);
   assert.match(await rows.first().innerText(),/중성화 표기|체중 관리 표기/);
   await click('profile-toggle');assert.ok(await page.locator('.nu-profile-data').isVisible());
+  await checkMobileTop('profile details');
   assert.match(await page.locator('.nu-profile-data').innerText(),/과체중/);
   assert.match(await page.locator('#nu-profile-details').innerText(),/자동 탐색[\s\S]*체중 관리 표기[\s\S]*중성화 후 체중 변화 확인/);
   await click('edit');assert.ok(await page.locator('form[data-zp-form="nu-profile"]').isVisible());
+  await checkMobileTop('profile editor');
   await click('edit-close');await click('profile-toggle');
   assert.equal(await sortPicker.inputValue(),'match');
   await sortPicker.selectOption('name');
@@ -135,10 +142,12 @@ try{
   await click('profile-toggle');assert.match(await page.locator('#nu-profile-details').innerText(),/활동량 많음 표기/);await click('profile-toggle');
   await click('tab','general');assert.deepEqual(await resultIds(),expectedIds('강아지',null),'general all ages '+width);
   await click('panel','all');assert.equal(await page.locator('[data-zp="nu-age"][data-value="all"]').getAttribute('aria-pressed'),'true');
+  await checkMobileTop('all filters');
   assert.equal(await page.locator('[data-zp="nu-age"][data-value="adult"]').innerText(),'성견');
   assert.doesNotMatch(await page.locator('.nu-filterpanel').innerText(),/가격대/);
   await click('form','건식');assert.ok(await rows.count()>0);assert.ok((await resultIds()).every(id=>catalog.find(p=>p.id===id).form==='건식'));
   await page.locator('.nu-panel-actions [data-zp="nu-panel"]').click();await click('tab','rx');assert.equal(await rows.count(),0);
+  await checkMobileTop('prescription tab');
   console.log('PASS: '+width+'px layout, profile age results, brand, search, filter, detail and image');
  }
  await page.setViewportSize({width:390,height:800});
