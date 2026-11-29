@@ -20,6 +20,11 @@ try{
   const request=route.request();
   if(request.url()===url)return live?route.continue():route.fulfill({status:200,contentType:'text/html',body:owner});
   if(!live&&request.method()==='GET'&&request.resourceType()==='image'){const filename=new URL(request.url()).pathname.split('/').at(-1);if(/^[a-z0-9-]+\.webp$/.test(filename)&&fs.existsSync('images/feeds/'+filename))return route.fulfill({path:'images/feeds/'+filename,contentType:'image/webp'});}
+  if(request.method()==='GET'&&request.resourceType()==='image'&&catalog.some(p=>p.photo?.url===request.url())){
+   if(live)return route.continue();
+   // Deterministic image response for browser rendering tests only; never used in production.
+   return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="56" height="70"><rect width="56" height="70" fill="white"/></svg>'});
+  }
   if(live&&request.method()==='GET'&&request.resourceType()==='image'&&(/^https:\/\/raw\.githubusercontent\.com\/rlaehdus2477-cpu\/Zeno\//.test(request.url())||request.url().startsWith(new URL(live).origin+'/images/')))return route.continue();
   return route.abort();
  });
@@ -50,13 +55,13 @@ try{
    const browser=document.querySelector('.nu-browser'),selected=b.querySelector('[aria-pressed="true"]'),row=l.querySelector('.nu-row-button'),photo=row.querySelector('.nu-photo-box'),filter=document.querySelector('.nu-filterbar button'),tab=document.querySelector('.zp-nu-tabs button');
    const br=browser.getBoundingClientRect(),rr=root.getBoundingClientRect(),sr=b.getBoundingClientRect(),rs=row.getBoundingClientRect();
    const css=el=>getComputedStyle(el),visible=[...l.querySelectorAll('.nu-row-button')].filter(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=navTop+1}).length;
-   return {visible,body:document.documentElement.scrollWidth-innerWidth,left:rr.left,right:rr.right,ratio:sr.width/br.width,sidebarBottom:sr.bottom,browserBottom:br.bottom,sideBg:css(b).backgroundColor,selectedBg:css(selected).backgroundColor,selectedRadius:parseFloat(css(selected).borderTopLeftRadius),selectedShadow:css(selected).boxShadow,brandBorder:parseFloat(css(selected).borderBottomWidth),rowBorder:parseFloat(css(row).borderBottomWidth),articleBorder:parseFloat(css(row.parentElement).borderBottomWidth),photoWidth:photo.getBoundingClientRect().width,photoBg:css(photo).backgroundColor,rowHeight:rs.height,filterRadius:parseFloat(css(filter).borderTopLeftRadius),filterOverflow:css(filter.parentElement).overflowX,tabFlex:css(tab).flexGrow,listOverflow:css(l).overflowY,rootHeight:rr.height,navTop};
+   return {visible,body:document.documentElement.scrollWidth-innerWidth,left:rr.left,right:rr.right,ratio:sr.width/br.width,sidebarBottom:sr.bottom,browserBottom:br.bottom,sideBg:css(b).backgroundColor,selectedBg:css(selected).backgroundColor,selectedRadius:parseFloat(css(selected).borderTopLeftRadius),selectedShadow:css(selected).boxShadow,brandBorder:parseFloat(css(selected).borderBottomWidth),rowBorder:parseFloat(css(row).borderBottomWidth),articleBorder:parseFloat(css(row.parentElement).borderBottomWidth),photoWidth:photo.getBoundingClientRect().width,photoHeight:photo.getBoundingClientRect().height,photoBg:css(photo).backgroundColor,rowHeight:rs.height,filterRadius:parseFloat(css(filter).borderTopLeftRadius),filterOverflow:css(filter.parentElement).overflowX,tabFlex:css(tab).flexGrow,listOverflow:css(l).overflowY,rootHeight:rr.height,navTop};
   });
   assert.ok(geometry.body<=1&&Math.abs(geometry.left)<=1&&Math.abs(geometry.right-width)<=1,'not full bleed '+JSON.stringify(geometry));
   assert.ok(Math.abs(geometry.ratio-.21)<.015&&Math.abs(geometry.sidebarBottom-geometry.browserBottom)<=1,'sidebar geometry '+JSON.stringify(geometry));
   assert.equal(geometry.sideBg,'rgb(242, 242, 244)');assert.equal(geometry.selectedBg,'rgb(255, 255, 255)');
   assert.ok(geometry.selectedRadius>=6&&geometry.selectedShadow==='none'&&geometry.brandBorder===0,'brand selection '+JSON.stringify(geometry));
-  assert.ok(geometry.rowBorder===0&&geometry.articleBorder===0&&geometry.photoWidth>=60&&geometry.photoWidth<=68&&geometry.rowHeight>=70&&geometry.rowHeight<=84&&geometry.photoBg==='rgba(0, 0, 0, 0)','product appearance '+JSON.stringify(geometry));
+  assert.ok(geometry.rowBorder===0&&geometry.articleBorder===0&&geometry.photoWidth===(width<=350?50:56)&&geometry.photoHeight===(width<=350?64:70)&&geometry.rowHeight>=72&&geometry.rowHeight<=84&&geometry.photoBg==='rgba(0, 0, 0, 0)','product appearance '+JSON.stringify(geometry));
   assert.ok(geometry.filterRadius>=15&&geometry.filterOverflow==='auto'&&geometry.tabFlex==='0'&&geometry.listOverflow==='visible','tabs/filter/scroll '+JSON.stringify(geometry));
   assert.ok(geometry.visible>=4,'fewer than four fully visible products '+JSON.stringify(geometry));
   await page.screenshot({path:screenshotDir+'/catalog-'+width+'.png'});
@@ -68,6 +73,10 @@ try{
  }
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
+ const imageRow=page.locator('[data-zp="nu-open"][data-id="rc-cat-indoor-27"]');
+ await imageRow.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const img=document.querySelector('[data-id="rc-cat-indoor-27"] img');return img?.complete&&img.naturalWidth>0;},{},{timeout:15000});
+ assert.equal(await imageRow.locator('svg').first().evaluate(el=>getComputedStyle(el).display),'none','photo placeholder visible');
  await page.screenshot({path:screenshotDir+'/brand-selected.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
  await page.screenshot({path:screenshotDir+'/expanded.png'});

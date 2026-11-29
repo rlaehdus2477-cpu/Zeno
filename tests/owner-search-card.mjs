@@ -419,10 +419,14 @@ report.push('예약 방법별 병원 320/360/390/412px 라이트·다크: 필터
   await summary.scrollIntoViewIfNeeded();
   assert.ok(await shown(summary),p.name+" '문진 시작하기'가 보이지 않음");
   await summary.click();
+  await page.evaluate(()=>{window.__intakeFormBeforePaint=document.getElementById('booking-form');render();});
+  assert.ok(await page.evaluate(()=>document.getElementById('booking-form')===window.__intakeFormBeforePaint),p.name+' 백그라운드 렌더링으로 예약 양식 재생성');
   const chip=intake.locator('.zi-chip').first();
   assert.ok(await shown(chip),p.name+' 문진 증상 항목이 펼쳐지지 않음');
   await chip.click();
   assert.equal(await chip.getAttribute('aria-pressed'),'true',p.name+' 문진 증상 선택 실패');
+  await page.evaluate(()=>render());
+  assert.equal(await chip.getAttribute('aria-pressed'),'true',p.name+' 백그라운드 렌더링 후 문진 선택 유실');
   const select=intake.locator('#zi-onset');
   await select.scrollIntoViewIfNeeded();
   assert.ok(await shown(select),p.name+' 문진 항목이 펼쳐지지 않음');
