@@ -26,7 +26,7 @@ const ctx = {
   zenoOutpatientPaused: h => !!h.paused, zenoOutpatientPauseLabel: () => '00:00~09:30 입원환자 케어 · 외래 진료 없음',
   zenoNearbyDistanceKm: h => h.km, zenoCatWaitingTier: h => h.tier, zenoExoticMatches: () => true,
   clinicProfile: () => ({}),
-  zenoBookEligible: () => true, zenoMemorialGet: () => null, zenoSymptomPage: null, console,
+  zenoBookEligible: () => true, zenoArchivedPetIds: () => [], zenoSymptomPage: null, console,
 };
 vm.createContext(ctx);
 vm.runInContext(m[1] + ';globalThis.T={ZS_FIELDS,ZS_FLAGS,ZS_COMMON_FLAGS,ZS_SYMPTOMS,ZS_GROUPS,ZS_SHORT_LABELS,zs,zsFlagList,zsLevel,zsFields,zsRank,zsUrgentList,zsStepFlags,zsEmergencyHospitals,zsEmergencyKind,zsEmergencyBlock,zsFlagCard,zsExoticSymptoms};', ctx);
