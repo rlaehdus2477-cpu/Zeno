@@ -93,7 +93,7 @@ try{
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
  await page.screenshot({path:screenshotDir+'/expanded.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),0);
- await page.locator('[data-zp="nu-panel"][data-value="price"]').click();await page.locator('[data-zp="nu-price-band"][data-value="low"]').click();assert.equal(await rows.count(),0);await page.locator('[data-zp="nu-reset"]').click();assert.ok(await rows.count()>0);await page.locator('.nu-panel-actions [data-value=""]').click();
+ assert.equal(await page.locator('[data-zp="nu-panel"][data-value="price"], [data-zp="nu-price-band"]').count(),0);
  await page.locator('[data-zp="nu-search-toggle"]').click();await page.locator('.nu-search input').fill('존재하지않는제품');await page.locator('.nu-search button[type=submit]').click();assert.equal(await rows.count(),0);
  await page.locator('[data-zp="nu-search-clear"]').click();assert.ok(await rows.count()>0);
  await page.locator('[data-zp="nu-tab"][data-value="rx"]').click();assert.equal(await rows.count(),0);
@@ -109,7 +109,7 @@ try{
      const conditions = [...new Set(products.flatMap(product => product.conditions || []))];
      await page.evaluate(({petId,tab,conditions}) => {
        const n = zpNu();
-       Object.assign(n, {petId,tab,age:'all',brand:'all',query:'',feat:[],form:'all',priceBand:'all'});
+       Object.assign(n, {petId,tab,age:'all',brand:'all',query:'',feat:[],form:'all'});
        n.profiles[petId] = {conditions,vetRecommended:true,allergies:[]};
        render();
      }, {petId,tab,conditions});

@@ -8855,7 +8855,7 @@ const ZP_NU_STAGE={young:'어린 시기',adult:'성견·성묘',senior:'노령',
 /* 연령 필터: 전 연령 제품은 모든 연령에, 연령 미확인 제품은 '전체'에서만 보여 줍니다. */
 function zpNuStageOf(p){return p.lifeStage==='kitten'||p.lifeStage==='puppy'?'young':(p.lifeStage||'unknown')}
 function zpNuInStage(p,stage){const s=zpNuStageOf(p);return !stage||s==='all'||s===stage}
-function zpNu(){const z=zpState();if(!z.nu)z.nu={loaded:false,error:'',pets:[],profiles:{},prices:{},daily:{},catalog:[],conditions:[],brands:[],stock:[],petId:'',tab:'general',age:'auto',form:'all',feat:[],open:null,editing:false,priceFor:null,brand:'all',query:'',searching:false,filterPanel:'',sort:'brand',priceBand:'all'};return z.nu}
+function zpNu(){const z=zpState();if(!z.nu)z.nu={loaded:false,error:'',pets:[],profiles:{},prices:{},daily:{},catalog:[],conditions:[],brands:[],stock:[],petId:'',tab:'general',age:'auto',form:'all',feat:[],open:null,editing:false,priceFor:null,brand:'all',query:'',searching:false,filterPanel:'',sort:'brand'};return z.nu}
 async function zpNuLoad(){
  const n=zpNu();
  if(!state.ownerToken){n.loaded=true;return}
@@ -9005,25 +9005,23 @@ function zpNuFiltered(pet,prof,years){
  const q=String(n.query||'').trim().toLocaleLowerCase('ko');
  const base=pool.filter(p=>zpNuInStage(p,stage)&&(n.form==='all'||p.form===n.form)&&(!q||[p.brand,p.name,p.form,...(p.features||[]),...(p.conditions||[]),...(p.claims||[])].join(' ').toLocaleLowerCase('ko').includes(q)));
  const hasAll=(p,fs)=>fs.every(f=>p.features?.includes(f));
- const feat=ZP_NU_FILTER_FEATURES.filter(f=>n.feat.includes(f)||base.some(p=>zpNuPriceMatch(p,n)&&hasAll(p,[...n.feat,f])));
- const filtered=base.filter(p=>hasAll(p,n.feat)&&zpNuPriceMatch(p,n)),brands=[...new Set(filtered.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
+ const feat=ZP_NU_FILTER_FEATURES.filter(f=>n.feat.includes(f)||base.some(p=>hasAll(p,[...n.feat,f])));
+ const filtered=base.filter(p=>hasAll(p,n.feat)),brands=[...new Set(filtered.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
  if(!brands.includes(n.brand))n.brand='all';
  const list=filtered.filter(p=>n.brand==='all'||p.brand===n.brand);
  const alpha=(a,b)=>a.brand.localeCompare(b.brand,'ko')||a.name.localeCompare(b.name,'ko');
  list.sort((a,b)=>n.sort==='name'?a.name.localeCompare(b.name,'ko')||alpha(a,b):alpha(a,b));
  return {list,brands,feat,stage,auto,allowed,rx};
 }
-function zpNuPriceMatch(p,n){const band=n.priceBand||'all',price=n.prices[p.id]?.price;if(band==='all')return true;if(band==='unknown')return !Number.isFinite(price)||price<=0;if(!Number.isFinite(price)||price<=0)return false;return band==='low'?price<30000:band==='mid'?price>=30000&&price<50000:band==='high'?price>=50000:false}
 function zpNuFilters(data){
  const n=zpNu(),panel=n.filterPanel||'',ageOn=data.stage||'all';
  const btn=(key,v,l,on)=>'<button type="button" class="zp-chip" data-zp="nu-'+key+'" data-value="'+e(v)+'" aria-pressed="'+on+'">'+e(l)+'</button>';
  const group=(key,label,items)=>'<div class="zp-filter"'+(panel!=='all'&&panel!==key?' hidden':'')+'><span>'+label+'</span><div class="zp-chips zp-wrap">'+items+'</div></div>';
- const tabs=[['age',ageOn==='all'?'연령':'연령 · '+ZP_NU_STAGE[ageOn]],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['price',({low:'3만원 미만',mid:'3~5만원 미만',high:'5만원 이상',unknown:'가격 미입력'}[n.priceBand]||'가격대')],['all','전체 필터']];
+ const tabs=[['age',ageOn==='all'?'연령':'연령 · '+ZP_NU_STAGE[ageOn]],['form',n.form==='all'?'형태':n.form],['feat','특성'+(n.feat.length?' '+n.feat.length:'')],['all','전체 필터']];
  return '<div class="nu-filterbar">'+tabs.map(([key,label])=>'<button type="button" data-zp="nu-panel" data-value="'+key+'" aria-expanded="'+(panel===key)+'" title="'+e(label)+'">'+e(label)+' ▾</button>').join('')+'</div><div class="nu-filterpanel"'+(!panel?' hidden':'')+'>'
  +group('age','연령',[['all','전체'],['young','어린 시기'],['adult','성견·성묘'],['senior','노령']].map(([v,l])=>btn('age',v,l,ageOn===v)).join(''))
  +group('form','형태',[['all','전체'],['건식','건식'],['습식','습식']].map(([v,l])=>btn('form',v,l,n.form===v)).join(''))
  +group('feat','특성',data.feat.map(f=>btn('feat',f,f,n.feat.includes(f))).join(''))
-  +group('price','직접 입력한 구매 가격',[['all','전체'],['low','3만원 미만'],['mid','3~5만원 미만'],['high','5만원 이상'],['unknown','가격 미입력']].map(([v,l])=>btn('price-band',v,l,(n.priceBand||'all')===v)).join(''))
  +'<div class="nu-panel-actions"><button type="button" data-zp="nu-reset">초기화</button><button type="button" data-zp="nu-panel" data-value="">닫기</button></div></div>';
 }
 function zpNuBrowser(pet,prof,years,data){
@@ -9068,16 +9066,15 @@ ZP_VIEWS.nutrition={
 },
  async click(a,el){
   const n=zpNu();
-  if(a==='nu-pet'){n.petId=el.dataset.value;n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.query='';n.filterPanel='';n.editing=false;n.priceFor=null;n.open=null;zpNuRender(false);return}
-   if(a==='nu-tab'){n.tab=el.dataset.value;n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.filterPanel='';n.priceFor=null;n.open=null;zpNuRender(false);return}
+  if(a==='nu-pet'){n.petId=el.dataset.value;n.age='auto';n.form='all';n.feat=[];n.brand='all';n.query='';n.filterPanel='';n.editing=false;n.priceFor=null;n.open=null;zpNuRender(false);return}
+   if(a==='nu-tab'){n.tab=el.dataset.value;n.age='auto';n.form='all';n.feat=[];n.brand='all';n.filterPanel='';n.priceFor=null;n.open=null;zpNuRender(false);return}
    if(a==='nu-brand'){n.brand=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-panel'){n.filterPanel=n.filterPanel===el.dataset.value?'':el.dataset.value;zpNuRender();return}
-   if(a==='nu-reset'){n.age='auto';n.form='all';n.priceBand='all';n.feat=[];n.brand='all';n.open=null;n.priceFor=null;zpNuRender(false);return}
+   if(a==='nu-reset'){n.age='auto';n.form='all';n.feat=[];n.brand='all';n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-search-toggle'){n.searching=!n.searching;if(!n.searching)n.query='';zpNuRender(false);if(n.searching&&typeof document.querySelector==='function')document.querySelector('.nu-search input')?.focus();return}
    if(a==='nu-search-clear'){n.query='';n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-age'){n.age=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-form'){n.form=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
-   if(a==='nu-price-band'){n.priceBand=el.dataset.value;n.open=null;n.priceFor=null;zpNuRender(false);return}
     if(a==='nu-feat'){const f=el.dataset.value,i=n.feat.indexOf(f);if(i>=0)n.feat.splice(i,1);else n.feat.push(f);n.open=null;n.priceFor=null;zpNuRender(false);return}
    if(a==='nu-open'){n.open=n.open===el.dataset.id?null:el.dataset.id;n.priceFor=null;zpNuRender();return}
    
