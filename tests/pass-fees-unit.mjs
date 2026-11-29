@@ -75,7 +75,8 @@ check('C4', '1개 병원만 공개한 항목도 포함 (이전 n>=2 조건 제�
 check('C5', '기준이 다른 가격은 다른 항목: 혈액화학 항목당 vs 패널, 엑스레이 1장 vs 장수별, CT 부위', () => {
   eq([...item('혈액화학검사 · 항목당').hospitals], ['pub038'], '항목당');
   eq([...item('혈액화학검사 · 패널 1회').hospitals].sort(), ['pub006', 'pub009', 'pub039'], '패널');
-  eq([...item('엑스레이 · 1장당').hospitals].sort(), ['pub016', 'pub038', 'pub039'], '1장당');
+  eq([...item('엑스레이 · 1장당').hospitals].sort(), ['pub016', 'pub025', 'pub038', 'pub039'], '1장당');
+  eq([...item('엑스레이 · 스터디 당').hospitals], ['pub008'], '스터디 당');
   eq([...item('엑스레이 · 1~3장 장수별').hospitals], ['pub009'], '장수별');
   ok(!cat.byKey.has('혈액화학검사') && !cat.byKey.has('엑스레이'), '기준 없는 합쳐진 항목 남음');
   ok(item('CT 검사 · 1개 부위').key !== item('CT 검사 · 전신·마취 포함').key, 'CT 기준');
