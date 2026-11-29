@@ -110,6 +110,7 @@ async function main() {
     const r = await api('GET', '/api/public/hospital-care');
     expect(r.status === 200, '공개 조회 실패 ' + r.status);
     expect(r.data.hospitals && Object.keys(r.data.hospitals).length === 0, '등록 전인데 값이 있음: ' + JSON.stringify(r.data.hospitals));
+    expect(r.data.research?.naeum?.fields?.outpatient24==='unavailable' && r.data.research.naeum.intensiveHours==='00:00~09:30' && r.data.research.cj24.fields.nightStaff==='none' && r.data.research.pub007.fields.emergency24==='available' && r.data.research.pub016.fields.emergency24==='available' && r.data.research.soo.fields.temperatureManagement==='available','조사 정보 별도 공개 누락');
     const d = await api('GET', '/api/dashboard?hospitalId=naeum', {token: NAEUM});
     expect(d.status === 200 && d.data.careProfile === null, '24시간 병원(나음) 대시보드에 자동 값이 생김: ' + JSON.stringify(d.data.careProfile));
   });

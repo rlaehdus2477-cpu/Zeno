@@ -4167,9 +4167,9 @@ const ZENO_CARE_ZENO_CHECKED={
  cj24:{fields:{nightVet:'resident',nightStaff:'none'},userFields:['nightVet','nightStaff'],nightOutpatient:'가능',checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 야간 수의사 상주, 야간 진료 가능, 야간 테크니션 비상주'},
  pub007:{fields:{nightVet:'resident',nightStaff:'resident',emergency24:'available'},userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주'}, 
  pub028:{fields:{inpatient:'available',catWard:'operated'},recheck:['inpatient','catWard'],checkedAt:'2026-11-29',evidence:'외부 병원 소개 핏펫 https://hospital.fitpetmall.com/hospitals/5965 : 고양이 전용 처치·입원실 안내(개원 당시 소개, 현재 운영 여부 병원 전화 확인 필요)'},
- naeum:{fields:{inpatient:'available',catWard:'operated',nightVet:'resident',outpatient24:'unavailable'},userFields:['nightVet','outpatient24'],outpatientHours:'09:30~24:00',intensiveHours:'00:00~09:30',checkedAt:'2026-11-29',evidence:'병원 공식 고양이센터 안내 https://naeumamc.co.kr/cat/ : 고양이 전용 입원실 운영 안내'},
+ naeum:{fields:{inpatient:'available',catWard:'operated',nightVet:'resident',outpatient24:'unavailable'},userFields:['nightVet','outpatient24'],outpatientHours:'09:30~24:00',intensiveHours:'00:00~09:30',checkedAt:'2026-11-29',userEvidence:'사용자 제공 정보: 야간 수의사 상주, 외래 09:30~24:00, 00:00~09:30 입원환자 집중 관리, 야간 테크니션 미확인',evidence:'병원 공식 고양이센터 안내 https://naeumamc.co.kr/cat/ : 고양이 전용 입원실 운영 안내'},
  pub038:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'resident',care24:'available',icu:'operated'},checkedAt:'2026-11-27',evidence:'병원 공식 인스타그램 @kamc_1988 소개 및 진료·예약 안내 캡처: 24시간 수의사·동물보건사 상주, 중환자케어센터(24시간 집중입원관리) 운영'},
- pub016:{fields:{inpatient:'available',catWard:'operated',nightSurgery:'available',nightVet:'resident',nightStaff:'resident',emergency24:'available'},recheck:['nightSurgery'],userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',evidence:'병원 공식 홈페이지 https://www.24daomamc.com/internal-medicine/intro : 고양이·대형견·음압 격리 전문 입원 병동. 야간 응급수술: 2026-11-27 공식 인스타그램 @daom24_amc 안내 캡처, 현재 운영 여부 전화 확인 필요'},
+ pub016:{fields:{inpatient:'available',catWard:'operated',nightSurgery:'available',nightVet:'resident',nightStaff:'resident',emergency24:'available'},recheck:['nightSurgery'],userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',userEvidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주',evidence:'병원 공식 홈페이지 https://www.24daomamc.com/internal-medicine/intro : 고양이·대형견·음압 격리 전문 입원 병동. 야간 응급수술: 2026-11-27 공식 인스타그램 @daom24_amc 안내 캡처, 현재 운영 여부 전화 확인 필요'},
  pub006:{fields:{inpatient:'available',catWard:'operated'},checkedAt:'2026-11-29',evidence:'병원 공식 시설 안내 https://dalamc.co.kr/facilities/ : 강아지·고양이 입원실 분리. 기존 2026-11-14 네이버 플레이스 입원 안내 유지'},
  tnd:{fields:{inpatient:'available'},checkedAt:'2026-11-15',evidence:'네이버 플레이스 병원 소개 · 처치실·입원실 분리 안내'},
  pub034:{fields:{inpatient:'available'},checkedAt:'2026-11-14',evidence:'네이버 업체 소개 · 입원 환자 집중 관리 안내'},
@@ -4209,7 +4209,7 @@ function zenoCareProfile(h){
   const user=!!(checked&&checked.userFields&&checked.userFields.includes(key));
   const conflict=!!(reg&&chk&&reg!==chk);
   const value=recheck||conflict?'unknown':chk||reg||'unknown';
-  out[key]={value,source:recheck?'zeno':conflict?'':chk?(user?'user':'zeno'):reg?'hospital':'',status:recheck||conflict?'재확인 필요':value==='unknown'?'미확인':['none','unavailable','not_operated'].includes(value)?'미운영':'확인됨',evidence:chk?checked.evidence:'',checkedAt:chk?checked.checkedAt:registered?.updatedAt||'',previousValue:chk||null,conflictingValue:conflict?reg:null,effectiveValue:value,reviewReason:conflict?'병원 등록과 기존 조사 값 불일치':recheck?'기존 조사 자료 재확인 필요':'',research:chk?{value:chk,source:user?'user':'zeno',checkedAt:checked.checkedAt,evidence:checked.evidence,urls:checked.evidence.match(/https?:\/\/[^\s]+/g)||[]}:null,hospital:reg?{value:reg,source:'hospital',checkedAt:registered.updatedAt||'',evidence:registered.extension?.careEvidence||'',url:registered.extension?.careSourceUrl||''}:null};
+  out[key]={value,source:recheck?'zeno':conflict?'':chk?(user?'user':'zeno'):reg?'hospital':'',status:recheck||conflict?'재확인 필요':value==='unknown'?'미확인':['none','unavailable','not_operated'].includes(value)?'미운영':'확인됨',evidence:chk?checked.evidence:'',checkedAt:chk?checked.checkedAt:registered?.updatedAt||'',previousValue:chk||null,conflictingValue:conflict?reg:null,effectiveValue:value,reviewReason:conflict?'병원 등록과 기존 조사 값 불일치':recheck?'기존 조사 자료 재확인 필요':'',research:chk?{value:chk,source:user?'user':'zeno',checkedAt:checked.checkedAt,evidence:user?(checked.userEvidence||checked.evidence):checked.evidence,urls:(user?(checked.userEvidence||checked.evidence):checked.evidence).match(/https?:\/\/[^\s]+/g)||[]}:null,hospital:reg?{value:reg,source:'hospital',checkedAt:registered.updatedAt||'',evidence:registered.extension?.careEvidence||'',url:registered.extension?.careSourceUrl||''}:null};
  }
  out.registered=registered;out.checked=checked;
  return out;
@@ -4226,7 +4226,7 @@ function zenoCareDetail(h){
  const p=zenoCareProfile(h),reg=p.registered||{};
  const rows=ZENO_CARE_ROWS.map(([key,label,labels])=>{
   const cell=p[key],known=cell.value!=='unknown';
-  let text=known?labels[cell.value]:cell.status==='재확인 필요'?'재확인 필요':'미확인';
+  let text=known?labels[cell.value]:cell.status==='재확인 필요'?'재확인 필요':'확인 필요';
   if(cell.status==='재확인 필요'&&cell.research){text+=' · 기존 '+(labels[cell.research.value]||cell.research.value)+(cell.hospital?' / 병원 등록 '+(labels[cell.hospital.value]||cell.hospital.value):'');}
   if(cell.source==='user')text+=' · 사용자 제공 정보';
   if(cell.source==='hospital'){
@@ -4238,9 +4238,11 @@ function zenoCareDetail(h){
  rows.splice(5,0,'<div class="zeno-care-row"><dt>입원환자 확인 주기</dt><dd>'+e(reg.checkInterval||'확인 필요')+'</dd></div>');
  const used=new Set(ZENO_CARE_ROWS.map(([key])=>p[key].source).filter(Boolean));
  const sources=[];
- if(used.has('hospital')||reg.extension)sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
- if(used.has('user'))sources.push('사용자 제공 정보 · 2026.11.29 확인');
- if(used.has('zeno'))sources.push('ZENO 확인 · '+p.checked.evidence+' · '+zenoCareDate(p.checked.checkedAt)+' 확인');
+ if(used.has('hospital')||reg.extension||ZENO_CARE_ROWS.some(([key])=>p[key].hospital))sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
+ if(used.has('user')||ZENO_CARE_ROWS.some(([key])=>p[key].research?.source==='user'))sources.push('사용자 제공 정보 · '+zenoCareDate(p.checked.checkedAt)+' 확인 · '+(p.checked.userEvidence||p.checked.evidence));
+ if(used.has('zeno')||ZENO_CARE_ROWS.some(([key])=>p[key].research?.source==='zeno'))sources.push('ZENO 확인 · '+p.checked.evidence+' · '+zenoCareDate(p.checked.checkedAt)+' 확인');
+ if(reg.extension?.careEvidence)sources.push('병원 제공 근거 · '+reg.extension.careEvidence);
+ if(reg.extension?.careSourceUrl)sources.push('병원 제공 출처 URL · '+reg.extension.careSourceUrl);
  const source=sources.length?'<p class="zeno-care-source">출처: '+sources.map(e).join('<br>')+'</p>':'<p class="zeno-care-source">아직 확인된 입원·야간 관리 정보가 없어요.</p>';
  const call=h.phone?'<a class="zeno-care-call" href="tel:'+e(h.phone)+'">전화로 확인하기</a>':'';
  return '<section class="section zeno-care-section" aria-labelledby="zeno-care-title-'+e(h.id)+'"><h3 id="zeno-care-title-'+e(h.id)+'">입원·야간 관리</h3>'

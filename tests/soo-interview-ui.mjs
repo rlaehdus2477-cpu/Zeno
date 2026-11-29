@@ -189,6 +189,34 @@ await check(6,'필터: 야간 수의사 상주·24시간 입원 관리에 포함
  await context.close();
 });
 
+await check('6a','입원·야간 관리 신규 필터와 충돌 원본 보존',async()=>{
+ const {context,page}=await openPage(360);
+ try{
+  const r=await page.evaluate(()=>{
+   const profile=id=>zenoCareProfile(hospitalById(id));
+   const matches=(id,filters)=>zenoCareMatches(hospitalById(id),filters);
+   const n=profile('naeum'),c=profile('cj24'),s=profile('soo');
+   const good=['pub007','pub016'].every(id=>matches(id,['24시간 응급진료','야간 수의사 상주','야간 테크니션 상주']));
+   const exotic=matches('soo',['특수동물 독립 입원실','온도 관리','습도 관리','전원 연계']);
+   const unknown=!matches('soo',['UVB 설비'])&&!matches('naeum',['야간 테크니션 상주'])&&!matches('naeum',['24시간 외래 진료'])&&!matches('pub028',['고양이 분리 입원실']);
+   state.hospitalCare={soo:{care24:'available',extension:{temperatureManagement:'unavailable',careEvidence:'test evidence',careSourceUrl:'https://example.test/care'},updatedAt:'2026-11-29'}};
+   const conflict=profile('soo');
+   return {n,c,s,good,exotic,unknown,conflict,excluded:!matches('soo',['온도 관리'])&&!matches('soo',['24시간 입원 관리'])};
+  });
+  assert.equal(r.n.checked.intensiveHours,'00:00~09:30');
+  assert.equal(r.n.checked.outpatientHours,'09:30~24:00');
+  assert.equal(r.n.outpatient24.value,'unavailable');
+  assert.equal(r.c.nightStaff.value,'none');
+  assert.equal(r.s.nightVet.value,'unknown');
+  assert.ok(r.good&&r.exotic&&r.unknown&&r.excluded);
+  assert.equal(r.conflict.temperatureManagement.status,'재확인 필요');
+  assert.equal(r.conflict.temperatureManagement.research.value,'available');
+  assert.equal(r.conflict.temperatureManagement.hospital.value,'unavailable');
+  assert.equal(r.conflict.temperatureManagement.hospital.url,'https://example.test/care');
+  assert.equal(r.conflict.temperatureManagement.effectiveValue,'unknown');
+ }finally{await context.close()}
+});
+
 await check(7,'예약 진입점: 저장 병원·예약 방법별·수의사 Q&A·증상 검색·로그인 후 이어하기·예약 양식 제출 모두 차단',async()=>{
  const {context,page}=await openPage(360);
  let posted=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/bookings'))posted++;});
