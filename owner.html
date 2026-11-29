@@ -8971,7 +8971,7 @@ function zpNuProduct(p,pet,prof,stage){
    +'<div class="zp-btn-row inline"><button type="button" class="zp-btn small secondary" data-zp="nu-price" data-id="'+e(p.id)+'">'+(n.prices[p.id]?'가격·급여량 수정':'가격 입력')+'</button><a class="zp-btn small secondary" href="'+e(p.url)+'" target="_blank" rel="noopener noreferrer">공식 자료</a></div>'
    +(n.priceFor===p.id?zpNuPriceForm(p,pet.id):'')+'</div>';
  }
- return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(shortName)+'</strong><small>'+e([p.form,p.ageText||ZP_NU_STAGE[zpNuStageOf(p)]].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small></span>'+zpChevron+'</button>'+detail+'</article>';
+ return '<article class="nu-row"><button type="button" class="nu-row-button" data-zp="nu-open" data-id="'+e(p.id)+'" aria-expanded="'+open+'"><span class="nu-photo-box">'+placeholder+photo+'</span><span class="nu-text"><strong>'+e(shortName)+'</strong><small>'+e([p.form,ZP_NU_STAGE[zpNuStageOf(p)]].filter(Boolean).join(' · '))+'</small><small class="nu-macro">단백 '+val(a.protein)+' · 지방 '+val(a.fat)+(a.basis==='dryMatter'?' (건물)':'')+'</small></span>'+zpChevron+'</button>'+detail+'</article>';
 }
 function zpAllergyLine(p,allergies){
  if(!allergies.length)return '';
