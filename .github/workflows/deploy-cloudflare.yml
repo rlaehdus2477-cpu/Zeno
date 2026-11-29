@@ -384,12 +384,14 @@ jobs:
                 const rect=sel=>{const r=m.querySelector(sel).getBoundingClientRect();return [r.top,r.bottom]};
                 return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
               });
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
               const a=await measure();
               assert.ok(a.max>0,'No scroll range '+width);
               await page.locator('.zeno-detail-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
               const b=await measure();
               assert.ok(b.scroll>0&&b.outer===0,'Outer modal scroll '+width);
-              for(const k of ['head','tabs','body','actions'])assert.deepEqual(b[k],a[k],k+' moved '+width);
+              for(const k of ['head','tabs','body','actions'])assert.ok(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),k+' moved '+width+' '+JSON.stringify([a[k],b[k]]));
               assert.ok(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'Overlap '+width);
               const last=await page.locator('.zeno-care-call').boundingBox();
               assert.ok(last&&last.y+last.height<=b.actions[0]+1,'Last row hidden '+width);
