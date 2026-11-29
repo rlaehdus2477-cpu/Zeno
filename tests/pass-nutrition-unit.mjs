@@ -77,7 +77,7 @@ check('U3', '비용: 하루·30일·소진 기간, 직접 입력 급여량 우�
 });
 function renderFor(pet, profile, opts = {}) {
   const n = T.zpNu();
-  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand'}, opts);
+  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', priceBand: 'all'}, opts);
   T.zpState().view = 'nutrition'; T.zpState().pass = {active: true}; T.zpState().passLoaded = true;
   return T.ZP_VIEWS.nutrition.render();
 }
@@ -260,6 +260,13 @@ check('U12','브랜드·검색·아코디언·정렬',()=>{
  if(ids(empty).length||!empty.includes('조건에 맞는 제품이 없어요'))throw Error('검색 빈 결과');
  const sorted=ids(renderFor(pet,prof({}),{age:'all',sort:'name'})).map(byId);
  if(sorted.some((p,i)=>i&&sorted[i-1].name.localeCompare(p.name,'ko')>0))throw Error('제품명 정렬');
+});
+check('U13','가격대는 입력 구매가만 사용, 미입력 가격 추정 금지',()=>{
+ const pet={id:'cat1',name:'테스트',species:'고양이',age:'5살',weight:'4kg'};
+ const prices={'rc-cat-indoor-27':{price:28000,packageG:2000},'hills-cat-adult-chicken':{price:48000,packageG:4000}};
+ eq(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'low'})),['rc-cat-indoor-27'],'3만원 미만');
+ eq(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'mid'})),['hills-cat-adult-chicken'],'3~5만원 미만');
+ if(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'unknown'})).some(id=>id in prices))throw Error('가격 입력 제품이 미입력 필터에 노출');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
