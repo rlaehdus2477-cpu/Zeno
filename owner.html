@@ -4165,8 +4165,11 @@ async function zenoLoadPublicHospitalSettings(){
    - 병원 직접 등록: 제휴 병원이 병원용 앱에서 저장한 값 (/api/public/hospital-care)
    기록이 없는 항목은 '미확인'이며, 미확인 병원은 해당 조건 필터에서 제외됩니다. 모든 보호자에게 무료이며 ZENO PASS와 무관합니다. */
 const ZENO_CARE_ZENO_CHECKED={
+ naeum:{fields:{inpatient:'available',nightVet:'resident'},checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 자정부터 입원환자 케어, 야간 수의사 상주'},
+ cj24:{fields:{nightVet:'resident',nightStaff:'none'},checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 야간 수의사 상주 및 진료 가능, 테크니션 비상주'},
+ pub007:{fields:{nightVet:'resident',nightStaff:'resident'},checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료, 야간 수의사 및 테크니션 상주'},
  pub038:{fields:{inpatient:'available',nightVet:'resident',nightStaff:'resident',care24:'available',icu:'operated'},checkedAt:'2026-11-27',evidence:'병원 공식 인스타그램 @kamc_1988 소개 및 진료·예약 안내 캡처: 24시간 수의사·동물보건사 상주, 중환자케어센터(24시간 집중입원관리) 운영'},
- pub016:{fields:{nightSurgery:'available'},checkedAt:'2026-11-27',evidence:'병원 공식 인스타그램 @daom24_amc 야간진료 안내 캡처 (게시일 미확인): 야간 응급진료 원장 직접 진료, 주간까지 주치의 변경 없이 연속 진료, 야간 응급수술 가능. 현재 운영 여부 전화 확인 필요'},
+ pub016:{fields:{nightSurgery:'available',nightVet:'resident',nightStaff:'resident'},checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료, 야간 수의사 및 테크니션 상주. 기존 근거: 병원 공식 인스타그램 @daom24_amc 야간진료 안내 캡처 (게시일 미확인): 야간 응급진료 원장 직접 진료, 주간까지 주치의 변경 없이 연속 진료, 야간 응급수술 가능. 현재 운영 여부 전화 확인 필요'},
  pub006:{fields:{inpatient:'available'},checkedAt:'2026-11-14',evidence:'네이버 플레이스 진료 및 서비스 · 부가서비스 입원'},
  tnd:{fields:{inpatient:'available'},checkedAt:'2026-11-15',evidence:'네이버 플레이스 병원 소개 · 처치실·입원실 분리 안내'},
  pub034:{fields:{inpatient:'available'},checkedAt:'2026-11-14',evidence:'네이버 업체 소개 · 입원 환자 집중 관리 안내'},
@@ -4177,17 +4180,18 @@ const ZENO_CARE_ZENO_CHECKED={
 const ZENO_CARE_ROWS=[
  ['inpatient','입원',{available:'가능',unavailable:'불가'}],
  ['nightVet','야간 수의사',{resident:'상주',oncall:'당직 호출',none:'비상주'}],
- ['nightStaff','야간 입원 관리 인력',{resident:'상주',none:'비상주'}],
+ ['nightStaff','야간 테크니션·진료보조 인력',{resident:'상주',none:'비상주'}],
  ['care24','24시간 입원 관리',{available:'가능',unavailable:'불가'}],
  ['monitoring','입원환자 모니터링',{continuous:'상시 관찰',periodic:'주기적 확인',other:'기타'}],
  ['catWard','고양이 분리 입원실',{operated:'운영',not_operated:'미운영'}],
  ['icu','중환자실(ICU)',{operated:'운영',not_operated:'미운영'}],
  ['nightSurgery','야간 응급수술',{available:'가능',unavailable:'불가'}]
 ];
-const ZENO_CARE_FILTERS=['입원 가능','야간 수의사 상주','24시간 입원 관리','고양이 분리 입원실','중환자실(ICU)'];
+const ZENO_CARE_FILTERS=['입원 가능','야간 수의사 상주','야간 테크니션 상주','24시간 입원 관리','고양이 분리 입원실','중환자실(ICU)'];
 const ZENO_CARE_FILTER_TEST={
  '입원 가능':p=>p.inpatient.value==='available',
  '야간 수의사 상주':p=>p.nightVet.value==='resident',
+ '야간 테크니션 상주':p=>p.nightStaff.value==='resident',
  '24시간 입원 관리':p=>p.care24.value==='available',
  '고양이 분리 입원실':p=>p.catWard.value==='operated',
  '중환자실(ICU)':p=>p.icu.value==='operated'
@@ -4762,7 +4766,7 @@ function zenoReceptionClosedAt(h,day,minutes){
  return !!m&&minutes>=Number(m[1])*60+Number(m[2]);
 }
 /* UX overnight: yesterday's closing time determines availability, not a 20:00 opening cutoff. */
-function zeno24HourEmergency(h){return Boolean(h.is24||h.emergency24);}
+function zeno24HourEmergency(h){return Boolean(h.emergency24||h.is24&&!h.outpatientPause);}
 /* 2026-11-27: 24시간 운영 병원이라도 병원이 정한 외래 미운영 시간(예: 나음 00:00~09:30 입원환자 케어)에는 진료 중으로 표시하지 않는다. */
 function zenoOutpatientPaused(h,date=new Date()){
  const p=h&&h.outpatientPause;if(!p)return false;
@@ -5781,7 +5785,7 @@ function filteredHospitals(){
  let list=HOSPITALS.filter(h=>!query.text||[h.name,...(h.aliases||[]),h.address,...(h.tags||[]),...(h.cats||[]),...(h.officialSpecialties||[]),...(h.publishedCareFields||[]),...zenoHospitalFocusEntries(h).map(row=>row.keyword),...(h.careFields||[]),...(h.focusedCare||[]),...(h.detailedCare||[]),...(h.publishedExoticSpecies||[]),...Object.keys(h.specialtySnippets||{})].join(' ').toLowerCase().replace(/\s+/g,'').includes(query.text));
  if(state.searchRegion)list=list.filter(h=>String(h.region||'').includes(state.searchRegion)||String(h.address||'').includes(state.searchRegion));
  const fs=zenoActiveFilters();
- if(fs.includes('24시'))list=list.filter(h=>Boolean(h.is24));
+ if(fs.includes('24시'))list=list.filter(h=>Boolean(h.is24&&!h.outpatientPause&&!h.emergency24));
  if(fs.includes('야간'))list=list.filter(h=>!zeno24HourEmergency(h)&&zenoNightHours(h));
  if(fs.includes('고양이 대기실')||query.waiting){
   list=list.filter(h=>zenoCatWaitingTier(h)>=2)
