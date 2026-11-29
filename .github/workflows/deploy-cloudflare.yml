@@ -9,6 +9,7 @@ on:
       - "hospital.html"
       - "manifest-hospital.webmanifest"
       - "assets/hospital-icon-approved.webp.b64"
+      - "images/feeds/**"
       - "wrangler.toml"
       - "package.json"
       - "schema.sql"

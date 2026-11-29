@@ -234,18 +234,23 @@ check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진 파�
     if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
     else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
+  const files = fs.readdirSync(path.join(ROOT, 'images/feeds')).filter(f => f.endsWith('.webp')).sort();
+  const localFiles = Object.keys(photos).filter(id => !photos[id].url).map(id => id + '.webp').sort();
+  eq(localFiles, files, 'WebP 파일과 등록 ID');
+  for (const file of files) {
+    const id = file.slice(0, -5);
+    eq(byId(id).photo?.url, '/images/feeds/' + file, '운영 이미지 경로 ' + id);
+  }
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
-  const target = byId('rc-cat-indoor-27'), saved = target.photo;
+  const target = byId('rc-cat-indoor-7plus'), saved = target.photo;
   try {
     target.photo = undefined;
     const plain = renderFor(cat, prof({}), {age: 'all'});
-    const withPhotos = Object.keys(photos).length;
     if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이').length) throw new Error('등록 이미지 수 불일치');
     if (!plain.includes('class="nu-photo-box"')) throw new Error('기본 이미지 영역 없음');
-    target.photo = {url: 'https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp', source: '테스트'};
+    target.photo = saved;
     const html = renderFor(cat, prof({}), {age: 'all'});
-    if (!html.includes('<img class="zp-nu-photo" src="https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp" alt="로얄캐닌 인도어" loading="lazy"')) throw new Error('사진 표시 안 됨');
-    void withPhotos;
+    if (!html.includes('<img class="zp-nu-photo" src="'+saved.url+'" alt="'+target.brand+' '+target.name+'" loading="lazy"')) throw new Error('사진 표시 안 됨');
   } finally { target.photo = saved; }
 });
 check('U12','브랜드·검색·아코디언·정렬',()=>{

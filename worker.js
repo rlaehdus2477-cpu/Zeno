@@ -927,9 +927,25 @@ ZP_FEED_CATALOG.push(...ZP_FEED_GENERAL,...ZP_FEED_GENERAL_2);
 for(const p of ZP_FEED_CATALOG)zpNormalizeFeed(p);
 /* 사료 제품 사진: 제품 ID별로 확인된 제조사 공식 이미지 URL 또는 저장소 WebP를 연결합니다.
    출처가 확인되지 않은 제품은 이미지 대체 아이콘을 유지합니다. */
-const ZP_FEED_PHOTO_BASE='https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/';
+const ZP_FEED_PHOTO_BASE='/images/feeds/';
+const ZP_FEED_LOCAL_PHOTO={source:'제공된 로얄캐닌 제품 패키지 사진'};
 const ZP_FEED_PHOTOS={
-  "rc-cat-indoor-gravy": {"url":"https://marspetcareaprimocdn.petcare.global/ed88785a-0aab-4628-98f0-b42c00dc0765/ed88785a-0aab-4628-98f0-b42c00dc0765_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
+  "rc-cat-ageing-11plus": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-ageing-11plus-jelly": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-ageing-15plus": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-ageing-15plus-gravy": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-british-shorthair-adult": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-digestive-care": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-hair-skin-care": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-indoor-7plus": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-indoor-gravy": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-kitten-sterilised": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-light-weight-care": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-light-weight-care-jelly": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-mother-babycat-mousse": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-ragdoll-adult": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-siamese-adult": ZP_FEED_LOCAL_PHOTO,
+  "rc-cat-sterilised-37": ZP_FEED_LOCAL_PHOTO,
   "rc-cat-renal-select-dry": {"url":"https://marspetcareaprimocdn.petcare.global/8b36ce81-e610-4eb2-8f6a-b1ef001e881a/8b36ce81-e610-4eb2-8f6a-b1ef001e881a_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
   "rc-cat-renal-pouch": {"url":"https://marspetcareaprimocdn.petcare.global/6566a461-daa4-444f-8bd1-b2490009f950/6566a461-daa4-444f-8bd1-b2490009f950_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
   "rc-cat-diabetic-dry": {"url":"https://marspetcareaprimocdn.petcare.global/d306a863-9c0c-4190-9d73-b2490009f963/d306a863-9c0c-4190-9d73-b2490009f963_DownloadAsJpg.jpg","source":"로얄캐닌 코리아 공식 제품 페이지"},
@@ -1380,6 +1396,11 @@ zpRoute('DELETE',/^\/api\/receipts\/([a-zA-Z0-9-]{8,60})$/,async({request,env,db
 });
 /* <<< PASS-CORE */
 async function handler(request,env){const url=new URL(request.url),path=url.pathname,method=request.method;
+const feedImage=path.match(/^\/images\/feeds\/([a-z0-9-]+\.webp)$/);
+if(feedImage&&(method==='GET'||method==='HEAD')){
+ url.pathname='/'+feedImage[1];
+ return env.FEED_IMAGES.fetch(new Request(url,request));
+}
 if(path==='/api/ping'&&method==='GET'){
  const configured=!!(env.DB&&env.SESSION_SECRET&&env.HOSPITAL_SOO_PIN&&env.HOSPITAL_NAEUM_PIN&&env.HOSPITAL_TPLUS_PIN);
  if(!configured)return json({connected:false,version:'2.1.0-pilot',reason:'bindings-or-secrets-missing'},503);

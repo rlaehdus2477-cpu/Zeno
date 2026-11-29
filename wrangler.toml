@@ -10,3 +10,8 @@ database_id = "925104d5-15a5-42c5-9b1e-11068b80c122"
 
 [ai]
 binding = "AI"
+
+[assets]
+directory = "./images/feeds"
+binding = "FEED_IMAGES"
+run_worker_first = true
