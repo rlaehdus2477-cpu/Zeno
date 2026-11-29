@@ -4281,7 +4281,7 @@ function zenoCareDetail(h){
  const sources=[];
  if(reg.updatedAt||reg.extension||ZENO_CARE_ROWS.some(([key])=>p[key].hospital))sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
  if(ZENO_CARE_ROWS.some(([key])=>p[key].source==='zeno'||p[key].research?.source==='zeno')){
-  const evidence=String(p.checked?.evidence||'');
+  const evidence=String(p.checked?.evidence||'').replace(/\([^)]*전원[^)]*\)/g,'');
   sources.push('ZENO 확인 · '+zenoCareDate(p.checked?.checkedAt)+' 확인'+(evidence&&!evidence.includes('사용자 제공 정보')?' · '+evidence:''));
  }
  if(reg.extension?.careEvidence&&!reg.extension.careEvidence.includes('사용자 제공 정보'))sources.push('병원 제공 근거 · '+reg.extension.careEvidence);
