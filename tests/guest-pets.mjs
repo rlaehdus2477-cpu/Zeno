@@ -84,10 +84,13 @@ assert.match(owner,/data-action="recover-account-pets"/,'Guest must be offered a
 assert.match(owner,/data-action="copy-account-pets-local"/,'Signed-in owner must be able to copy records');
 assert.match(owner,/data-action="recover-legacy-pets"/,'Older device profiles must have recovery action');
 
-const memStart=owner.indexOf('function zenoMemorialKey(){');
-const memEnd=owner.indexOf('/* ZENO pet portrait upload',memStart);
-assert.ok(memStart>0&&memEnd>memStart,'Guest memorial storage code missing');
-vm.runInContext(owner.slice(memStart,memEnd),context);
-vm.runInContext("zenoMemorialSet({petIds:['guest-pet'],notes:[]})",context);
-assert.deepEqual(JSON.parse(store.get('zeno-memorial-guest-v1')).petIds,['guest-pet']);
-console.log('PASS guest My Pets local persistence, account isolation, memorial and JS syntax');
+// 2026-11-30: 추모관 기능 제거. 기존 기기 저장값은 지우지 않고 읽기만 합니다.
+assert.doesNotMatch(owner,/zenoMemorialSet|data-action="activate-memorial"|data-action="memorial-note"|id="memopen"|\['pets','추모관'\]/,'Memorial UI must be removed');
+const archStart=owner.indexOf('function zenoArchivedPetIds(){');
+const archEnd=owner.indexOf('/* ZENO pet portrait upload',archStart);
+assert.ok(archStart>0&&archEnd>archStart,'Archived pet id reader missing');
+vm.runInContext(owner.slice(archStart,archEnd),context);
+store.set('zeno-memorial-guest-v1',JSON.stringify({petIds:['guest-pet'],notes:[]}));
+assert.equal(JSON.stringify(vm.runInContext('zenoArchivedPetIds()',context)),'["guest-pet"]');
+assert.equal(JSON.parse(store.get('zeno-memorial-guest-v1')).petIds[0],'guest-pet','Existing stored data must not be erased');
+console.log('PASS guest My Pets local persistence, account isolation, archived-data read and JS syntax');
