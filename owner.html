@@ -9056,7 +9056,7 @@ ZP_VIEWS.nutrition={
    body+='<div class="nu-pets" role="group" aria-label="아이 선택">'+n.pets.map(p=>'<button type="button" class="zp-chip" data-zp="nu-pet" data-value="'+e(p.id)+'" aria-pressed="'+(p.id===pet.id)+'">'+e(p.name)+'</button>').join('')+'</div>';
    if(n.editing)body+='<section><div class="zp-section-head"><h2>'+e(pet.name)+'의 정보</h2></div>'+zpNuProfileForm(pet,prof)+'</section>';
    else{
-    const extra=[(prof.conditions||[]).length?'진단 '+prof.conditions.join(', '):'',prof.vetRecommended?'처방식 권고':'',(prof.allergies||[]).length?'알레르기 '+prof.allergies.join(', '):'',prof.budgetMonthly!=null?'월 예산 '+zpWon(prof.budgetMonthly):''].filter(Boolean);
+    const extra=['중성화 '+({yes:'완료',no:'미완료',unknown:'모름'}[prof.neutered]||'모름'),(prof.conditions||[]).length?'진단 '+prof.conditions.join(', '):'',prof.vetRecommended?'처방식 권고':'',(prof.allergies||[]).length?'알레르기 '+prof.allergies.join(', '):'',prof.budgetMonthly!=null?'월 예산 '+zpWon(prof.budgetMonthly):''].filter(Boolean);
     body+='<div class="zp-nu-pet"><div style="min-width:0;flex:1"><span>'+e([pet.species,pet.age||'나이 미입력',pet.weight||'체중 미입력'].join(' · '))+'</span>'+(extra.length?'<small title="'+e(extra.join(' · '))+'">'+e(extra.join(' · '))+'</small>':'')+'</div><button type="button" class="nu-icon" aria-label="'+e(pet.name)+'의 정보 수정" data-zp="nu-edit">'+icon('<path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/>')+'</button></div>';
    }
    body+='<div class="zp-chips zp-nu-tabs" role="group" aria-label="사료 종류">'+[['general','일반 사료'],['rx','처방식']].map(([v,l])=>'<button type="button" class="zp-chip" data-zp="nu-tab" data-value="'+v+'" aria-pressed="'+(n.tab===v)+'">'+l+'</button>').join('')+'</div>';
