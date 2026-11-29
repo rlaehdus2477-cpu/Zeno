@@ -187,6 +187,11 @@ jobs:
       - name: Symptom hospital finder tests (blocks deploy on failure)
         run: node tests/symptom-finder-unit.mjs
 
+      - name: Prepare read-only production browser verification
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
       - name: Deploy existing Worker and D1 binding
         id: deploy
         run: |
@@ -340,6 +345,89 @@ jobs:
           if(!checked)throw lastError;
           console.log('ZENO production owner/hospital/public API smoke test PASS');
           NODE
+
+      - name: Verify actual production hospital detail in mobile Chromium
+        id: live_detail_browser
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {chromium} from 'playwright';
+          const base='https://zeno.rlaehdus2477.workers.dev';
+          const expected=fs.readFileSync('worker.js','utf8').match(/const OWNER_UI_REVISION\s*=\s*'([^']+)'/)?.[1];
+          assert.ok(expected);
+          fs.mkdirSync('screenshots/live-detail',{recursive:true});
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true,locale:'ko-KR',serviceWorkers:'block'});
+            await page.goto(base+'/owner?ui='+encodeURIComponent(expected),{waitUntil:'domcontentloaded',timeout:45000});
+            await page.waitForFunction(()=>typeof state==='object'&&typeof zenoCareDetail==='function'&&typeof HOSPITALS!=='undefined');
+            assert.equal(await page.evaluate(()=>ZENO_OWNER_UI_REVISION),expected,'Production revision mismatch');
+            await page.evaluate(async()=>{await zenoLoadPublicHospitalCare();});
+            const open=async(id,tab='services')=>{
+              await page.evaluate(({id,tab})=>{state.modal={type:'details',id};state.detailTab=tab;render();},{id,tab});
+              await page.locator('.zeno-hospital-detail .zeno-detail-scroll').waitFor({state:'visible'});
+            };
+            const labels=()=>page.locator('.zeno-care-section dt').allTextContents();
+            const core=['입원 가능 여부','24시간 입원 관리','야간 수의사 상주','야간 테크니션 상주','입원환자 확인 주기','고양이 분리 입원실','중환자실(ICU)','야간 응급진료','야간 응급수술'];
+            for(const width of [320,360,390,412]){
+              await page.setViewportSize({width,height:800});
+              await open('naeum');
+              const l=await labels();
+              assert.deepEqual(l.slice(0,10),[...core,'야간 입원 집중 관리 시간']);
+              const text=await page.locator('.zeno-care-section').innerText();
+              assert.match(text,/00:00~09:30/);
+              assert.doesNotMatch(text,/사용자 제공 정보|전원 연계/);
+              assert.ok(!l.some(x=>/특수동물|온도 관리|습도 관리|UV램프|분리 대기실|분리 처치실|외래 진료|입원환자 모니터링/.test(x)));
+              const measure=()=>page.evaluate(()=>{
+                const m=document.querySelector('.zeno-hospital-detail'),s=m.querySelector('.zeno-detail-scroll');
+                const rect=sel=>{const r=m.querySelector(sel).getBoundingClientRect();return [r.top,r.bottom]};
+                return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
+              });
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+              const a=await measure();
+              assert.ok(a.max>0,'No scroll range '+width);
+              await page.locator('.zeno-detail-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+              const b=await measure();
+              assert.ok(b.scroll>0&&b.outer===0,'Outer modal scroll '+width);
+              for(const k of ['head','tabs','body','actions'])assert.ok(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),k+' moved '+width+' '+JSON.stringify([a[k],b[k]]));
+              assert.ok(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'Overlap '+width);
+              const last=await page.locator('.zeno-care-call').boundingBox();
+              assert.ok(last&&last.y+last.height<=b.actions[0]+1,'Last row hidden '+width);
+              await page.screenshot({path:'screenshots/live-detail/naeum-'+width+'.png'});
+              await page.locator('[data-value="hours"][data-action="detail-tab"]').click();
+              assert.ok(await page.locator('#zeno-detail-hours').isVisible());
+              assert.ok(await page.locator('#zeno-detail-hours').getByText('09:30~24:00',{exact:true}).isVisible(),'Outpatient hours missing');
+              assert.equal((await measure()).scroll,0);
+            }
+            await open('soo');
+            const exotic=await labels();
+            assert.ok(exotic.includes('특수동물 분리 입원실')&&exotic.includes('온도 관리')&&exotic.includes('습도 관리'));
+            assert.doesNotMatch(await page.locator('.zeno-care-section').innerText(),/사용자 제공 정보|전원 안내|전원 연계/);
+            assert.ok(!exotic.includes('야간 입원 집중 관리 시간'));
+            await page.locator('.zeno-care-section').scrollIntoViewIfNeeded();
+            await page.screenshot({path:'screenshots/live-detail/soo.png'});
+            const general=await page.evaluate(()=>HOSPITALS.find(h=>!zenoExoticSearchAnimals(h).length).id);
+            await open(general);
+            assert.ok(!(await labels()).some(x=>/특수동물|온도 관리|습도 관리|UV램프/.test(x)));
+            await open('pub007');
+            const emergency=await page.locator('.zeno-care-section').innerText();
+            assert.match(emergency,/24시간 응급진료 가능/);
+            await open('naeum','intro');
+            assert.ok(await page.locator('#zeno-detail-intro').getByText('고양이 분리 처치실',{exact:true}).isVisible());
+            console.log('PASS: actual production revision '+expected+'; mobile 320/360/390/412; Naeum, Soo, general hospital, emergency and facility tabs');
+          }finally{await browser.close()}
+          NODE
+
+      - name: Upload actual production detail screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-hospital-detail-screenshots
+          path: screenshots/live-detail/
+          if-no-files-found: ignore
 
       - name: Restore previous Cloudflare Worker after failed live check
         if: ${{ failure() && steps.deploy.outcome == 'success' }}

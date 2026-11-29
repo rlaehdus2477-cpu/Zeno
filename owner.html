@@ -3746,7 +3746,15 @@ html.dark .zeno-care-row dd,html[data-theme="dark"] .zeno-care-row dd{color:#e5e
 .zp-fee-chosen{padding:0 12px}.zp-fee-chosen-row{min-height:44px;gap:6px}.zp-fee-chosen-row .zp-count{display:flex;align-items:center;gap:4px;white-space:nowrap}.zp-fee-chosen-row .zp-count input{width:48px;min-height:36px;padding:4px;text-align:center}.zp-fee-pick{min-height:44px;padding:6px 10px;gap:6px}.zp-fee-pick-text strong{font-size:14px}.zp-fee-pick-count{font-size:11px}.zp-fee-tabs{gap:12px}.zp-fee-lines .zp-total:last-of-type{background:#f1f5f9;padding:10px;border-radius:6px;color:#142e4c}.zp-fee-lines .zp-kv{gap:8px}.zp-fee-lines .zp-kv span{min-width:0;word-break:keep-all}.zp-fee-lines .zp-kv b{flex-shrink:0;white-space:nowrap}
 </style><style id="zp-fee-three-modes">.zp-fee-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:16px;border:0;border-bottom:1px solid #e5ebf1;background:white;color:#142e4c;font:inherit}.zp-fee-menu button:last-child{border-bottom:0}.zp-fee-menu strong,.zp-fee-menu small{display:block}.zp-fee-menu small{font-size:13px;color:#64748b;margin-top:4px}.zp-fee-mode-title{font-size:18px;margin:16px 0 10px}.zp-fee-category{margin:10px 0;padding:0 12px}.zp-fee-category summary,.zp-fee-entry summary{padding:12px 0;cursor:pointer;color:#142e4c;font-weight:600}.zp-fee-category summary small,.zp-fee-entry summary small{font-size:12px;color:#64748b;font-weight:400}.zp-fee-entry{border-top:1px solid #e5ebf1}.zp-fee-result{padding:8px 0;border-top:1px solid #edf1f5}.zp-fee-result>.zp-fee-line>.zp-kv{display:none}
 /* 건강검진 병원별 묶음에서는 검진 이름·가격 줄을 보여 줌(병원 이름은 위 제목에 있음) */
-.zp-checkup-hospital .zp-fee-result>.zp-fee-line>.zp-kv{display:flex}</style><style id="zp-fee-category-grid">.zp-fee-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.zp-fee-category-grid button{min-height:44px;border:1px solid #d6e2ee;border-radius:6px;background:white;color:#142e4c;font:inherit;font-size:13px;padding:6px;word-break:keep-all}.zp-fee-category-grid button[aria-pressed=true]{background:#142e4c;color:white}.zp-fee-category-grid small{font-size:11px}.zp-fee-family>strong{display:block;padding:10px 12px 4px;font-size:14px;color:#142e4c}.zp-fee-family{border-bottom:1px solid #d6e2ee}.zp-fee-family .zp-fee-pick{padding-left:20px}</style><style>.clinic-compact{margin-block:8px;overflow-wrap:anywhere}.clinic-compact summary{padding:8px 0;cursor:pointer}.clinic-compact .field textarea{box-sizing:border-box;max-width:100%;width:100%;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.clinic-compact li{margin-block:4px}</style></head><body><div id="app" class="app"></div><script>
+.zp-checkup-hospital .zp-fee-result>.zp-fee-line>.zp-kv{display:flex}</style><style id="zp-fee-category-grid">.zp-fee-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.zp-fee-category-grid button{min-height:44px;border:1px solid #d6e2ee;border-radius:6px;background:white;color:#142e4c;font:inherit;font-size:13px;padding:6px;word-break:keep-all}.zp-fee-category-grid button[aria-pressed=true]{background:#142e4c;color:white}.zp-fee-category-grid small{font-size:11px}.zp-fee-family>strong{display:block;padding:10px 12px 4px;font-size:14px;color:#142e4c}.zp-fee-family{border-bottom:1px solid #d6e2ee}.zp-fee-family .zp-fee-pick{padding-left:20px}</style><style>.clinic-compact{margin-block:8px;overflow-wrap:anywhere}.clinic-compact summary{padding:8px 0;cursor:pointer}.clinic-compact .field textarea{box-sizing:border-box;max-width:100%;width:100%;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.clinic-compact li{margin-block:4px}</style><style id="zeno-detail-independent-scroll">
+.modal.zeno-hospital-detail{display:flex!important;flex-direction:column!important;height:94dvh!important;max-height:94dvh!important;min-height:0!important;overflow:hidden!important;padding:16px 18px 0!important}
+.modal.zeno-hospital-detail>.modal-head,.modal.zeno-hospital-detail>.zeno-detail-tabs,.modal.zeno-hospital-detail>.zeno-detail-actions{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;flex:0 0 auto!important}
+.modal.zeno-hospital-detail>.zeno-detail-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;isolation:isolate;padding:0 0 16px;-webkit-overflow-scrolling:touch}
+.modal.zeno-hospital-detail>.zeno-detail-tabs{margin-top:0!important;margin-bottom:12px!important}
+.modal.zeno-hospital-detail>.zeno-detail-actions{width:auto!important;max-width:none!important;margin:0 -18px!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+@media(max-width:750px){.modal.zeno-hospital-detail{padding:14px 16px 0!important}.modal.zeno-hospital-detail>.zeno-detail-actions{margin:0 -16px!important}}
+</style>
+</head><body><div id="app" class="app"></div><script>
 'use strict';
 const APP_MODE='owner';
 
@@ -4224,36 +4232,64 @@ function zenoCareMatches(h,filters){
 }
 function zenoCareDate(x){const m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'.'+m[2]+'.'+m[3]:''}
 function zenoCareKstDate(iso){const t=Date.parse(iso||'');return Number.isFinite(t)?zenoCareDate(new Date(t+9*3600e3).toISOString()):''}
+// Detail presentation only; ZENO_CARE_ROWS and verified source records remain unchanged.
+function zenoCareValue(p,key){
+ const cell=p[key],labels=ZENO_CARE_ROWS.find(row=>row[0]===key)[2],reg=p.registered||{};
+ let text=cell.value!=='unknown'?labels[cell.value]:cell.status==='재확인 필요'?'재확인 필요':'확인 필요';
+ if(cell.status==='재확인 필요'&&cell.research)text+=' · 기존 '+(labels[cell.research.value]||cell.research.value)+(cell.hospital?' / 병원 등록 '+(labels[cell.hospital.value]||cell.hospital.value):'');
+ if(cell.source==='hospital'&&key==='nightVet'&&['resident','oncall'].includes(cell.value))text+=' · '+(reg.nightVetHours||'시간 확인 필요');
+ if(cell.source==='hospital'&&key==='monitoring'&&cell.value==='other'&&reg.monitoringNote)text+=' · '+reg.monitoringNote;
+ return text;
+}
+function zenoCareRow(label,text){
+ return '<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd class="'+(/^(확인 필요|재확인 필요|미확인)/.test(text)?'is-unknown':'')+'">'+e(text)+'</dd></div>';
+}
+function zenoCareHoursDetail(h){
+ const p=zenoCareProfile(h);
+ const rows=[zenoCareRow('24시간 외래 진료',zenoCareValue(p,'outpatient24'))];
+ if(p.checked?.outpatientHours)rows.push(zenoCareRow('외래 진료시간',p.checked.outpatientHours));
+ if(p.checked?.nightOutpatient)rows.push(zenoCareRow('야간 외래 진료',p.checked.nightOutpatient));
+ return '<dl class="zeno-care-list">'+rows.join('')+'</dl>';
+}
+function zenoCareFacilityDetail(h){
+ const p=zenoCareProfile(h);
+ return '<section class="section"><h3>병원 시설 정보</h3><dl class="zeno-care-list">'+zenoCareRow('고양이 분리 처치실',zenoCareValue(p,'catTreatmentRoom'))+'</dl></section>';
+}
 function zenoCareDetail(h){
  const p=zenoCareProfile(h),reg=p.registered||{};
  const exoticAnimals=zenoExoticSearchAnimals(h);
  const hasExotic=exoticAnimals.length>0;
  const hasReptile=CLINIC_SPECIES_GROUPS.find(([group])=>group==='파충류')[1].some(species=>exoticAnimals.includes(species));
- const rows=ZENO_CARE_ROWS.filter(([key])=>key==='uvb'?hasReptile:['exoticWard','temperatureManagement','humidityManagement'].includes(key)?hasExotic:true).map(([key,label,labels])=>{
-  const cell=p[key],known=cell.value!=='unknown';
-  let text=known?labels[cell.value]:cell.status==='재확인 필요'?'재확인 필요':'확인 필요';
-  if(cell.status==='재확인 필요'&&cell.research){text+=' · 기존 '+(labels[cell.research.value]||cell.research.value)+(cell.hospital?' / 병원 등록 '+(labels[cell.hospital.value]||cell.hospital.value):'');}
-  if(cell.source==='user')text+=' · 사용자 제공 정보';
-  if(cell.source==='hospital'){
-   if(key==='nightVet'&&['resident','oncall'].includes(cell.value))text+=' · '+(reg.nightVetHours||'시간 확인 필요');
-   if(key==='monitoring'&&cell.value==='other'&&reg.monitoringNote)text+=' · '+reg.monitoringNote;
-  }
-  return '<div class="zeno-care-row"><dt>'+e(label)+'</dt><dd class="'+(known?'':'is-unknown')+'">'+e(text)+'</dd></div>';
- });
- rows.splice(5,0,'<div class="zeno-care-row"><dt>입원환자 확인 주기</dt><dd>'+e(reg.checkInterval||'확인 필요')+'</dd></div>');
- const used=new Set(ZENO_CARE_ROWS.map(([key])=>p[key].source).filter(Boolean));
+ const row=(key,label)=>zenoCareRow(label,zenoCareValue(p,key));
+ const monitoring=zenoCareValue(p,'monitoring');
+ const interval=reg.checkInterval||'확인 필요';
+ const night=zenoCareValue(p,'nightEmergency'),allDay=zenoCareValue(p,'emergency24');
+ const emergency=p.emergency24.value==='available'&&p.nightEmergency.value==='unknown'&&p.nightEmergency.status!=='재확인 필요'?'24시간 응급진료 가능':night+' · 24시간 응급진료 '+allDay;
+ const rows=[
+  row('inpatient','입원 가능 여부'),row('care24','24시간 입원 관리'),
+  row('nightVet','야간 수의사 상주'),row('nightStaff','야간 테크니션 상주'),
+  zenoCareRow('입원환자 확인 주기',interval+(monitoring==='확인 필요'?'':' · '+monitoring)),
+  row('catWard','고양이 분리 입원실'),row('icu','중환자실(ICU)'),
+  zenoCareRow('야간 응급진료',emergency),row('nightSurgery','야간 응급수술')
+ ];
+ const checkedHours=p.checked?.intensiveHours,registeredHours=clinicProfile(h).intensiveHours;
+ if(checkedHours||registeredHours)rows.push(zenoCareRow('야간 입원 집중 관리 시간',checkedHours&&registeredHours&&checkedHours!==registeredHours?'재확인 필요 · 기존 '+checkedHours+' / 병원 등록 '+registeredHours:checkedHours||registeredHours));
+ if(hasExotic){
+  rows.push(row('exoticWard','특수동물 분리 입원실'),row('temperatureManagement','온도 관리'),row('humidityManagement','습도 관리'));
+  if(hasReptile)rows.push(row('uvb','UV램프(UVB)'));
+ }
  const sources=[];
- if(used.has('hospital')||reg.extension||ZENO_CARE_ROWS.some(([key])=>p[key].hospital))sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
- if(used.has('user')||ZENO_CARE_ROWS.some(([key])=>p[key].research?.source==='user'))sources.push('사용자 제공 정보 · '+zenoCareDate(p.checked.checkedAt)+' 확인 · '+(p.checked.userEvidence||p.checked.evidence));
- if(used.has('zeno')||ZENO_CARE_ROWS.some(([key])=>p[key].research?.source==='zeno'))sources.push('ZENO 확인 · '+p.checked.evidence+' · '+zenoCareDate(p.checked.checkedAt)+' 확인');
- if(reg.extension?.careEvidence)sources.push('병원 제공 근거 · '+reg.extension.careEvidence);
+ if(reg.updatedAt||reg.extension||ZENO_CARE_ROWS.some(([key])=>p[key].hospital))sources.push('병원 직접 등록'+(zenoCareKstDate(reg.updatedAt)?' · '+zenoCareKstDate(reg.updatedAt)+' 확인':''));
+ if(ZENO_CARE_ROWS.some(([key])=>p[key].source==='zeno'||p[key].research?.source==='zeno')){
+  const evidence=String(p.checked?.evidence||'').replace(/\([^)]*전원[^)]*\)/g,'');
+  sources.push('ZENO 확인 · '+zenoCareDate(p.checked?.checkedAt)+' 확인'+(evidence&&!evidence.includes('사용자 제공 정보')?' · '+evidence:''));
+ }
+ if(reg.extension?.careEvidence&&!reg.extension.careEvidence.includes('사용자 제공 정보'))sources.push('병원 제공 근거 · '+reg.extension.careEvidence);
  if(reg.extension?.careSourceUrl)sources.push('병원 제공 출처 URL · '+reg.extension.careSourceUrl);
- const source=sources.length?'<p class="zeno-care-source">출처: '+sources.map(e).join('<br>')+'</p>':'<p class="zeno-care-source">아직 확인된 입원·야간 관리 정보가 없어요.</p>';
+ const source=sources.length?'<p class="zeno-care-source">출처: '+sources.map(e).join('<br>')+'</p>':ZENO_CARE_ROWS.some(([key])=>p[key].value!=='unknown')?'':'<p class="zeno-care-source">아직 확인된 입원·야간 관리 정보가 없어요.</p>';
  const call=h.phone?'<a class="zeno-care-call" href="tel:'+e(h.phone)+'">전화로 확인하기</a>':'';
- return '<section class="section zeno-care-section" aria-labelledby="zeno-care-title-'+e(h.id)+'"><h3 id="zeno-care-title-'+e(h.id)+'">입원·야간 관리</h3>'
-  +'<dl class="zeno-care-list">'+rows.join('')
-  +'<div class="zeno-care-row"><dt>야간 입원 환자 집중 관리 시간</dt><dd>'+e(p.checked?.intensiveHours&&clinicProfile(h).intensiveHours&&p.checked.intensiveHours!==clinicProfile(h).intensiveHours?'재확인 필요 · 기존 '+p.checked.intensiveHours+' / 병원 등록 '+clinicProfile(h).intensiveHours:p.checked?.intensiveHours||clinicProfile(h).intensiveHours||'확인 필요')+'</dd></div>'+(p.checked?.outpatientHours?'<div class="zeno-care-row"><dt>외래 진료시간</dt><dd>'+e(p.checked.outpatientHours)+'</dd></div>':'')+(p.checked?.nightOutpatient?'<div class="zeno-care-row"><dt>야간 외래 진료</dt><dd>'+e(p.checked.nightOutpatient)+'</dd></div>':'')+'</dl>'+(hasExotic?zenoExoticInpatientMarkup(h):'')+source
-  +'<p class="zeno-care-note">운영시간, 외래 진료시간, 야간 수의사 상주 시간을 각각 확인해 주세요. 입원 상황은 바뀔 수 있으니 방문 전 전화로 확인해 주세요.</p>'+call+'</section>';
+ return '<section class="section zeno-care-section" aria-labelledby="zeno-care-title-'+e(h.id)+'"><h3 id="zeno-care-title-'+e(h.id)+'">입원·야간 관리</h3><dl class="zeno-care-list">'+rows.join('')+'</dl>'+source
+  +'<p class="zeno-care-note">입원 상황은 바뀔 수 있으니 방문 전 전화로 확인해 주세요.</p>'+call+'</section>';
 }
 /* 특수동물 입원실 (수동물병원 2026-11-27 수의사 직접 인터뷰). 입원실이 있다는 사실만으로 24시간 입원 관리·야간 수의사 상주로 분류하지 않는다. */
 function zenoExoticInpatient(h){return h&&h.exoticInpatientCare&&typeof h.exoticInpatientCare==='object'?h.exoticInpatientCare:null}
@@ -7202,15 +7238,15 @@ if(m.type==='confirm-record-delete'){
  '</div>';
 }
 
-if(m.type==='details'&&h){let s=hs(h.id);const first=['hours','intro','photos','services','notices','fees','reviews'].includes(state.detailTab)?state.detailTab:'services';title=h.name;body=`<p class="zeno-detail-location">${e(h.address)}</p>${zenoDetailQuick(h)}${zenoReservationDetail(h)}${zenoCfcSummary(h)}${zenoFearFreeSummary(h)}<div class="zeno-detail-tabs" role="tablist" aria-label="동물병원 상세 항목">
- ${[['services','진료안내'],['hours','운영시간'],['fees','진료비'],['reviews','후기'],['intro','병원소개'],['photos','사진'],['notices','공지']].map((t,i)=>`<button type="button" class="zeno-detail-tab ${t[0]===first?'active':''}" data-action="detail-tab" data-value="${t[0]}" role="tab" aria-selected="${t[0]===first}" aria-controls="zeno-detail-${t[0]}">${t[1]}</button>`).join('')}</div><p class="zeno-detail-swipe-hint" hidden>다른 정보는 탭을 좌우로 밀어 확인하세요.</p>
- <section id="zeno-detail-intro" class="zeno-detail-panel" data-detail-panel="intro" role="tabpanel" ${first!=='intro'?'hidden':''}>${zenoDetailSource(h)}${zenoCfcDetail(h)}${zenoFearFreeDetail(h)}<div class="tags">${h.tags.map(x=>`<span class="tag">${e(x)}</span>`).join('')}</div><p class="desc" style="margin-top:14px">📍 ${e(h.address)}</p><p class="desc">☎ ${e(h.phone||'전화번호 확인 필요')}</p>${h.catWaiting?.verified?`<div class="banner" style="margin-top:12px"><strong>🐱 고양이 전용 대기실 있음</strong><div>방문 전 이용 가능 여부를 전화로 확인하세요.</div>${h.catWaiting.sourceUrl?`<a href="${e(h.catWaiting.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">시설 안내 보기</a>`:""}</div>`:(h.catWaiting?.reported||h.catWaiting?.visited||h.catWaiting?.guardianConfirmed)?`<div class="banner" style="margin-top:12px"><strong>🐱 ${e(zenoCatWaitingLabel(h))}</strong><div>${h.catWaiting?.visited||h.catWaiting?.source==='보호자 직접 방문'?'보호자가 직접 방문해 일반 대기실과 분리된 고양이 전용 대기실을 확인했습니다. 병원 공식 안내와는 별개의 확인이며, 현재 이용 가능 여부는 병원에 문의해 주세요.':'네이버 병원 직접 안내에서 확인되지 않은 내용입니다. 병원 공식 확인 전이므로 방문 전 전화로 문의해 주세요.'}</div></div>`:``}</section>
+if(m.type==='details'&&h){let s=hs(h.id);const first=['hours','intro','photos','services','notices','fees','reviews'].includes(state.detailTab)?state.detailTab:'services';title=h.name;body=`<div class="zeno-detail-tabs" role="tablist" aria-label="동물병원 상세 항목">
+ ${[['services','진료안내'],['hours','운영시간'],['fees','진료비'],['reviews','후기'],['intro','병원소개'],['photos','사진'],['notices','공지']].map((t,i)=>`<button type="button" class="zeno-detail-tab ${t[0]===first?'active':''}" data-action="detail-tab" data-value="${t[0]}" role="tab" aria-selected="${t[0]===first}" aria-controls="zeno-detail-${t[0]}">${t[1]}</button>`).join('')}</div><p class="zeno-detail-swipe-hint" hidden>다른 정보는 탭을 좌우로 밀어 확인하세요.</p><div class="zeno-detail-scroll"><p class="zeno-detail-location">${e(h.address)}</p>${zenoDetailQuick(h)}${zenoReservationDetail(h)}${zenoCfcSummary(h)}${zenoFearFreeSummary(h)}
+ <section id="zeno-detail-intro" class="zeno-detail-panel" data-detail-panel="intro" role="tabpanel" ${first!=='intro'?'hidden':''}>${zenoDetailSource(h)}${zenoCfcDetail(h)}${zenoFearFreeDetail(h)}${zenoCareFacilityDetail(h)}<div class="tags">${h.tags.map(x=>`<span class="tag">${e(x)}</span>`).join('')}</div><p class="desc" style="margin-top:14px">📍 ${e(h.address)}</p><p class="desc">☎ ${e(h.phone||'전화번호 확인 필요')}</p>${h.catWaiting?.verified?`<div class="banner" style="margin-top:12px"><strong>🐱 고양이 전용 대기실 있음</strong><div>방문 전 이용 가능 여부를 전화로 확인하세요.</div>${h.catWaiting.sourceUrl?`<a href="${e(h.catWaiting.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">시설 안내 보기</a>`:""}</div>`:(h.catWaiting?.reported||h.catWaiting?.visited||h.catWaiting?.guardianConfirmed)?`<div class="banner" style="margin-top:12px"><strong>🐱 ${e(zenoCatWaitingLabel(h))}</strong><div>${h.catWaiting?.visited||h.catWaiting?.source==='보호자 직접 방문'?'보호자가 직접 방문해 일반 대기실과 분리된 고양이 전용 대기실을 확인했습니다. 병원 공식 안내와는 별개의 확인이며, 현재 이용 가능 여부는 병원에 문의해 주세요.':'네이버 병원 직접 안내에서 확인되지 않은 내용입니다. 병원 공식 확인 전이므로 방문 전 전화로 문의해 주세요.'}</div></div>`:``}</section>
  <section id="zeno-detail-fees" class="zeno-detail-panel" data-detail-panel="fees" role="tabpanel" ${first!=='fees'?'hidden':''}><h3>공개 진료비</h3>${zenoFeeHospitalMarkup(h)}<div class="zeno-fee-help"><button type="button" class="btn secondary small" data-nav="prices">다른 병원과 비교</button><button type="button" class="btn secondary small" data-action="detail-tab" data-value="reviews">후기 확인</button></div></section>
  <section id="zeno-detail-reviews" class="zeno-detail-panel" data-detail-panel="reviews" role="tabpanel" ${first!=='reviews'?'hidden':''}>${zenoExternalReviewMarkup(h)}</section>
  <section id="zeno-detail-photos" class="zeno-detail-panel" data-detail-panel="photos" role="tabpanel" ${first!=='photos'?'hidden':''}>${zenoHospitalPhotos(h)}</section>
  <section id="zeno-detail-notices" class="zeno-detail-panel" data-detail-panel="notices" role="tabpanel" ${first!=='notices'?'hidden':''}><h3>공지사항</h3>${s.emergency?'<p class="zeno-emergency-note">응급은 전화로 문의해 주세요.</p>':''}${s.notice?`<div class="banner">${e(s.notice)}<br><small>병원 입력</small></div>`:'<div class="banner">등록된 공지사항이 없습니다.</div>'}</section>
- <section id="zeno-detail-hours" class="zeno-detail-panel" data-detail-panel="hours" role="tabpanel" ${first!=='hours'?'hidden':''}>${zenoProvidedHours(h)}${zenoWeeklyHours(h)}</section>
- <section id="zeno-detail-services" class="zeno-detail-panel" data-detail-panel="services" role="tabpanel" ${first!=='services'?'hidden':''}>${clinicClinicalDetail(h)}${zenoProvidedClinicalProfile(h)}${zenoInternalEvidenceBlock(h)}${zenoClinicalFallbackMarkup(h,s.services)}${zenoCareDetail(h)}</section><div class="zeno-detail-actions"><a class="btn secondary" href="https://map.naver.com/p/search/${encodeURIComponent(h.name+' '+h.address)}" target="_blank" rel="noopener noreferrer">길찾기</a>${h.phone?`<a class="btn zeno-detail-call" href="tel:${e(h.phone)}">전화하기</a>`:''}${zenoOnlineBookingEnabled(h)?`<button type="button" class="btn secondary" data-action="book" data-id="${e(h.id)}">예약 요청</button>`:''}${h.id==='pub038'?`<a class="btn secondary" href="https://pf.kakao.com/_iLYxkG" target="_blank" rel="noopener noreferrer" aria-label="고려동물메디컬센터 카카오톡 예약 문의">카카오 예약 문의</a>`:''}</div>`;wide=true}
+ <section id="zeno-detail-hours" class="zeno-detail-panel" data-detail-panel="hours" role="tabpanel" ${first!=='hours'?'hidden':''}>${zenoProvidedHours(h)}${zenoWeeklyHours(h)}${zenoCareHoursDetail(h)}</section>
+ <section id="zeno-detail-services" class="zeno-detail-panel" data-detail-panel="services" role="tabpanel" ${first!=='services'?'hidden':''}>${clinicClinicalDetail(h)}${zenoProvidedClinicalProfile(h)}${zenoInternalEvidenceBlock(h)}${zenoClinicalFallbackMarkup(h,s.services)}${zenoCareDetail(h)}</section></div><div class="zeno-detail-actions"><a class="btn secondary" href="https://map.naver.com/p/search/${encodeURIComponent(h.name+' '+h.address)}" target="_blank" rel="noopener noreferrer">길찾기</a>${h.phone?`<a class="btn zeno-detail-call" href="tel:${e(h.phone)}">전화하기</a>`:''}${zenoOnlineBookingEnabled(h)?`<button type="button" class="btn secondary" data-action="book" data-id="${e(h.id)}">예약 요청</button>`:''}${h.id==='pub038'?`<a class="btn secondary" href="https://pf.kakao.com/_iLYxkG" target="_blank" rel="noopener noreferrer" aria-label="고려동물메디컬센터 카카오톡 예약 문의">카카오 예약 문의</a>`:''}</div>`;wide=true}
 if(m.type==='book'&&h){const flow=zenoBookingFlow(h);title=flow.title;body=flow.body;}
 if(m.type==='pet-settings'){
  const pet=state.pets.find(p=>p.id===m.id),mem=zenoMemorialGet();
@@ -7435,7 +7471,7 @@ if(a==='vetqa-reload'){zenoVetqaLoad();return}
 if(a==='vetqa-delete'){if(!confirm('이 질문을 삭제할까요?'))return;try{await api('DELETE','/api/vetqa/'+encodeURIComponent(id));const v=zenoVq();v.openId=null;v.detail=null;toast('질문을 삭제했어요.');await zenoVetqaLoad()}catch(err){toast(err.message)}return}
 if(a==='review-retry'){await zenoLoadHospitalReviews(id,true);return}
 if(a==='review-visibility'){const publish=el.dataset.value==='public';if(publish&&!confirm('후기 본문과 별점, 작성일이 익명으로 공개됩니다. 개인정보가 포함되어 있지 않은지 확인하셨나요?'))return;try{await api('POST','/api/reviews/visibility',{reviewId:id,public:publish});toast(publish?'후기를 공개했습니다.':'후기 공개를 철회했습니다.');await zenoLoadHospitalReviews(state.modal?.id,true)}catch(err){toast(err.message)}return}
-if(a==='detail-tab'){const dialog=el.closest('.modal'),selected=el.dataset.value;if(selected==='reviews'&&state.modal?.type==='details')zenoLoadHospitalReviews(state.modal.id,true);if(dialog){state.detailTab=selected;dialog.querySelectorAll('[data-detail-panel]').forEach(p=>{p.hidden=p.dataset.detailPanel!==selected});dialog.querySelectorAll('[data-action="detail-tab"]').forEach(b=>{const active=b.dataset.value===selected;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});const bar=dialog.querySelector('.zeno-detail-tabs');if(bar){const y=dialog.scrollTop+bar.getBoundingClientRect().top-dialog.getBoundingClientRect().top-54;dialog.scrollTop=Math.max(0,y);const tab=bar.querySelector('.zeno-detail-tab.active');if(tab){const x=tab.offsetLeft-bar.offsetLeft;bar.scrollLeft=Math.max(0,x-(bar.clientWidth-tab.offsetWidth)/2)}}}return}
+if(a==='detail-tab'){const dialog=el.closest('.modal'),selected=el.dataset.value;if(selected==='reviews'&&state.modal?.type==='details')zenoLoadHospitalReviews(state.modal.id,true);if(dialog){state.detailTab=selected;dialog.querySelectorAll('[data-detail-panel]').forEach(p=>{p.hidden=p.dataset.detailPanel!==selected});dialog.querySelectorAll('[data-action="detail-tab"]').forEach(b=>{const active=b.dataset.value===selected;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});const bar=dialog.querySelector('.zeno-detail-tabs');if(bar){const scroll=dialog.querySelector('.zeno-detail-scroll');if(scroll)scroll.scrollTop=0;const tab=bar.querySelector('.zeno-detail-tab.active');if(tab){const x=tab.offsetLeft-bar.offsetLeft;bar.scrollLeft=Math.max(0,x-(bar.clientWidth-tab.offsetWidth)/2)}}}return}
 if(a==='close-modal'){zenoCloseModal();return}if(a==='modal-backdrop'){if(ev.target===el)zenoCloseModal();return}
 if(a==='auth-mode'){state.authMode=val;state.authError='';if(val!=='login')state.authNotice='';render();return}
 if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('recovery-setup');return}

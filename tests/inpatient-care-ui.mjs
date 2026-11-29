@@ -198,7 +198,10 @@ async function main() {
       const sec = owner.locator('.zeno-care-section');
       await sec.waitFor();
       const labels = await sec.locator('dt').allTextContents();
-      for (const l of ['입원', '야간 수의사', '야간 테크니션', '24시간 입원 관리', '입원환자 모니터링', '고양이 분리 입원실', '중환자실(ICU)', '야간 응급수술']) expect(labels.includes(l), '항목 없음 ' + l);
+      const core=['입원 가능 여부','24시간 입원 관리','야간 수의사 상주','야간 테크니션 상주','입원환자 확인 주기','고양이 분리 입원실','중환자실(ICU)','야간 응급진료','야간 응급수술'];
+      expect(JSON.stringify(labels.slice(0,9))===JSON.stringify(core),'기본 항목 순서 '+labels);
+      for(const l of ['입원환자 모니터링','24시간 외래 진료','24시간 응급진료','고양이 분리 대기실','고양이 분리 처치실','전원 연계','외래 진료시간','야간 입원 집중 관리 시간'])expect(!labels.includes(l),'불필요한 항목 '+l);
+      expect(labels.includes('특수동물 분리 입원실')&&labels.includes('온도 관리')&&labels.includes('습도 관리'),'특수동물 입원 정보 누락');
       const text = await sec.innerText();
       expect(/상주 · 20:00~09:00/.test(text) && /1시간마다/.test(text) && /병원 직접 등록/.test(text) && /\d{4}\.\d{2}\.\d{2} 확인/.test(text), '상세 내용 ' + text);
       expect(await sec.locator('a[href^="tel:"]').count() === 1, '전화 문의 링크 없음');
@@ -206,12 +209,46 @@ async function main() {
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-detail-soo.png')});
       await owner.evaluate(() => { state.modal = {type: 'details', id: 'naeum'}; render(); });
       const t2 = await owner.locator('.zeno-care-section').innerText();
-      expect(/야간 수의사\s*상주/.test(t2) && /야간 테크니션\s*확인 필요/.test(t2) && /00:00~09:30/.test(t2), '나음 확인 정보 및 미확인 항목 구분 실패 ' + t2);
+      expect(/야간 수의사 상주\s*상주/.test(t2) && /야간 테크니션 상주\s*확인 필요/.test(t2) && /00:00~09:30/.test(t2), '나음 확인 정보 및 미확인 항목 구분 실패 ' + t2);
+      expect(!t2.includes('사용자 제공 정보'),'내부 출처 표시');
+      expect(await owner.locator('#zeno-detail-hours').getByText('09:30~24:00',{exact:true}).count()>=1,'외래 시간 이동 누락');
+      expect(await owner.locator('#zeno-detail-intro').getByText('고양이 분리 처치실',{exact:true}).count()===1,'시설 정보 이동 누락');
+      const general=await owner.evaluate(()=>HOSPITALS.find(h=>!zenoExoticSearchAnimals(h).length).id);
+      await owner.evaluate(id=>{state.modal={type:'details',id};render()},general);
+      const generalLabels=await owner.locator('.zeno-care-section dt').allTextContents();
+      expect(!generalLabels.some(l=>/특수동물|온도 관리|습도 관리|UV램프/.test(l)),'일반 병원 특수동물 시설 노출');
       await owner.evaluate(() => { state.modal = {type: 'details', id: 'pub006'}; render(); });
       const t3 = await owner.locator('.zeno-care-section').innerText();
       expect(/ZENO 확인/.test(t3) && /2026\.11\.29 확인/.test(t3) && /고양이 분리 입원실\s*운영/.test(t3), 'ZENO 확인 병원 표시 ' + t3);
       await owner.locator('.zeno-care-section').scrollIntoViewIfNeeded();
       await owner.screenshot({path: path.join(SHOTS, 'owner-care-detail-pub006.png')});
+    });
+
+    await check(9,'모바일 상세: 헤더·탭·하단 버튼 고정, 본문 독립 스크롤',async()=>{
+      for(const width of [320,360,390,412]){
+        await owner.setViewportSize({width,height:800});
+        await owner.evaluate(()=>{state.modal={type:'details',id:'naeum'};state.detailTab='services';render()});
+        const measure=()=>owner.evaluate(()=>{
+          const m=document.querySelector('.zeno-hospital-detail'),s=m.querySelector('.zeno-detail-scroll');
+          const rect=sel=>{const r=m.querySelector(sel).getBoundingClientRect();return [r.top,r.bottom]};
+          return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
+        });
+        await owner.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+        const a=await measure();
+        expect(a.max>0,'스크롤 범위 없음 '+width);
+        await owner.locator('.zeno-detail-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
+        await owner.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+        const b=await measure();
+        expect(b.scroll>0&&b.outer===0,'본문만 스크롤되지 않음 '+width);
+        for(const k of ['head','tabs','body','actions'])expect(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),'고정 위치 이동 '+k+' '+width+' '+JSON.stringify([a[k],b[k]]));
+        expect(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'영역 겹침 '+width);
+        const last=await owner.locator('.zeno-care-call').boundingBox();
+        expect(last&&last.y+last.height<=b.actions[0]+1,'마지막 항목 하단 버튼에 가림 '+width);
+        await owner.screenshot({path:path.join(SHOTS,'owner-care-scroll-'+width+'.png')});
+        await owner.locator('[data-value="hours"][data-action="detail-tab"]').click();
+        expect(await owner.locator('#zeno-detail-hours').isVisible(),'운영시간 탭 전환 실패');
+        expect((await measure()).scroll===0,'탭 전환 후 본문 위치 미초기화');
+      }
     });
 
     await check(6, '병원 수정 → 보호자 화면 반영 (ICU 미운영으로 변경)', async () => {
