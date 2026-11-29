@@ -1,0 +1,68 @@
+name: Test ZENO inpatient care audit
+
+on:
+  push:
+    branches: [feat/comprehensive-inpatient-night-care-audit]
+  pull_request:
+    paths:
+      - 'owner.html'
+      - 'hospital.html'
+      - 'worker.js'
+      - 'schema.sql'
+      - 'wrangler.toml'
+      - 'package.json'
+      - 'tests/inpatient-care-*.mjs'
+      - 'tests/booking-flow.mjs'
+      - '.github/workflows/test-inpatient-care-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/inpatient-care-audit-unit.mjs
+  local-d1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NO_PROXY: '127.0.0.1,localhost'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Inpatient care and electronic intake API
+        run: node tests/inpatient-care-flow.mjs
+      - name: Booking regression
+        if: always()
+        run: node tests/booking-flow.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NO_PROXY: '127.0.0.1,localhost'
+      SCREENSHOT_DIR: screenshots/inpatient-care
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Inpatient care browser and mobile regression
+        run: node tests/inpatient-care-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inpatient-care-screenshots
+          path: screenshots/inpatient-care/
+          if-no-files-found: ignore
