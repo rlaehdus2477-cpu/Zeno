@@ -8240,7 +8240,7 @@ html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!impo
 
 
 /* PASS nutrition full-width mobile toolbar */
-.zp-nu .nu-heading{gap:4px;padding:0 8px}
+.zp-nu .nu-heading{gap:4px;padding:max(10px,env(safe-area-inset-top)) 8px 4px;min-height:54px;box-sizing:border-box}
 .zp-nu .nu-personal{padding:0 12px;background:#fff}
 .zp-nu .nu-personal-top{gap:4px;min-height:44px}
 .zp-nu .nu-pet-picker{flex:1;min-width:0;min-height:44px;margin:0;padding-right:16px;position:relative}
