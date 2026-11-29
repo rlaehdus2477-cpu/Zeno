@@ -7927,7 +7927,7 @@ async function start(){
  }finally{zenoStartPending=false}
 }
 render();start();
-const ZENO_OWNER_UI_REVISION='20261130-nutrition-personal-v63';
+const ZENO_OWNER_UI_REVISION='20261130-nutrition-personal-v65';
 let zenoLastUIVersionCheck=0;
 let zenoUIVersionChecking=false;
 async function zenoCheckOwnerUIRevision(force=false){
@@ -8183,6 +8183,7 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-nu .nu-photo-box{display:grid;place-items:center;width:56px;height:70px;background:transparent;color:#a3a8ae;overflow:hidden}
 .zp-nu .nu-photo-box svg,.zp-nu .nu-photo-box img{grid-area:1/1}
 .zp-nu .nu-photo-box:has(img) svg{display:none}
+.zp-nu .nu-photo-box.nu-photo-empty{background:#e5e7eb;border-radius:6px}.zp-nu .nu-photo-box.nu-photo-empty svg{display:none}
 .zp-nu .nu-photo-box img{width:56px;height:70px;border:0;border-radius:0;background:transparent;object-fit:contain;display:block}
 .zp-nu .nu-text{min-width:0}
 .zp-nu .nu-text strong{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
@@ -8992,7 +8993,7 @@ function zpNuStock(p){
 function zpNuProduct(p,pet,prof,stage){
  const n=zpNu(),open=n.open===p.id,a=p.analysis||{},fullName=p.name.startsWith(p.brand+' ')?p.name:p.brand+' '+p.name,shortName=n.brand==='all'?fullName:(p.name.startsWith(p.brand+' ')?p.name.slice(p.brand.length+1):p.name);
  const placeholder='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 3h16l-2 4 2 14H4L6 7zM6 7h12M8 14h8"/></svg>';
- const photo=p.photo?.url?'<img class="zp-nu-photo" src="'+e(p.photo.url)+'" alt="'+e(p.brand+' '+p.name)+'" loading="lazy" decoding="async" width="72" height="90" onerror="this.remove()">':'';
+ const photo=p.photo?.url?'<img class="zp-nu-photo" src="'+e(p.photo.url)+'" alt="'+e(p.brand+' '+p.name)+'" loading="lazy" decoding="async" width="72" height="90" onerror="this.parentNode.classList.add(\'nu-photo-empty\');this.remove()">':'';
  const val=v=>v==null?'미확인':e(v)+'%';
  const matches=zpNuMatch(p,zpNuPersonal(pet,prof,zpParseYears(pet.age)),prof),allergy=(prof.allergies||[]).some(x=>p.ingredients&&p.ingredients.includes(x));
  const reason=n.tab==='personal'?'<small class="nu-match">'+e((allergy?'원료 확인 필요 · ':'')+(matches.join(' · ')||'추가 조건 표기 확인 필요'))+'</small>':'';
@@ -9001,6 +9002,7 @@ function zpNuProduct(p,pet,prof,stage){
   const kg=zpParseKg(pet.weight),feed=zpFeedFor(p,kg,prof,stage),ci=p.feeding?zpFeedCol(p.feeding,prof,stage):0;
   detail='<div class="nu-detail"><strong class="nu-full-name">'+e(fullName)+'</strong>'+(p.claims?.length?'<p class="zp-help">제조사 표기 특징</p>'+p.claims.map(c=>'<p>'+e(c)+'</p>').join(''):'')
    +'<p class="zp-help">'+e([p.species,p.ageText||zpNuStageLabel(zpNuStageOf(p),p.species),p.form,p.kind==='처방식'?'관리 목적(제조사 표기): '+(p.conditions||[]).join(', '):null,...(p.features||[])].filter(Boolean).join(' · '))+'</p>'
+   +(String(p.note||'').trim()?'<p class="zp-help nu-note">'+e(String(p.note).trim())+'</p>':'')
    +zpNuGrid(p)+'<div class="zp-kv"><span>급여량</span><b>'+e(feed.text)+'</b></div>'+zpNuCostLine(p,pet.id,feed,prof.budgetMonthly)
    +zpAllergyLine(p,prof.allergies||[])+(p.kind==='처방식'?zpNuStock(p):'')
    +(n.tab==='personal'?'<p class="zp-help">탐색 근거: '+e(matches.join(' · ')||'제품 표기 확인 필요')+' · 적합성 판단이 아닙니다.</p>':'')
@@ -9079,10 +9081,13 @@ function zpNuProfileSummary(pet,prof,data,years){
   +'<div class="nu-personal-basics"><span>'+e(basics)+'</span><span class="nu-conditions" title="'+e(conditionText)+'">· '+e(conditionText)+'</span></div>'
   +'<div id="nu-profile-details" class="nu-profile-details"'+(details?'':' hidden')+'>'+details+'</div></section>';
 }
+/* 맞춤 탐색 연령 상한: 실제 나이가 상한 이상이면 연령 필터와 관계없이 맞춤 탐색 대상에서 뺍니다(일반 사료 탭 목록은 그대로). */
+const ZP_NU_PERSONAL_MAX_YEARS={'hills-cat-kitten-sensitive':1};
+function zpNuPersonalAgeOk(p,years){const max=ZP_NU_PERSONAL_MAX_YEARS[p.id];return max==null||years==null||years<max}
 function zpNuFiltered(pet,prof,years){
  const n=zpNu(),auto=zpPetStage(years),rx=n.tab==='rx',stage=n.age==='auto'?(rx?null:auto):n.age==='all'?null:n.age;
  const allowed=!rx||!!(prof.vetRecommended&&(prof.conditions||[]).length);
- const pool=allowed?n.catalog.filter(p=>p.species===pet.species&&p.kind===(rx?'처방식':'일반식')&&(!rx||(p.conditions||[]).some(c=>prof.conditions.includes(c)))):[];
+ const pool=allowed?n.catalog.filter(p=>p.species===pet.species&&p.kind===(rx?'처방식':'일반식')&&(!rx||(p.conditions||[]).some(c=>prof.conditions.includes(c)))&&(n.tab!=='personal'||zpNuPersonalAgeOk(p,years))):[];
  const q=String(n.query||'').trim().toLocaleLowerCase('ko');
  const base=pool.filter(p=>zpNuInStage(p,stage)&&(n.form==='all'||p.form===n.form)&&(!q||[p.brand,p.name,p.form,...(p.features||[]),...(p.conditions||[]),...(p.claims||[])].join(' ').toLocaleLowerCase('ko').includes(q)));
  const hasAll=(p,fs)=>fs.every(f=>p.features?.includes(f));
