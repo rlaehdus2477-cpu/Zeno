@@ -1401,6 +1401,8 @@ if(path==='/api/public/hospital-specialties'&&method==='GET'){
  return json({hospitals:Object.fromEntries(pairs)});
 }
 const PUBLIC_CARE_RESEARCH={
+ pub008:{fields:{outpatient24:'unavailable'},checkedAt:'2026-11-29',evidence:'병원 공식 홈페이지 https://dkanimalhospital.imweb.me/ : 진료시간 09:30–19:30, 일요일 휴무. 입원 및 야간 인력은 미확인'},
+ pub027:{fields:{outpatient24:'unavailable',emergency24:'available',inpatient:'available'},checkedAt:'2026-11-29',evidence:'병원 공식 진료 안내 https://www.cbuanimal.co.kr/?pg_idx=128 : 정상진료와 별도로 365일 24시간 응급진료. 공식 응급진료 안내 https://www.cbuanimal.co.kr/?pg_idx=110&spg_idx=111 : 응급진료 후 입원 경과 관찰. 야간 인력 및 24시간 입원 관리는 미확인'},
  cj24:{fields:{nightVet:'resident',nightStaff:'none'},userFields:['nightVet','nightStaff'],nightOutpatient:'가능',checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 야간 수의사 상주, 야간 진료 가능, 야간 테크니션 비상주'},
  pub007:{fields:{nightVet:'resident',nightStaff:'resident',emergency24:'available'},userFields:['nightVet','nightStaff','emergency24'],checkedAt:'2026-11-29',evidence:'사용자 제공 정보: 24시간 응급진료 가능, 야간 수의사 및 테크니션 상주'}, 
  pub028:{fields:{inpatient:'available',catWard:'operated'},recheck:['inpatient','catWard'],checkedAt:'2026-11-29',evidence:'외부 병원 소개 핏펫 https://hospital.fitpetmall.com/hospitals/5965 : 고양이 전용 처치·입원실 안내(개원 당시 소개, 현재 운영 여부 병원 전화 확인 필요)'},
