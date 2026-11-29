@@ -318,6 +318,20 @@ await check('U14', '퓨리나 프로플랜: 확충 상품 등록, 중복 없음,
   if (!nf.includes('purina-ppvd-cat-nf-advanced') || nf.includes('purina-ppvd-dog-nf')) throw Error('퓨리나 NF 처방식 필터 이상');
   if (ids(renderFor(cat, prof({}), {age: 'all'})).some(id => id.startsWith('purina-ppvd-'))) throw Error('일반 사료 탭에 퓨리나 처방식');
 });
+await check('U15', '키튼 센서티브 스토막 & 스킨: 실제 나이 1세 이상이면 맞춤 탐색 제외, 연령 필터로 우회 불가', () => {
+  const id = 'hills-cat-kitten-sensitive';
+  const kit = {id:'cat1',name:'아기',species:'고양이',age:'6개월',weight:'2kg'};
+  const one = {id:'cat1',name:'성묘',species:'고양이',age:'1살',weight:'4kg'};
+  const old = {id:'cat1',name:'성묘',species:'고양이',age:'5살',weight:'4kg'};
+  if (!ids(renderFor(kit, prof({}), {tab:'personal'})).includes(id)) throw Error('1세 미만 자동 탐색에서 누락');
+  for (const pet of [one, old]) for (const age of ['auto','all','young','adult','senior']) {
+    const html = renderFor(pet, prof({}), {tab:'personal', age});
+    if (ids(html).includes(id)) throw Error(pet.age + ' · 연령 ' + age + '에서 노출');
+    if (ids(renderFor(pet, prof({}), {tab:'personal', age, query:'키튼'})).includes(id)) throw Error('검색으로 우회');
+  }
+  if (!ids(renderFor(old, prof({}), {tab:'general', age:'all'})).includes(id)) throw Error('일반 사료 탭 목록에서 사라짐');
+  if (!ids(renderFor(kit, prof({}), {tab:'personal', age:'young'})).includes(id)) throw Error('1세 미만 수동 연령에서 누락');
+});
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
 process.exit(failed ? 1 : 0);
