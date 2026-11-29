@@ -1,0 +1,973 @@
+{
+  "auditDate": "2026-11-29",
+  "baseline": "75ed1c74edd16fdcf873d82190f4e08befa31b92",
+  "scope": "62 registered hospitals; post-deployment audit checkpoint, not production data",
+  "rules": "Existing facts preserved; absence of official evidence means unknown, never false. No external source URLs invented. Partial review is not full completion.",
+  "counts": {
+    "total": 62,
+    "newIndividualSearches": 5,
+    "officialPartial": 2,
+    "unconfirmedSearched": 3,
+    "priorResearchRecords": 11,
+    "newFullAuditCompleted": 0,
+    "remainingFullAudit": 62,
+    "notNewlySearched": 57
+  },
+  "hospitals": [
+    {
+      "id": "soo",
+      "name": "수동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "naeum",
+      "name": "24시청주나음동물메디컬",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "tnd",
+      "name": "티앤디동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "cj24",
+      "name": "청주24시동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "story",
+      "name": "동물병원 이야기",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub006",
+      "name": "달동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub007",
+      "name": "24시 청주이음동물의료센터",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub008",
+      "name": "두근동물병원",
+      "auditStatus": "partial_official_checked",
+      "checkedAt": "2026-11-29",
+      "fields": {
+        "nightVet": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "nightStaff": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "outpatient24": {
+          "value": false,
+          "sourceUrl": "https://dkanimalhospital.imweb.me/",
+          "evidence": "진료시간 09:30–19:30, 일요일 휴무",
+          "checkedAt": "2026-11-29",
+          "status": "official_verified"
+        },
+        "emergency24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "care24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWaiting": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catTreatment": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "icu": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "exoticWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "temperatureManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "humidityManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "uvb": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "transfer": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "inpatient": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        }
+      },
+      "note": "공식 시설 소개 페이지 https://dkanimalhospital.imweb.me/46 에 텍스트상 입원실 운영 근거 없음; CFC Gold만으로 분리 입원실 추정 금지"
+    },
+    {
+      "id": "pub009",
+      "name": "오송 봄봄 동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub010",
+      "name": "푸른별안과동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub011",
+      "name": "강서하이동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub012",
+      "name": "마마동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub013",
+      "name": "별담동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub014",
+      "name": "서원동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub015",
+      "name": "서현동물의료센터",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub016",
+      "name": "24시청주다옴동물의료센터",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub017",
+      "name": "새론동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub018",
+      "name": "강내동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub019",
+      "name": "청주지웰동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub020",
+      "name": "블루동물종합병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub021",
+      "name": "소로동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub022",
+      "name": "캣앤독동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub023",
+      "name": "충북동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub024",
+      "name": "가경 나음 동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub025",
+      "name": "청주바른동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub026",
+      "name": "행복한동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub027",
+      "name": "충북대학교 동물병원",
+      "auditStatus": "partial_official_verified",
+      "checkedAt": "2026-11-29",
+      "fields": {
+        "nightVet": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "nightStaff": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "outpatient24": {
+          "value": false,
+          "sourceUrl": "https://www.cbuanimal.co.kr/?pg_idx=128",
+          "evidence": "정상진료 평일 09:00–18:00, 토 09:00–13:00, 일·공휴일 휴진",
+          "checkedAt": "2026-11-29",
+          "status": "official_verified"
+        },
+        "emergency24": {
+          "value": true,
+          "sourceUrl": "https://www.cbuanimal.co.kr/?pg_idx=128",
+          "evidence": "정상진료와 별도로 365일 24시간 응급 진료 가능 명시",
+          "checkedAt": "2026-11-29",
+          "status": "official_verified"
+        },
+        "care24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWaiting": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catTreatment": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "icu": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "exoticWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "temperatureManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "humidityManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "uvb": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "transfer": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "inpatient": {
+          "value": true,
+          "sourceUrl": "https://www.cbuanimal.co.kr/?pg_idx=110&spg_idx=111",
+          "evidence": "응급 진료 후 입원 경과 관찰 안내",
+          "checkedAt": "2026-11-29",
+          "status": "official_verified"
+        }
+      },
+      "note": "야간 인력, 24시간 입원 관리, ICU 시설, 종별 입원 환경 미확인"
+    },
+    {
+      "id": "pub028",
+      "name": "나래동물의료센터",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub029",
+      "name": "메이동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub030",
+      "name": "에이스동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub031",
+      "name": "한샘동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub032",
+      "name": "산남동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub033",
+      "name": "세솔동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub034",
+      "name": "아크 동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub035",
+      "name": "웜벳동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub036",
+      "name": "정겨운 동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub037",
+      "name": "한빛동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub038",
+      "name": "고려동물메디컬센터",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub039",
+      "name": "와와동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub040",
+      "name": "가까운동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub041",
+      "name": "늘품동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub042",
+      "name": "24시청주i동물병원",
+      "auditStatus": "searched_unconfirmed",
+      "checkedAt": "2026-11-29",
+      "fields": {
+        "nightVet": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "nightStaff": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "outpatient24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "emergency24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "care24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWaiting": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catTreatment": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "icu": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "exoticWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "temperatureManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "humidityManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "uvb": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "transfer": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "inpatient": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        }
+      },
+      "note": "공식 직접 자료 미확보. 제3자 https://pet.kimgoon.kr/hospitals/573500001020150002 는 명칭 기반 24시 추정, 실제 운영 근거로 불채택."
+    },
+    {
+      "id": "pub043",
+      "name": "정동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub044",
+      "name": "주주종합동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub045",
+      "name": "티플러스동물메디컬센터",
+      "auditStatus": "searched_unconfirmed",
+      "checkedAt": "2026-11-29",
+      "fields": {
+        "nightVet": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "nightStaff": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "outpatient24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "emergency24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "care24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWaiting": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catTreatment": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "icu": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "exoticWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "temperatureManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "humidityManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "uvb": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "transfer": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "inpatient": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        }
+      },
+      "note": "공식 직접 자료 미확보. 제3자 https://vet.winai.kr/chungbuk/cheongju-cheongwon 의 지역 진료비는 개별 병원 시설 근거로 불채택."
+    },
+    {
+      "id": "pub046",
+      "name": "프렌즈 동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub047",
+      "name": "보듬동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub048",
+      "name": "스타동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub049",
+      "name": "다나동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub050",
+      "name": "메인동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub054",
+      "name": "웰니스동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub055",
+      "name": "인우동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub056",
+      "name": "도도동물병원",
+      "auditStatus": "existing_research_preserved_not_reaudited",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub057",
+      "name": "엘케이동물의료센터",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub058",
+      "name": "내아이 동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "pub059",
+      "name": "이즈동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "central2026",
+      "name": "센트럴동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "joyce2026",
+      "name": "조이스고양이병원",
+      "auditStatus": "searched_unconfirmed",
+      "checkedAt": "2026-11-29",
+      "fields": {
+        "nightVet": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "nightStaff": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "outpatient24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "emergency24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "care24": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catWaiting": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "catTreatment": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "icu": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "exoticWard": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "temperatureManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "humidityManagement": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "uvb": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "transfer": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        },
+        "inpatient": {
+          "value": null,
+          "status": "unknown",
+          "sourceUrl": null,
+          "checkedAt": "2026-11-29"
+        }
+      },
+      "note": "개별 검색에서 입원 환경 공식 자료 미확보. 고양이 병원 명칭만으로 시설 추정 금지."
+    },
+    {
+      "id": "roro2026",
+      "name": "로로동물의료센터",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "gangseo2026",
+      "name": "강서동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "green2026",
+      "name": "그린동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    },
+    {
+      "id": "jungseonghwan2026",
+      "name": "정성환동물병원",
+      "auditStatus": "not_yet_searched",
+      "checkedAt": null,
+      "fields": {},
+      "note": null
+    }
+  ]
+}
