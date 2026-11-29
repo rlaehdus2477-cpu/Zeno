@@ -8125,6 +8125,16 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-fee-nopub{margin-top:8px}
 .zp-fee-nopub summary{font-size:13px;color:#4f6880;cursor:pointer;padding:6px 0}
 .zp-fee-nopub p{font-size:13px;line-height:1.6;color:#6b7f94}
+/* 진료비 비교 목록 가독성 (2026-11-29): 병원 하나 = 선 하나로 구분. 병원명을 진하게, 조건은 작은 회색, 원문 링크는 작게 */
+.zp-fee-entry>.zp-fee-result{padding:12px 0;border-top:1px solid #edf1f5}
+.zp-fee-entry>.zp-fee-result>.zp-kv{border-bottom:0;padding:0 0 4px;align-items:baseline}
+.zp-fee-entry>.zp-fee-result>.zp-kv span{color:#142e4c;font-size:15px;font-weight:600;min-width:0;word-break:keep-all}
+.zp-fee-entry>.zp-fee-result>.zp-kv b{font-size:15px;flex-shrink:0;white-space:nowrap}
+.zp-fee-result .zp-fee-line{border-bottom:0}
+.zp-fee-result .zp-fee-cond{font-size:13px;line-height:1.5;color:#6b7f94;margin:0;word-break:keep-all}
+.zp-fee-result .zp-fee-meta{margin:0!important}
+.zp-fee-result .zp-fee-note summary{font-size:12px;padding:4px 0 0}
+.zp-fee-entry>.zp-fee-result>.zp-help{display:inline-block;margin-top:4px;font-size:12px;color:#2f6fb0;text-decoration:none}
 </style><script id="zeno-pass-module">
 /* ===== ZENO PASS · 보호자 화면 (2026-11-26) =====
    PASS 권한은 서버(/api/pass)에서 확인한 값만 사용합니다. 화면에서 임의로 열지 않습니다. */
@@ -8673,7 +8683,7 @@ ZP_VIEWS.fees={
    body+='<div class="zp-seg">'+['전체','강아지','고양이'].map(v=>'<button type="button" data-zp="fee-sp" data-value="'+v+'" aria-pressed="'+(f.species===v)+'">'+v+'</button>').join('')+'</div>';
    for(const c of ZP_FEE_CATS){const rows=base.filter(it=>it.cat===c);if(!rows.length)continue;
     if(mode==='checkup'&&c==='건강검진'){body+=zpCheckupByHospital(rows,cat);continue}
-    body+='<details class="zp-box zp-fee-category"'+(mode==='checkup'?' open':'')+'><summary>'+e(c)+' <small>'+rows.length+'개</small></summary>'+rows.map(it=>'<details class="zp-fee-entry"><summary>'+e(it.label)+' <small>'+zpFeeOpenLabel(it.hospitals.size)+'</small></summary>'+it.entries.slice().sort((a,b)=>(hospitalById(a.hid)?.name||'').localeCompare(hospitalById(b.hid)?.name||'','ko')).map(x=>'<div class="zp-fee-result"><div class="zp-kv"><span>'+e(hospitalById(x.hid)?.name||x.hid)+'</span><b>'+zpFeeRange(x.min,x.max)+'</b></div>'+zpFeeLine({it:{name:it.key,count:1},item:it,x,why:''})+(cat.hospitals.get(x.hid)?.url?'<a class="zp-help" href="'+e(cat.hospitals.get(x.hid).url)+'" target="_blank" rel="noopener noreferrer">가격표 원문</a>':'')+'</div>').join('')+'</details>').join('')+'</details>';
+    body+='<details class="zp-box zp-fee-category"'+(mode==='checkup'?' open':'')+'><summary>'+e(c)+' <small>'+rows.length+'개</small></summary>'+rows.map(it=>'<details class="zp-fee-entry"><summary>'+e(it.label)+' <small>'+zpFeeOpenLabel(it.hospitals.size)+'</small></summary>'+it.entries.slice().sort((a,b)=>(hospitalById(a.hid)?.name||'').localeCompare(hospitalById(b.hid)?.name||'','ko')).map(x=>'<div class="zp-fee-result"><div class="zp-kv"><span>'+e(hospitalById(x.hid)?.name||x.hid)+'</span><b>'+zpFeeRange(x.min,x.max)+'</b></div>'+zpFeeLine({it:{name:it.key,count:1},item:it,x,why:''})+(cat.hospitals.get(x.hid)?.url?'<a class="zp-help" href="'+e(cat.hospitals.get(x.hid).url)+'" target="_blank" rel="noopener noreferrer">가격표 원문 ›</a>':'')+'</div>').join('')+'</details>').join('')+'</details>';
    }
    return body+'<p class="zp-disclaimer">공개 가격만 표시하며 실제 진료비는 달라질 수 있어요.</p>';
   }
