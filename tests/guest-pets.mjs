@@ -25,6 +25,8 @@ const end=owner.indexOf('/* CHANGED: removed unreachable local demo backend',sta
 assert.ok(start>0&&end>start,'Missing guest-profile implementation');
 const store=new Map();
 const localStorage={
+ get length(){return store.size;},
+ key:i=>[...store.keys()][i]??null,
  getItem:key=>store.has(key)?store.get(key):null,
  setItem:(key,value)=>{store.set(key,String(value));},
  removeItem:key=>{store.delete(key);}
@@ -84,10 +86,15 @@ assert.match(owner,/data-action="recover-account-pets"/,'Guest must be offered a
 assert.match(owner,/data-action="copy-account-pets-local"/,'Signed-in owner must be able to copy records');
 assert.match(owner,/data-action="recover-legacy-pets"/,'Older device profiles must have recovery action');
 
-const memStart=owner.indexOf('function zenoMemorialKey(){');
-const memEnd=owner.indexOf('/* ZENO pet portrait upload',memStart);
-assert.ok(memStart>0&&memEnd>memStart,'Guest memorial storage code missing');
-vm.runInContext(owner.slice(memStart,memEnd),context);
-vm.runInContext("zenoMemorialSet({petIds:['guest-pet'],notes:[]})",context);
-assert.deepEqual(JSON.parse(store.get('zeno-memorial-guest-v1')).petIds,['guest-pet']);
-console.log('PASS guest My Pets local persistence, account isolation, memorial and JS syntax');
+// Removed memorial UI must not remove historical device records or backup support.
+assert.doesNotMatch(owner,/zenoMemorialSet|zenoMemorialGet|activate-memorial|memorial-note-form|id="memopen"/);
+const oldMem={petIds:['guest-pet'],notes:[{id:'note-1',petId:'guest-pet',title:'기억',text:'기록'}]};
+store.set('zeno-memorial-guest-v1',JSON.stringify(oldMem));
+const backup=vm.runInContext('zenoCollectBackup()',context);
+assert.deepEqual(JSON.parse(backup.value).memorial['zeno-memorial-guest-v1'],oldMem);
+assert.deepEqual(JSON.parse(store.get('zeno-memorial-guest-v1')),oldMem);
+store.delete('zeno-memorial-guest-v1');
+context.backupSource=backup.value;
+vm.runInContext('zenoImportBackup(backupSource)',context);
+assert.deepEqual(JSON.parse(store.get('zeno-memorial-guest-v1')),oldMem);
+console.log('PASS guest My Pets local persistence, account isolation, legacy memorial backup and JS syntax');
