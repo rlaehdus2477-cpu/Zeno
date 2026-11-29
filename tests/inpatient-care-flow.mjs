@@ -110,7 +110,7 @@ async function main() {
     const r = await api('GET', '/api/public/hospital-care');
     expect(r.status === 200, '공개 조회 실패 ' + r.status);
     expect(r.data.hospitals && Object.keys(r.data.hospitals).length === 0, '등록 전인데 값이 있음: ' + JSON.stringify(r.data.hospitals));
-    expect(r.data.research?.naeum?.fields?.outpatient24==='unavailable' && r.data.research.naeum.intensiveHours==='00:00~09:30' && r.data.research.cj24.fields.nightStaff==='none' && r.data.research.pub007.fields.emergency24==='available' && r.data.research.pub016.fields.emergency24==='available' && r.data.research.soo.fields.temperatureManagement==='available','조사 정보 별도 공개 누락');
+    expect(r.data.research?.naeum?.fields?.outpatient24==='unavailable' && r.data.research.naeum.intensiveHours==='00:00~09:30' && r.data.research.cj24.fields.nightStaff==='none' && r.data.research.pub007.fields.emergency24==='available' && r.data.research.pub016.fields.emergency24==='available' && r.data.research.soo.fields.temperatureManagement==='available' && r.data.research.pub028.fields.nightVet==='none' && r.data.research.pub028.fields.inpatient==='available' && r.data.research.naeum.fields.criticalCare==='available' && r.data.research.pub007.fields.inpatient==='available' && r.data.research.cj24.fields.inpatient==='available','조사 정보 별도 공개 누락');
     const d = await api('GET', '/api/dashboard?hospitalId=naeum', {token: NAEUM});
     expect(d.status === 200 && d.data.careProfile === null, '24시간 병원(나음) 대시보드에 자동 값이 생김: ' + JSON.stringify(d.data.careProfile));
   });
@@ -170,7 +170,7 @@ async function main() {
 
   await check(7, '예약·외래·야간 정책 및 특수동물 진료를 독립적으로 저장', async () => {
     const extension={firstVisit:'available',followUp:'unavailable',walkIn:'available',outpatient24:'unavailable',
-      nightEmergency:'available',bookingNote:'전화로 문의해 주세요.',electronicIntake:'available',
+      nightEmergency:'available',criticalCare:'available',catExamRoom:'available',bookingNote:'전화로 문의해 주세요.',electronicIntake:'available',
       species:{토끼:{general:'available',surgery:'unavailable'},도마뱀:{emergency:'available'}}};
     const write=await api('PUT','/api/hospital-care',{token:SOO,body:{inpatient:'available',nightVet:'resident',extension}});
     expect(write.status===200,JSON.stringify(write));
@@ -178,7 +178,7 @@ async function main() {
     expect(legacy.data?.careProfile?.extension?.bookingNote===extension.bookingNote,'기존 클라이언트가 새 정책을 덮어씀');
     const {hospitals}= (await api('GET','/api/public/hospital-care')).data;
     const profile=hospitals.soo;
-    expect(profile.nightVet==='resident'&&profile.extension.outpatient24==='unavailable'&&profile.extension.nightEmergency==='available','운영 항목이 섞임');
+    expect(profile.nightVet==='resident'&&profile.extension.outpatient24==='unavailable'&&profile.extension.nightEmergency==='available'&&profile.extension.criticalCare==='available'&&profile.extension.catExamRoom==='available','운영 항목이 섞임');
     expect(profile.extension.followUp==='unavailable'&&profile.extension.sameDay==='unknown','예약 정책 상태가 섞임');
     expect(profile.extension.species.토끼.general==='available'&&profile.extension.species.토끼.emergency==='unknown'&&profile.extension.species.도마뱀.general==='unknown'&&!profile.extension.species.뱀,'특수동물 정책이 섞임');
     expect(!hospitals.naeum?.extension,'다른 병원 정보 변경');
