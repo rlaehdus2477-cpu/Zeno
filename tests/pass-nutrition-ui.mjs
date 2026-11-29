@@ -66,7 +66,7 @@ try{
   const checkMobileTop=async state=>{
    if(width>390)return;
    const top=await page.locator('.nu-list').evaluate(list=>list.getBoundingClientRect().top);
-   assert.ok(top>0&&top<=280,width+'px / '+state+': list starts at '+top+'px');
+   assert.ok(top>0&&top<=340,width+'px / '+state+': list starts at '+top+'px');
   };
   await page.evaluate(()=>{Object.assign(zpNu(),{petId:'cat',tab:'personal',age:'auto',sort:'match',brand:'all',query:'',searching:false,feat:[],form:'건식',filterPanel:'',open:null,profileExpanded:false});render()});
   await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
@@ -91,7 +91,7 @@ try{
   assert.ok(header.height>=36&&header.height<=40&&header.sameLine,'catalog header '+JSON.stringify(header));
   assert.deepEqual([header.font,header.weight,header.color,header.appearance,header.arrow],['12px','400','rgb(100, 116, 139)','none',[12,12]]);
   assert.equal(header.text,'건식 '+await rows.count()+'개','only the count appears outside the sort control');
-  if(width<=390)assert.ok(header.bottom<=280&&geometry.listTop<=280,'viewport top to first product '+JSON.stringify({header,listTop:geometry.listTop}));
+  if(width<=390)assert.ok(header.bottom<=340&&geometry.listTop<=340,'viewport top to first product '+JSON.stringify({header,listTop:geometry.listTop}));
   console.log(width+'px: product list starts at '+geometry.listTop+'px, list header '+header.height+'px');
   await page.screenshot({path:screenshotDir+'/catalog-'+width+'.png'});
   const bottom=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),last=[...l.querySelectorAll('.nu-row-button')].at(-1),outer=window.scrollY;last.scrollIntoView({block:'end',behavior:'instant'});const lr=l.getBoundingClientRect(),r=last.getBoundingClientRect();return {last:r.bottom,first:r.top,listTop:lr.top,listBottom:lr.bottom,scroll:l.scrollTop,outerUnchanged:window.scrollY===outer}});

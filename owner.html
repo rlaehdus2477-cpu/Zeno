@@ -8240,7 +8240,11 @@ html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!impo
 
 
 /* PASS nutrition full-width mobile toolbar */
-.zp-nu .nu-heading{gap:4px;padding:max(10px,env(safe-area-inset-top)) 8px 4px;min-height:54px;box-sizing:border-box}
+.zp-nu .nu-heading{flex-wrap:wrap;gap:0;padding:max(10px,env(safe-area-inset-top)) 16px 8px;min-height:0;box-sizing:border-box}
+.zp-nu .nu-heading .zp-back{font-size:14px;width:auto;padding:0 4px;margin:0 0 4px -4px;justify-content:flex-start;flex:1 1 auto}
+.zp-nu .nu-heading .nu-icon{order:2;margin-right:-8px}
+.zp-nu .nu-heading .zp-title{order:3;flex:0 0 100%;font-size:20px;line-height:1.35;margin:4px 0 0}
+@media(min-width:751px){.zp-nu .nu-heading{padding:22px 32px 8px}.zp-nu .nu-heading .zp-title{font-size:22px}}
 .zp-nu .nu-personal{padding:0 12px;background:#fff}
 .zp-nu .nu-personal-top{gap:4px;min-height:44px}
 .zp-nu .nu-pet-picker{flex:1;min-width:0;min-height:44px;margin:0;padding-right:16px;position:relative}
@@ -8271,12 +8275,14 @@ html body main.content:has(.zp-nu){padding-top:0!important;padding-inline:0!impo
 .zp-nu .nu-text small{font-size:12px;line-height:1.4;color:#64748b}
 .zp-nu .nu-detail .nu-match{display:block;font-size:12px;color:#334e6c}
 .zp-nu .nu-listhead{padding:0 12px}
-@media(max-width:750px){.zp-nu .nu-fixed{max-height:min(56%,calc(280px - var(--nu-listhead-height) - env(safe-area-inset-top)));overflow-y:auto}.zp-nu .nu-alert{overflow-wrap:anywhere}}
+@media(max-width:750px){.zp-nu .nu-fixed{max-height:min(56%,calc(340px - var(--nu-listhead-height) - env(safe-area-inset-top)));overflow-y:auto}.zp-nu .nu-alert{overflow-wrap:anywhere}}
 .zp-nu .nu-pet-picker{flex:0 1 auto;margin-right:auto;display:inline-flex;align-items:center}
 .zp-nu .nu-brand-select{position:relative;display:inline-flex;align-items:center;min-height:44px;padding-right:16px}
 .zp-nu .nu-brand-label{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .zp-nu .nu-brand-select select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .zp-nu .nu-brand-select:focus-within{outline:2px solid #64748b;outline-offset:-2px}
+html body .zp-nu :is(.nu-personal,.zp-nu-tabs,.nu-filterbar,.nu-alert,.nu-listhead,.nu-filterpanel,.nu-row-button){padding-left:16px;padding-right:16px}
+@media(min-width:751px){html body .zp-nu :is(.nu-personal,.zp-nu-tabs,.nu-filterbar,.nu-alert,.nu-listhead,.nu-filterpanel,.nu-row-button){padding-left:32px;padding-right:32px}}
 
 /* PASS 02 진료비 통합 비교 (2026-11-27): 칩 대신 목록형, 얇은 구분선 */
 .zp-fee-search input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #d6e2ee;border-radius:10px;background:#fff;color:#142e4c;font-size:16px;font-family:inherit}
