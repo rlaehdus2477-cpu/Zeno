@@ -50,16 +50,17 @@ try{
    clearTimeout(zenoStartRetry);zenoStartRetry=null;zenoStarted=true;state.appError='';
    state.ownerToken='test-only';state.page='pass';
    const z=zpState();z.view='nutrition';z.passLoaded=true;z.pass={active:true};
-   const pets=[{id:'cat',name:'고양이',species:'고양이',age:'5살',weight:'4kg'},{id:'dog',name:'강아지',species:'강아지',age:'3살',weight:'7kg'}];
-   Object.assign(zpNu(),{loaded:true,pets,petId:'cat',catalog,profiles:{},age:'all'});
+   const pets=[{id:'cat',name:'고양이',species:'고양이',age:'5살',weight:'4kg'},{id:'dog',name:'강아지',species:'강아지',age:'12살',weight:'7kg'}];
+   Object.assign(zpNu(),{loaded:true,pets,petId:'cat',catalog,profiles:{cat:{neutered:'yes',bodyCondition:'over',activity:'normal',conditions:[],allergies:[]},dog:{neutered:'no',bodyCondition:'ideal',activity:'high',conditions:[],allergies:[]}},tab:'personal',age:'auto',sort:'match'});
    render();
  },catalog);
  assert.equal(await page.locator('.content > .banner.warning').count(),0,'fixture connectivity banner');
  const rows=page.locator('.nu-row-button');
  const screenshotDir=live?'screenshots/live-nutrition':'screenshots/nutrition-preview';
  fs.mkdirSync(screenshotDir,{recursive:true});
- for(const width of [320,360,390,412,430]){
+ for(const width of [360,390,768,1024]){
   await page.setViewportSize({width,height:800});
+  await page.evaluate(()=>{Object.assign(zpNu(),{petId:'cat',tab:'personal',age:'auto',sort:'match',brand:'all',query:'',searching:false,feat:[],form:'all',filterPanel:'',open:null,profileExpanded:false});render()});
   await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
   assert.ok(await rows.count()>4);
   const geometry=await page.evaluate(()=>{
@@ -67,20 +68,52 @@ try{
    const browser=document.querySelector('.nu-browser'),selected=b.querySelector('[aria-pressed="true"]'),row=l.querySelector('.nu-row-button'),photo=row.querySelector('.nu-photo-box'),filter=document.querySelector('.nu-filterbar button'),tab=document.querySelector('.zp-nu-tabs button');
    const br=browser.getBoundingClientRect(),rr=root.getBoundingClientRect(),sr=b.getBoundingClientRect(),rs=row.getBoundingClientRect();
    const css=el=>getComputedStyle(el),visible=[...l.querySelectorAll('.nu-row-button')].filter(el=>{const r=el.getBoundingClientRect();return r.top>=l.getBoundingClientRect().top-1&&r.bottom<=Math.min(navTop,l.getBoundingClientRect().bottom)+1}).length;
-   return {visible,body:document.documentElement.scrollWidth-innerWidth,left:rr.left,right:rr.right,railWidth:sr.width,sidebarBottom:sr.bottom,browserBottom:br.bottom,sideBg:css(b).backgroundColor,selectedBg:css(selected).backgroundColor,selectedRadius:parseFloat(css(selected).borderTopLeftRadius),selectedShadow:css(selected).boxShadow,brandBorder:parseFloat(css(selected).borderBottomWidth),rowBorder:parseFloat(css(row).borderBottomWidth),articleBorder:parseFloat(css(row.parentElement).borderBottomWidth),photoWidth:photo.getBoundingClientRect().width,photoHeight:photo.getBoundingClientRect().height,photoBg:css(photo).backgroundColor,rowHeight:rs.height,filterRadius:parseFloat(css(filter).borderTopLeftRadius),filterOverflow:css(filter.parentElement).overflowX,tabFlex:css(tab).flexGrow,listOverflow:css(l).overflowY,brandOverflow:css(b).overflowY,rootHeight:rr.height,navTop,listTop:l.getBoundingClientRect().top,listBottom:l.getBoundingClientRect().bottom};
+   return {visible,body:document.documentElement.scrollWidth-innerWidth,left:rr.left,right:rr.right,railWidth:sr.width,browserWidth:br.width,contentLeft:root.closest('main').getBoundingClientRect().left,contentRight:root.closest('main').getBoundingClientRect().right,sidebarBottom:sr.bottom,browserBottom:br.bottom,sideBg:css(b).backgroundColor,selectedBg:css(selected).backgroundColor,selectedRadius:parseFloat(css(selected).borderTopLeftRadius),selectedShadow:css(selected).boxShadow,brandBorder:parseFloat(css(selected).borderBottomWidth),rowBorder:parseFloat(css(row).borderBottomWidth),articleBorder:parseFloat(css(row.parentElement).borderBottomWidth),photoWidth:photo.getBoundingClientRect().width,photoHeight:photo.getBoundingClientRect().height,photoBg:css(photo).backgroundColor,rowHeight:rs.height,filterRadius:parseFloat(css(filter).borderTopLeftRadius),filterOverflow:css(filter.parentElement).overflowX,tabFlex:css(tab).flexGrow,listOverflow:css(l).overflowY,brandOverflow:css(b).overflowY,rootHeight:rr.height,navTop,listTop:l.getBoundingClientRect().top,listBottom:l.getBoundingClientRect().bottom};
   });
-  assert.ok(geometry.body<=1&&Math.abs(geometry.left)<=1&&Math.abs(geometry.right-width)<=1,'not full bleed '+JSON.stringify(geometry));
-  assert.ok(Math.abs(geometry.railWidth-78)<=1&&Math.abs(geometry.sidebarBottom-geometry.browserBottom)<=1,'sidebar geometry '+JSON.stringify(geometry));
-  assert.equal(geometry.sideBg,'rgb(241, 244, 247)');assert.equal(geometry.selectedBg,'rgb(255, 255, 255)');
-  assert.ok(geometry.selectedRadius===0&&geometry.selectedShadow.includes('inset')&&geometry.brandBorder===0,'brand selection '+JSON.stringify(geometry));
-  assert.ok(geometry.rowBorder===0&&geometry.articleBorder===1&&geometry.photoWidth===(width<=350?50:56)&&geometry.photoHeight===(width<=350?64:70)&&geometry.rowHeight>=72&&geometry.rowHeight<=84&&geometry.photoBg==='rgba(0, 0, 0, 0)','product appearance '+JSON.stringify(geometry));
-  assert.ok(geometry.filterRadius>=14&&geometry.filterOverflow==='auto'&&geometry.tabFlex==='0'&&geometry.listOverflow==='auto'&&geometry.brandOverflow==='auto','tabs/filter/scroll '+JSON.stringify(geometry));
-  assert.ok(geometry.visible>=5,'fewer than five fully visible products '+JSON.stringify(geometry));
+  assert.ok(geometry.body<=1&&Math.abs(geometry.left-geometry.contentLeft)<=1&&Math.abs(geometry.right-geometry.contentRight)<=1&&(width>750||(Math.abs(geometry.left)<=1&&Math.abs(geometry.right-width)<=1)),'not full bleed within app content '+JSON.stringify(geometry));
+  assert.ok(Math.abs(geometry.railWidth-Math.min(200,Math.max(74,geometry.browserWidth*.21)))<=1&&Math.abs(geometry.sidebarBottom-geometry.browserBottom)<=1,'sidebar geometry '+JSON.stringify(geometry));
+  assert.equal(geometry.sideBg,'rgb(243, 245, 247)');assert.equal(geometry.selectedBg,'rgb(255, 255, 255)');
+  assert.ok(geometry.selectedRadius===0&&geometry.selectedShadow==='none'&&geometry.brandBorder===0,'brand selection '+JSON.stringify(geometry));
+  assert.ok(geometry.rowBorder===0&&geometry.articleBorder===1&&geometry.photoWidth===72&&geometry.photoHeight===90&&geometry.rowHeight>=96&&geometry.rowHeight<=124&&geometry.photoBg==='rgba(0, 0, 0, 0)','product appearance '+JSON.stringify(geometry));
+  assert.ok(geometry.filterRadius>=14&&geometry.filterOverflow==='auto'&&geometry.tabFlex==='1'&&geometry.listOverflow==='auto'&&geometry.brandOverflow==='auto','tabs/filter/scroll '+JSON.stringify(geometry));
+  assert.ok(geometry.visible>=4&&geometry.visible>=Math.floor((Math.min(geometry.navTop,geometry.listBottom)-geometry.listTop)/geometry.rowHeight)-1,'insufficient visible products for 96px rows '+JSON.stringify(geometry));
   await page.screenshot({path:screenshotDir+'/catalog-'+width+'.png'});
   const bottom=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),b=document.querySelector('.nu-brands'),last=[...l.querySelectorAll('.nu-row-button')].at(-1),before=b.scrollTop;const outer=window.scrollY;last.scrollIntoView({block:'end',behavior:'instant'});const lr=l.getBoundingClientRect(),r=last.getBoundingClientRect();return {last:r.bottom,first:r.top,listTop:lr.top,listBottom:lr.bottom,scroll:l.scrollTop,brandUnchanged:b.scrollTop===before,outerUnchanged:window.scrollY===outer}});
   assert.ok(bottom.scroll>0&&bottom.last<=bottom.listBottom+1&&bottom.first>=bottom.listTop-1&&bottom.brandUnchanged&&bottom.outerUnchanged,'independent product scroll '+JSON.stringify(bottom));
   await page.locator('.nu-list').evaluate(el=>el.scrollTop=0);
+  const click=async (key,value)=>page.locator('[data-zp="nu-'+key+'"]'+(value===undefined?'':'[data-value="'+value+'"]')).click();
+  const resultIds=()=>rows.evaluateAll(els=>els.map(el=>el.dataset.id).sort());
+  const expectedIds=(species,stage)=>catalog.filter(p=>p.species===species&&p.kind==='일반식'&&(!stage||[stage,'all'].includes(p.lifeStage))).map(p=>p.id).sort();
+  assert.deepEqual(await resultIds(),expectedIds('고양이','adult'),'cat age results '+width);
+  assert.equal(await page.locator('[data-zp="nu-tab"][data-value="personal"]').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('.nu-personal').innerText(),/고양이의 영양 프로필[\s\S]*체중 관리 표기/);
+  assert.match(await rows.first().innerText(),/중성화 표기|체중 관리 표기/);
+  await click('profile-toggle');assert.ok(await page.locator('.nu-profile-data').isVisible());
+  assert.match(await page.locator('.nu-profile-data').innerText(),/과체중/);await click('profile-toggle');
+  await click('panel','age');assert.equal(await page.locator('[data-zp="nu-age"][data-value="auto"]').getAttribute('aria-pressed'),'true');
+  await click('age','senior');assert.deepEqual(await resultIds(),expectedIds('고양이','senior'));
+  await click('age','auto');assert.deepEqual(await resultIds(),expectedIds('고양이','adult'));
+  await click('panel','age');
+  await click('brand','로얄캐닌');
+  assert.deepEqual(await resultIds(),catalog.filter(p=>p.brand==='로얄캐닌'&&p.species==='고양이'&&p.kind==='일반식'&&['adult','all'].includes(p.lifeStage)).map(p=>p.id).sort());
+  await click('search-toggle');await page.locator('.nu-search input').fill('인도어');await page.locator('.nu-search button[type=submit]').click();
+  const matches=await resultIds();assert.ok(matches.includes('rc-cat-indoor-27'));assert.ok(matches.every(id=>catalog.find(p=>p.id===id).brand==='로얄캐닌'));
+  const target=page.locator('[data-zp="nu-open"][data-id="rc-cat-indoor-27"]');await target.scrollIntoViewIfNeeded();
+  const img=target.locator('img');const imageBox=await img.evaluate(async el=>{await el.decode();const r=el.getBoundingClientRect();return [el.naturalWidth>0,r.width,r.height,getComputedStyle(el).objectFit]});
+  assert.deepEqual(imageBox,[true,72,90,'contain'],'image '+width);
+  await target.click();assert.ok(await page.locator('.nu-detail').isVisible());assert.match(await page.locator('.nu-detail').innerText(),/공식 자료|제조사/);await target.click();assert.equal(await page.locator('.nu-detail').count(),0);
+  await click('search-clear');await click('search-toggle');await click('pet','dog');
+  assert.deepEqual(await resultIds(),expectedIds('강아지','senior'),'dog age results '+width);
+  assert.match(await page.locator('.nu-personal').innerText(),/강아지의 영양 프로필[\s\S]*활동량 많음 표기/);
+  await click('tab','general');assert.deepEqual(await resultIds(),expectedIds('강아지',null),'general all ages '+width);
+  await click('panel','all');assert.equal(await page.locator('[data-zp="nu-age"][data-value="all"]').getAttribute('aria-pressed'),'true');
+  assert.doesNotMatch(await page.locator('.nu-filterpanel').innerText(),/가격대/);
+  await click('form','건식');assert.ok(await rows.count()>0);assert.ok((await resultIds()).every(id=>catalog.find(p=>p.id===id).form==='건식'));
+  await page.locator('.nu-panel-actions [data-zp="nu-panel"]').click();await click('tab','rx');assert.equal(await rows.count(),0);
+  console.log('PASS: '+width+'px layout, profile age results, brand, search, filter, detail and image');
  }
+ await page.setViewportSize({width:390,height:800});
+ await page.evaluate(()=>{Object.assign(zpNu(),{petId:'cat',tab:'general',age:'all',sort:'brand',brand:'all',query:'',searching:false,feat:[],form:'all',filterPanel:'',open:null,profileExpanded:false});render()});
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
  const imageRow=page.locator('[data-zp="nu-open"][data-id="rc-cat-indoor-27"]');
@@ -97,7 +130,7 @@ try{
  await page.locator('[data-zp="nu-search-clear"]').click();assert.ok(await rows.count()>0);
  await page.locator('[data-zp="nu-tab"][data-value="rx"]').click();assert.equal(await rows.count(),0);
  await page.locator('[data-zp="nu-tab"][data-value="general"]').click();
- await page.locator('[data-zp="nu-pet"][data-value="dog"]').click();assert.match(await page.locator('.zp-nu-pet').innerText(),/강아지/);
+ await page.locator('[data-zp="nu-pet"][data-value="dog"]').click();assert.match(await page.locator('.nu-personal').innerText(),/강아지/);
  await page.setViewportSize({width:390,height:800});
  const photos = catalog.filter(product => product.photo?.url);
  let verified = 0;
@@ -121,7 +154,7 @@ try{
          const box = img.getBoundingClientRect();
          return [img.currentSrc,img.naturalWidth>0 && img.naturalHeight>0,box.width,box.height,getComputedStyle(img).objectFit];
        });
-       assert.deepEqual(display, [new URL(photo.url,url).href,true,56,70,'contain'], id);
+       assert.deepEqual(display, [new URL(photo.url,url).href,true,72,90,'contain'], id);
        if (photo.url.startsWith('/images/feeds/')) {
          const response = fileResponses.get(photo.url);
          assert.equal(response?.status(),200,id);
@@ -134,5 +167,5 @@ try{
  }
  assert.equal(verified,photos.length);
  console.log('PASS: '+verified+' catalog images decoded at 390px; '+fileResponses.size+' same-origin WebPs matched repository bytes');
- console.log('PASS: compact nutrition browser mobile widths, brand, search, detail, rx gate, pet switch');
+ console.log('PASS: personalized nutrition browser mobile/tablet/desktop widths, brand, search, detail, rx gate, pet switch');
 }finally{await browser.close()}
