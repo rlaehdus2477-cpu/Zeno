@@ -896,7 +896,11 @@ const ZP_FEED_GENERAL_2=[
  zpG({id:'purina-dog-small-toy-adult',brand:'퓨리나 프로플랜',name:'스몰앤토이 어덜트',species:'강아지',form:'건식',lifeStage:'adult',ageText:'성견 (제품명 기준, 세부 연령 미확인)',packages:[2500,7000],analysis:zpNA(),source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
  zpG({id:'purina-dog-small-toy-puppy',brand:'퓨리나 프로플랜',name:'스몰앤토이 퍼피',species:'강아지',form:'건식',lifeStage:'young',ageText:'퍼피 (제품명 기준, 세부 연령 미확인)',packages:[2500,7000],analysis:zpNA(),source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
  zpG({id:'purina-dog-small-toy-sensitive',brand:'퓨리나 프로플랜',name:'스몰앤토이 센서티브스킨앤스터먹',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',features:['피부·피모','소화'],claims:['피부·소화 특성은 제품명 기준이에요. 성분 근거는 확인하지 못했어요.'],packages:[2500,7000],analysis:zpNA(),source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
- zpG({id:'purina-dog-large-puppy',brand:'퓨리나 프로플랜',name:'라지 퍼피',species:'강아지',form:'건식',lifeStage:'young',ageText:'대형견 퍼피 (제품명 기준, 세부 연령 미확인)',packages:[15000],analysis:zpNA(),source:ZP_PURINA_SRC,url:ZP_PURINA_MALL})
+ zpG({id:'purina-dog-large-puppy',brand:'퓨리나 프로플랜',name:'라지 퍼피',species:'강아지',form:'건식',lifeStage:'young',ageText:'대형견 퍼피 (제품명 기준, 세부 연령 미확인)',packages:[15000],analysis:zpNA(),source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
+ /* 퓨리나 프로플랜 확충(2026-11-30) · 국내 공식몰 목록에 있으나 미등록이던 강아지 건식 */
+ zpG({id:'purina-dog-performance',brand:'퓨리나 프로플랜',name:'퍼포먼스',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',packages:[17000],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
+ zpG({id:'purina-dog-performance-starter',brand:'퓨리나 프로플랜',name:'퍼포먼스 스타터',species:'강아지',form:'건식',lifeStage:'young',ageText:'퍼피 (제품명 기준, 세부 연령 미확인)',packages:[12000],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL}),
+ zpG({id:'purina-dog-shredded-chicken-rice',brand:'퓨리나 프로플랜',name:'슈레드블렌드 닭고기와쌀',species:'강아지',form:'건식',lifeStage:'unknown',ageText:'미확인',packages:[15900],analysis:zpNA(),checked:'2026-11-30',source:ZP_PURINA_SRC,url:ZP_PURINA_MALL})
 ];
 /* 기존 제품 보완: 제품명에 적힌 특성만 추가하고(값 삭제 없음), 공식 페이지에 없던 연령 값을 화면 기준값으로 맞춥니다. */
 const ZP_FEED_NAME_TAGS={'purina-cat-senior':['노령'],'purina-cat-indoor':['실내']};
@@ -975,6 +979,9 @@ const ZP_FEED_PHOTOS={
     "source": "오리젠 한국 공식 제품 페이지"
   }
 };
+/* 퓨리나 프로플랜 제품 사진: 국내 공식몰(purinapetcare.co.kr) 상품 목록 썸네일. 불러오지 못하면 화면에서 아이콘으로 대체됩니다. */
+const ZP_PURINA_PHOTO_SRC='퓨리나 국내 공식몰 상품 이미지';
+for(const [id,h] of Object.entries({"purina-dog-performance": "f653cfee4683f1a88e1ccb54025405fd", "purina-dog-small-toy-adult": "a246b16b3cc5a387d71b8f510012d4e4", "purina-dog-small-toy-puppy": "b7376b669d70a8f874fe50184c9bf944", "purina-dog-small-toy-sensitive": "f44153fc4c35c3cc4f00ca65bbeafaec", "purina-dog-performance-starter": "10c4f82bc9588524f1e2136da5adc4c7", "purina-dog-large-puppy": "a4882599a6e29b9d70121435e8617e2b", "purina-dog-shredded-chicken-rice": "42bde4088b80a07bc09eddf28bf5a1bc", "purina-cat-wet-senior7": "b656e79bace2477951217e814aa8b566", "purina-cat-wet-kitten-salmon": "d908553d6c72134d0cf0b1e959f3a351", "purina-cat-wet-urinary": "dabb1f2f7d7042381c87337fdad3752e", "purina-cat-senior": "af9e2edc31acf5192dd5533cdd45ef7c", "purina-cat-salmon": "1ebde5f75267e87fe011f1d7e88964bb", "purina-cat-kitten": "e5accf28caf7e35a8c1f11a0db9d34c2", "purina-cat-urinary": "a898fdfe8e95141c5698ba2427d06d34", "purina-cat-indoor": "ef32823d37b0a82d17a2c2755076805a", "purina-cat-kitten-starter": "7c37c77df6c9d73e3dbe5ed6c9ad2337"}))if(!ZP_FEED_PHOTOS[id])ZP_FEED_PHOTOS[id]={url:'https://www.purinapetcare.co.kr/data/files/thumb1_'+h+'.png',source:ZP_PURINA_PHOTO_SRC};
 for(const p of ZP_FEED_CATALOG){const ph=ZP_FEED_PHOTOS[p.id];if(ph)p.photo={url:ph.url||ZP_FEED_PHOTO_BASE+encodeURIComponent(p.id)+'.webp',source:ph.source||''}}
 const ZP_FEED_BY_ID=new Map(ZP_FEED_CATALOG.map(p=>[p.id,p]));
 /* ===== PASS 01 · 제휴병원 처방식 재고 확인 =====
