@@ -38,7 +38,7 @@ try{
  fs.mkdirSync(screenshotDir,{recursive:true});
  for(const width of [320,360,390,412,430]){
   await page.setViewportSize({width,height:800});
-  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
   assert.ok(await rows.count()>4);
   const geometry=await page.evaluate(()=>{
    const root=document.querySelector('.zp-nu'),l=document.querySelector('.nu-list'),b=document.querySelector('.nu-brands'),nav=document.querySelector('.mobilebar'),n=nav?.getBoundingClientRect(),navTop=n&&n.height?n.top:innerHeight;
@@ -55,10 +55,11 @@ try{
   assert.ok(geometry.filterRadius>=15&&geometry.filterOverflow==='auto'&&geometry.tabFlex==='0'&&geometry.listOverflow==='visible','tabs/filter/scroll '+JSON.stringify(geometry));
   assert.ok(geometry.visible>=4,'fewer than four fully visible products '+JSON.stringify(geometry));
   await page.screenshot({path:screenshotDir+'/catalog-'+width+'.png'});
-  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,left:0,behavior:'instant'}));
+  await page.waitForFunction(()=>Math.abs(window.scrollY-(document.documentElement.scrollHeight-innerHeight))<=2,{},{timeout:3000});
   const bottom=await page.evaluate(()=>{const l=document.querySelector('.nu-list'),last=[...l.querySelectorAll('.nu-row-button')].at(-1),nav=document.querySelector('.mobilebar'),n=nav?.getBoundingClientRect();return {last:last.getBoundingClientRect().bottom,navTop:n&&n.height?n.top:innerHeight,scroll:window.scrollY}});
   assert.ok(bottom.scroll>0&&bottom.last<=bottom.navTop+1,'last product hidden '+JSON.stringify(bottom));
-  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
  }
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
