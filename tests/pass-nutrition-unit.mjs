@@ -77,7 +77,7 @@ check('U3', '비용: 하루·30일·소진 기간, 직접 입력 급여량 우�
 });
 function renderFor(pet, profile, opts = {}) {
   const n = T.zpNu();
-  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', priceBand: 'all'}, opts);
+  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand'}, opts);
   T.zpState().view = 'nutrition'; T.zpState().pass = {active: true}; T.zpState().passLoaded = true;
   return T.ZP_VIEWS.nutrition.render();
 }
@@ -234,18 +234,23 @@ check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진 파�
     if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
     else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
+  const files = fs.readdirSync(path.join(ROOT, 'images/feeds')).filter(f => f.endsWith('.webp')).sort();
+  const localFiles = Object.keys(photos).filter(id => !photos[id].url).map(id => id + '.webp').sort();
+  eq(localFiles, files, 'WebP 파일과 등록 ID');
+  for (const file of files) {
+    const id = file.slice(0, -5);
+    eq(byId(id).photo?.url, '/images/feeds/' + file, '운영 이미지 경로 ' + id);
+  }
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
-  const target = byId('rc-cat-indoor-27'), saved = target.photo;
+  const target = byId('rc-cat-indoor-7plus'), saved = target.photo;
   try {
     target.photo = undefined;
     const plain = renderFor(cat, prof({}), {age: 'all'});
-    const withPhotos = Object.keys(photos).length;
     if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이').length) throw new Error('등록 이미지 수 불일치');
     if (!plain.includes('class="nu-photo-box"')) throw new Error('기본 이미지 영역 없음');
-    target.photo = {url: 'https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp', source: '테스트'};
+    target.photo = saved;
     const html = renderFor(cat, prof({}), {age: 'all'});
-    if (!html.includes('<img class="zp-nu-photo" src="https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/rc-cat-indoor-27.webp" alt="로얄캐닌 인도어" loading="lazy"')) throw new Error('사진 표시 안 됨');
-    void withPhotos;
+    if (!html.includes('<img class="zp-nu-photo" src="'+saved.url+'" alt="'+target.brand+' '+target.name+'" loading="lazy"')) throw new Error('사진 표시 안 됨');
   } finally { target.photo = saved; }
 });
 check('U12','브랜드·검색·아코디언·정렬',()=>{
@@ -264,12 +269,15 @@ check('U12','브랜드·검색·아코디언·정렬',()=>{
  const sorted=ids(renderFor(pet,prof({}),{age:'all',sort:'name'})).map(byId);
  if(sorted.some((p,i)=>i&&sorted[i-1].name.localeCompare(p.name,'ko')>0))throw Error('제품명 정렬');
 });
-check('U13','가격대는 입력 구매가만 사용, 미입력 가격 추정 금지',()=>{
- const pet={id:'cat1',name:'테스트',species:'고양이',age:'5살',weight:'4kg'};
- const prices={'rc-cat-indoor-27':{price:28000,packageG:2000},'hills-cat-adult-chicken':{price:48000,packageG:4000}};
- eq(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'low'})),['rc-cat-indoor-27'],'3만원 미만');
- eq(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'mid'})),['hills-cat-adult-chicken'],'3~5만원 미만');
- if(ids(renderFor(pet,prof({}),{age:'all',prices,priceBand:'unknown'})).some(id=>id in prices))throw Error('가격 입력 제품이 미입력 필터에 노출');
+check('U13', '가격대 필터 제거 후에도 입력한 구매가는 유지되고 전체 제품이 표시됨', () => {
+  const pet = {id:'cat1',name:'테스트',species:'고양이',age:'5살',weight:'4kg'};
+  const prices = {'rc-cat-indoor-27':{price:28000,packageG:2000}};
+  const all = ids(renderFor(pet, prof({}), {age:'all'}));
+  const html = renderFor(pet, prof({}), {age:'all', prices, open:'rc-cat-indoor-27'});
+  eq(ids(html), all, '구매가 입력 후 상품 목록');
+  eq(T.zpNu().prices, prices, '입력한 구매가');
+  if (html.includes('data-zp="nu-price-band"') || html.includes('data-zp="nu-panel" data-value="price"')) throw Error('가격대 필터 노출');
+  if (!html.includes('data-zp="nu-price"')) throw Error('구매가 입력 버튼 누락');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);

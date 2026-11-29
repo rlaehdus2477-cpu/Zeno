@@ -14,18 +14,30 @@ const url=live?live+'?ui='+encodeURIComponent(expected):'https://zeno.test/owner
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ const fileResponses = new Map();
+ const pageOrigin = new URL(url).origin;
+ page.on('response', response => {
+   const imageUrl = new URL(response.url());
+   if (imageUrl.origin === pageOrigin && imageUrl.pathname.startsWith('/images/feeds/')) {
+     fileResponses.set(imageUrl.pathname, response);
+   }
+ });
  // Live verification loads actual deployed HTML and public product images only.
  // No production account or API calls: use read-only synthetic pets and catalog fixture.
  await page.route('**/*',route=>{
   const request=route.request();
   if(request.url()===url)return live?route.continue():route.fulfill({status:200,contentType:'text/html',body:owner});
-  if(!live&&request.method()==='GET'&&request.resourceType()==='image'){const filename=new URL(request.url()).pathname.split('/').at(-1);if(/^[a-z0-9-]+\.webp$/.test(filename)&&fs.existsSync('images/feeds/'+filename))return route.fulfill({path:'images/feeds/'+filename,contentType:'image/webp'});}
-  if(request.method()==='GET'&&request.resourceType()==='image'&&catalog.some(p=>p.photo?.url===request.url())){
-   if(live)return route.continue();
-   // Deterministic image response for browser rendering tests only; never used in production.
-   return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="56" height="70"><rect width="56" height="70" fill="white"/></svg>'});
+  if(request.method()==='GET' && request.resourceType()==='image'){
+   const imageUrl = new URL(request.url());
+   if(imageUrl.origin===pageOrigin && /^\/images\/feeds\/[a-z0-9-]+\.webp$/.test(imageUrl.pathname)){
+    return live ? route.continue() : route.fulfill({path:'.'+imageUrl.pathname,contentType:'image/webp'});
+   }
+   if(catalog.some(p=>p.photo?.url===request.url())){
+    if(live)return route.continue();
+    // Third-party images are stubbed only in offline layout tests.
+    return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="56" height="70"><rect width="56" height="70" fill="white"/></svg>'});
+   }
   }
-  if(live&&request.method()==='GET'&&request.resourceType()==='image'&&(/^https:\/\/raw\.githubusercontent\.com\/rlaehdus2477-cpu\/Zeno\//.test(request.url())||request.url().startsWith(new URL(live).origin+'/images/')))return route.continue();
   return route.abort();
  });
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
@@ -81,11 +93,47 @@ try{
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
  await page.screenshot({path:screenshotDir+'/expanded.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),0);
- await page.locator('[data-zp="nu-panel"][data-value="price"]').click();await page.locator('[data-zp="nu-price-band"][data-value="low"]').click();assert.equal(await rows.count(),0);await page.locator('[data-zp="nu-reset"]').click();assert.ok(await rows.count()>0);await page.locator('.nu-panel-actions [data-value=""]').click();
+ assert.equal(await page.locator('[data-zp="nu-panel"][data-value="price"], [data-zp="nu-price-band"]').count(),0);
  await page.locator('[data-zp="nu-search-toggle"]').click();await page.locator('.nu-search input').fill('존재하지않는제품');await page.locator('.nu-search button[type=submit]').click();assert.equal(await rows.count(),0);
  await page.locator('[data-zp="nu-search-clear"]').click();assert.ok(await rows.count()>0);
  await page.locator('[data-zp="nu-tab"][data-value="rx"]').click();assert.equal(await rows.count(),0);
  await page.locator('[data-zp="nu-tab"][data-value="general"]').click();
  await page.locator('[data-zp="nu-pet"][data-value="dog"]').click();assert.match(await page.locator('.zp-nu-pet').innerText(),/강아지/);
+ await page.setViewportSize({width:390,height:800});
+ const photos = catalog.filter(product => product.photo?.url);
+ let verified = 0;
+ for (const [petId, species] of [['cat','고양이'], ['dog','강아지']]) {
+   for (const [tab, kind] of [['general','일반식'], ['rx','처방식']]) {
+     const products = photos.filter(product => product.species === species && product.kind === kind);
+     if (!products.length) continue;
+     const conditions = [...new Set(products.flatMap(product => product.conditions || []))];
+     await page.evaluate(({petId,tab,conditions}) => {
+       const n = zpNu();
+       Object.assign(n, {petId,tab,age:'all',brand:'all',query:'',feat:[],form:'all'});
+       n.profiles[petId] = {conditions,vetRecommended:true,allergies:[]};
+       render();
+     }, {petId,tab,conditions});
+     for (const {id,photo} of products) {
+       const row = page.locator('.nu-row-button[data-id="'+id+'"]');
+       await row.scrollIntoViewIfNeeded();
+       const image = row.locator('.zp-nu-photo');
+       const display = await image.evaluate(async img => {
+         await img.decode();
+         const box = img.getBoundingClientRect();
+         return [img.currentSrc,img.naturalWidth>0 && img.naturalHeight>0,box.width,box.height,getComputedStyle(img).objectFit];
+       });
+       assert.deepEqual(display, [new URL(photo.url,url).href,true,56,70,'contain'], id);
+       if (photo.url.startsWith('/images/feeds/')) {
+         const response = fileResponses.get(photo.url);
+         assert.equal(response?.status(),200,id);
+         assert.match(response.headers()['content-type'],/^image\/webp\b/i,id);
+         assert.ok((await response.body()).equals(fs.readFileSync('.'+photo.url)),id+' WebP bytes');
+       }
+       verified++;
+     }
+   }
+ }
+ assert.equal(verified,photos.length);
+ console.log('PASS: '+verified+' catalog images decoded at 390px; '+fileResponses.size+' same-origin WebPs matched repository bytes');
  console.log('PASS: compact nutrition browser mobile widths, brand, search, detail, rx gate, pet switch');
 }finally{await browser.close()}
