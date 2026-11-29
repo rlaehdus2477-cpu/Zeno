@@ -165,15 +165,14 @@ await check(5,'특수동물 입원 정보 통합 표시 및 전원 안내 내부
   const sec=page.locator('.modal .zeno-care-section');
   const main=await sec.locator(':scope > .zeno-care-list').first().evaluate(dl=>Object.fromEntries([...dl.querySelectorAll(':scope > .zeno-care-row')].map(r=>[r.querySelector('dt').textContent,r.querySelector('dd').textContent])));
   assert.equal(main['24시간 입원 관리'],'불가');
-  assert.equal(main['야간 수의사 상주'],'확인 필요');
+  assert.ok(!Object.hasOwn(main,'야간 수의사 상주'));
   assert.equal(main['특수동물 분리 입원실'],'가능');
   assert.equal(main['온도 관리'],'가능');
   assert.equal(main['습도 관리'],'가능');
   assert.ok(!Object.hasOwn(main,'전원 연계')&&!Object.hasOwn(main,'지속 관리가 필요할 때'));
   assert.ok(!Object.hasOwn(main,'야간 입원 집중 관리 시간'));
   const care=await sec.innerText();
-  assert.match(care,/2026\.11\.27 확인/);
-  assert.match(care,/수의사 직접 인터뷰/);
+  assert.doesNotMatch(care,/출처:|확인 필요/);
   assert.doesNotMatch(care,/전원 안내|전원 연계|사용자 제공 정보/);
   const raw=await page.evaluate(()=>({profile:zenoCareProfile(hospitalById('soo')).transfer.value,referral: hospitalById('soo').exoticInpatientCare.referralForContinuousCare}));
   assert.deepEqual(raw,{profile:'available',referral:true});
@@ -205,7 +204,7 @@ await check('6a','입원·야간 관리 신규 필터와 충돌 원본 보존',a
    const n=profile('naeum'),c=profile('cj24'),s=profile('soo');
    const good=['pub007','pub016'].every(id=>matches(id,['24시간 응급진료','야간 수의사 상주','야간 테크니션 상주']));
    const exotic=matches('soo',['특수동물 독립 입원실','온도 관리','습도 관리','전원 연계']);
-   const unknown=!matches('soo',['UVB 설비'])&&!matches('naeum',['야간 테크니션 상주'])&&!matches('naeum',['24시간 외래 진료'])&&!matches('pub028',['고양이 분리 입원실']);
+   const unknown=!matches('soo',['UVB 설비'])&&!matches('naeum',['야간 테크니션 상주'])&&!matches('naeum',['24시간 외래 진료'])&&matches('pub028',['고양이 분리 입원실'])&&!matches('pub028',['야간 수의사 상주']);
    state.hospitalCare={soo:{care24:'available',extension:{temperatureManagement:'unavailable',careEvidence:'test evidence',careSourceUrl:'https://example.test/care'},updatedAt:'2026-11-29'}};
    const conflict=profile('soo');
    return {n,c,s,good,exotic,unknown,conflict,excluded:!matches('soo',['온도 관리'])&&!matches('soo',['24시간 입원 관리'])};
