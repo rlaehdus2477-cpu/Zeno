@@ -245,7 +245,7 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
   for (const id of Object.keys(photos)) {
     if (!CATALOG.some(p => p.id === id)) throw new Error('없는 제품 사진: ' + id);
     const photo=photos[id];
-    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
+    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com','www.purinapetcare.co.kr'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
     else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
   const files = fs.readdirSync(path.join(ROOT, 'images/feeds')).filter(f => f.endsWith('.webp')).sort();
@@ -292,6 +292,30 @@ await check('U13', '가격대 필터 제거 후에도 입력한 구매가는 유
   eq(T.zpNu().prices, prices, '입력한 구매가');
   if (html.includes('data-zp="nu-price-band"') || html.includes('data-zp="nu-panel" data-value="price"')) throw Error('가격대 필터 노출');
   if (!html.includes('data-zp="nu-price"')) throw Error('구매가 입력 버튼 누락');
+});
+await check('U14', '퓨리나 프로플랜: 확충 상품 등록, 중복 없음, 처방식은 권고·진단 질환이 맞을 때만', () => {
+  const pp = CATALOG.filter(p => p.brand === '퓨리나 프로플랜');
+  const n = (sp, kind, form) => pp.filter(p => p.species === sp && p.kind === kind && p.form === form).length;
+  if (n('고양이','일반식','건식') < 6 || n('고양이','일반식','습식') < 3 || n('강아지','일반식','건식') < 7) throw Error('퓨리나 일반식 수 부족');
+  if (n('고양이','처방식','건식') < 5 || n('강아지','처방식','건식') < 10) throw Error('퓨리나 처방식 수 부족');
+  for (const id of ['purina-cat-senior','purina-cat-wet-urinary','purina-dog-large-puppy','purina-dog-performance','purina-ppvd-cat-nf-advanced','purina-ppvd-dog-ha']) byId(id);
+  if (new Set(pp.map(p => p.id)).size !== pp.length) throw Error('퓨리나 중복 id');
+  for (const p of pp.filter(p => p.kind === '처방식')) {
+    if (!p.conditions.length || p.features.length) throw Error('처방식 질환·특성 이상: ' + p.id);
+    if (Object.values(p.analysis).some(v => typeof v === 'number') || p.feeding || p.energy !== null) throw Error('확인 안 된 처방식 성분: ' + p.id);
+  }
+  const worker = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
+  const COND = JSON.parse(worker.match(/const ZP_CONDITIONS=(\[[^\]]+\])/)[1].replace(/'/g, '"'));
+  const allowed = pp.filter(p => p.kind === '처방식' && p.conditions.every(c => !COND.includes(c)));
+  if (!allowed.some(p => p.id === 'purina-ppvd-cat-ur')) throw Error('앱 질환 목록 밖 처방식 확인 대상 누락');
+  const cat = {id:'cat1',name:'노아',species:'고양이',age:'8살',weight:'4kg'}, dog = {id:'dog1',name:'콩',species:'강아지',age:'5살',weight:'6kg'};
+  if (ids(renderFor(cat, prof({conditions: ['신장 질환']}), {tab: 'rx'})).length) throw Error('권고 없이 퓨리나 처방식 노출');
+  const all = COND.flatMap(c => [cat, dog].flatMap(pet => ids(renderFor(pet, prof({conditions: [c], vetRecommended: true}), {tab: 'rx'})).map(byId).map(p => [pet, c, p])));
+  if (all.some(([pet, c, p]) => p.species !== pet.species || !p.conditions.includes(c))) throw Error('질환·종이 다른 처방식 노출');
+  if (all.some(([, , p]) => allowed.includes(p))) throw Error('앱 질환 목록 밖 처방식이 보호자에게 노출');
+  const nf = ids(renderFor(cat, prof({conditions: ['신장 질환'], vetRecommended: true}), {tab: 'rx'}));
+  if (!nf.includes('purina-ppvd-cat-nf-advanced') || nf.includes('purina-ppvd-dog-nf')) throw Error('퓨리나 NF 처방식 필터 이상');
+  if (ids(renderFor(cat, prof({}), {age: 'all'})).some(id => id.startsWith('purina-ppvd-'))) throw Error('일반 사료 탭에 퓨리나 처방식');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
