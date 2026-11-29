@@ -6082,12 +6082,13 @@ function home(){
  +'<section class="zeno-home-services" aria-label="내 서비스"><h2>내 서비스</h2><div class="zeno-home-service-grid">'+[['bookings','내 예약'],['vetqa','수의사 Q&A'],['pets','내 아이 기록']].map(([nav,label])=>'<button type="button" data-nav="'+nav+'"><span class="zeno-home-service-icon">'+zenoTabIcon(nav==='pets'?'pet-record':nav)+'</span><span>'+label+'</span></button>').join('')+'</div></section>'
  +picker+'</div>';
 }
-const ZENO_RES_DIRECTORY_TABS=[['all','전체'],['zeno','ZENO 예약'],['naver','네이버 예약'],['website','홈페이지 예약'],['phone','전화 예약'],['walkin','예약 없이 방문'],['unknown','기타·확인 필요']];
+const ZENO_RES_DIRECTORY_TABS=[['all','전체'],['zeno','ZENO 예약'],['naver','네이버 예약'],['website','홈페이지 예약'],['kakao','카카오톡 예약'],['phone','전화 예약'],['walkin','예약 없이 방문'],['unknown','기타·확인 필요']];
 function zenoReservationDirectoryKinds(h){
  const m=Array.isArray(h.reservationInfo?.methods)?h.reservationInfo.methods:[],k=[];
  if(zenoOnlineBookingEnabled(h))k.push('zeno');
  if(m.includes('naver'))k.push('naver');
  if(m.includes('official'))k.push('website');
+ if(m.includes('kakao'))k.push('kakao');
  if(m.includes('phone')||(!m.length&&h.reservationInfo?.policy==='recommended'&&/^0[0-9 -]{8,15}$/.test(String(h.phone||'').trim())))k.push('phone');
  if(zenoWalkInAllowed(h)||m.includes('walkin'))k.push('walkin');
  if(!k.length||m.includes('app'))k.push('unknown');
@@ -6108,6 +6109,7 @@ function zenoReservationDirectory(){
   if(zenoOnlineBookingEnabled(h))actions.push('<button class="zeno-resdir-action zeno-channel-zeno" type="button" data-action="book" data-id="'+e(h.id)+'">ZENO 예약</button>');
   if(k.includes('naver'))actions.push(n?zenoBookingActionLink({...n,kind:'naver'},h,'zeno-resdir-action'):plain('네이버 예약 · 링크 확인 중'));
   if(k.includes('website'))actions.push(w?zenoBookingActionLink({url:w,label:'홈페이지 예약',kind:'website'},h,'zeno-resdir-action'):plain('홈페이지 예약 · 링크 확인 중'));
+  if(k.includes('kakao')){const a=zenoExternalBookingAction(h);actions.push(a?.kind==='kakao'?zenoBookingActionLink({...a,label:'카카오톡 예약 문의'},h,'zeno-resdir-action'):plain('카카오톡 예약 · 링크 확인 중'));}
   if(m.includes('app'))actions.push(plain('병원 자체 앱'));
   if(k.includes('walkin'))actions.push(plain('예약 없이 방문'));
   if(valid)actions.push(call);
