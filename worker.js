@@ -925,11 +925,36 @@ ZP_FEED_CATALOG.push(...ZP_FEED_GENERAL,...ZP_FEED_GENERAL_2);
 /* 중복 등록 방지: 같은 id 또는 같은 브랜드·제품명·종·형태는 처음 등록한 것(기존 자료)만 남깁니다. */
 {const ids=new Set(),keys=new Set();for(let i=0;i<ZP_FEED_CATALOG.length;i++){const p=ZP_FEED_CATALOG[i],k=[p.brand,p.name,p.species,p.form,p.kind].join('|');if(ids.has(p.id)||keys.has(k)){ZP_FEED_CATALOG.splice(i--,1);continue}ids.add(p.id);keys.add(k)}}
 for(const p of ZP_FEED_CATALOG)zpNormalizeFeed(p);
-/* 사료 제품 사진: 저장소 images/feeds/<제품 id>.webp 에 올린 사진만 연결합니다.
-   사진이 없는 제품은 카드에 사진 칸을 만들지 않습니다. 형식: '제품 id':{source:'사진 출처'} */
+/* 사료 제품 사진: 제품 ID별로 확인된 제조사 공식 이미지 URL 또는 저장소 WebP를 연결합니다.
+   출처가 확인되지 않은 제품은 이미지 대체 아이콘을 유지합니다. */
 const ZP_FEED_PHOTO_BASE='https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/feeds/';
-const ZP_FEED_PHOTOS={};
-for(const p of ZP_FEED_CATALOG){const ph=ZP_FEED_PHOTOS[p.id];if(ph)p.photo={url:ZP_FEED_PHOTO_BASE+encodeURIComponent(p.id)+'.webp',source:ph.source||''}}
+const ZP_FEED_PHOTOS={
+  "rc-cat-indoor-27": {
+    "url": "https://marspetcareaprimocdn.petcare.global/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc_DownloadAsJpg.jpg",
+    "source": "로얄캐닌 코리아 공식 제품 페이지"
+  },
+  "rc-cat-hairball-care": {
+    "url": "https://marspetcareaprimocdn.petcare.global/23c87388-76e1-49d0-81e3-b42500c5b199/23c87388-76e1-49d0-81e3-b42500c5b199_DownloadAsJpg.jpg",
+    "source": "로얄캐닌 코리아 공식 제품 페이지"
+  },
+  "rc-cat-dental-care": {
+    "url": "https://marspetcareaprimocdn.petcare.global/f81a4f26-66e5-4a74-b861-b3b500f84d7a/f81a4f26-66e5-4a74-b861-b3b500f84d7a_DownloadAsJpg.jpg",
+    "source": "로얄캐닌 코리아 공식 제품 페이지"
+  },
+  "rc-cat-fit": {
+    "url": "https://marspetcareaprimocdn.petcare.global/d00b96be-3063-4140-ac03-b378009a2c3a/d00b96be-3063-4140-ac03-b378009a2c3a_DownloadAsJpg.jpg",
+    "source": "로얄캐닌 코리아 공식 제품 페이지"
+  },
+  "orijen-cat-original": {
+    "url": "https://apac.orijenpetfoods.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-orijen-ap-master-catalog/default/dweca1a8dd/2023/Cat-2023/ORIGINAL%20CAT/ORIJEN%20Original%20Cat%20Front%20Right%205.4kg%20APAC.png?sw=450",
+    "source": "오리젠 한국 공식 제품 페이지"
+  },
+  "orijen-cat-guardian-8": {
+    "url": "https://apac.orijenpetfoods.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-orijen-ap-master-catalog/default/dwb97290d3/2023/Cat-2023/GUARDIAN%208%20NS/ORIJEN%20Guardian%208%20Cat%20Front%20Right%204.5kg%20APAC.png?sw=450",
+    "source": "오리젠 한국 공식 제품 페이지"
+  }
+};
+for(const p of ZP_FEED_CATALOG){const ph=ZP_FEED_PHOTOS[p.id];if(ph)p.photo={url:ph.url||ZP_FEED_PHOTO_BASE+encodeURIComponent(p.id)+'.webp',source:ph.source||''}}
 const ZP_FEED_BY_ID=new Map(ZP_FEED_CATALOG.map(p=>[p.id,p]));
 /* ===== PASS 01 · 제휴병원 처방식 재고 확인 =====
    병원이 직접 입력한 재고 상태(있음/적음/문의 필요/품절)와 마지막 확인 시각만 보여 줍니다.

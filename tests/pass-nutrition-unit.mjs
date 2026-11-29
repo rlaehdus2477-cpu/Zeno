@@ -227,9 +227,12 @@ check('U10', '알레르기 부분 원료 안내, 캔당 열량 표기, 처방식
 });
 check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진 파일·제품 id 일치', () => {
   const photos = vm.runInContext('ZP_FEED_PHOTOS', ctx);
+  if(Object.keys(photos).length<6)throw new Error('확인된 상품 사진 누락');
   for (const id of Object.keys(photos)) {
     if (!CATALOG.some(p => p.id === id)) throw new Error('없는 제품 사진: ' + id);
-    if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
+    const photo=photos[id];
+    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
+    else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
   const target = byId('rc-cat-indoor-27'), saved = target.photo;

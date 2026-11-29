@@ -20,6 +20,11 @@ try{
   const request=route.request();
   if(request.url()===url)return live?route.continue():route.fulfill({status:200,contentType:'text/html',body:owner});
   if(!live&&request.method()==='GET'&&request.resourceType()==='image'){const filename=new URL(request.url()).pathname.split('/').at(-1);if(/^[a-z0-9-]+\.webp$/.test(filename)&&fs.existsSync('images/feeds/'+filename))return route.fulfill({path:'images/feeds/'+filename,contentType:'image/webp'});}
+  if(request.method()==='GET'&&request.resourceType()==='image'&&catalog.some(p=>p.photo?.url===request.url())){
+   if(live)return route.continue();
+   // Deterministic image response for browser rendering tests only; never used in production.
+   return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="56" height="70"><rect width="56" height="70" fill="white"/></svg>'});
+  }
   if(live&&request.method()==='GET'&&request.resourceType()==='image'&&(/^https:\/\/raw\.githubusercontent\.com\/rlaehdus2477-cpu\/Zeno\//.test(request.url())||request.url().startsWith(new URL(live).origin+'/images/')))return route.continue();
   return route.abort();
  });
@@ -68,6 +73,10 @@ try{
  }
  await page.locator('[data-zp="nu-brand"][data-value="로얄캐닌"]').click();
  assert.ok(await rows.count()>0);
+ const imageRow=page.locator('[data-zp="nu-open"][data-id="rc-cat-indoor-27"]');
+ await imageRow.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const img=document.querySelector('[data-id="rc-cat-indoor-27"] img');return img?.complete&&img.naturalWidth>0;},{},{timeout:15000});
+ assert.equal(await imageRow.locator('svg').first().evaluate(el=>getComputedStyle(el).display),'none','photo placeholder visible');
  await page.screenshot({path:screenshotDir+'/brand-selected.png'});
  await rows.first().click();assert.equal(await page.locator('.nu-detail').count(),1);assert.match(await page.locator('.nu-full-name').innerText(),/로얄캐닌/);
  await page.screenshot({path:screenshotDir+'/expanded.png'});
