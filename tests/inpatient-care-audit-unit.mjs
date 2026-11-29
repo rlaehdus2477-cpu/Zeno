@@ -23,6 +23,7 @@ for (const [name, source] of [['OWNER_HTML',owner],['HOSPITAL_HTML',hospital]]) 
 }
 const audit = owner.match(/const ZENO_CARE_ZENO_CHECKED=(\{[\s\S]*?\n\});/)[1];
 assert.equal(audit, hospital.match(/const HI_CARE_RESEARCH=(\{[\s\S]*?\n\});/)[1]);
+assert.equal(audit, worker.match(/const PUBLIC_CARE_RESEARCH=(\{[\s\S]*?\n\});/)[1], 'public API research out of sync');
 const start = owner.indexOf('const ZENO_CARE_ZENO_CHECKED=');
 const end = owner.indexOf('function zenoCareDate',start);
 assert.ok(start>=0 && end>start);
