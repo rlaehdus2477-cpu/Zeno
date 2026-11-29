@@ -77,7 +77,7 @@ await check('U3', '비용: 하루·30일·소진 기간, 직접 입력 급여량
 });
 function renderFor(pet, profile, opts = {}) {
   const n = T.zpNu();
-  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: '건식', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', profileExpanded: false}, opts);
+  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: '건식', formTouched: 'form' in opts, feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', profileExpanded: false}, opts);
   T.zpState().view = 'nutrition'; T.zpState().pass = {active: true}; T.zpState().passLoaded = true;
   return T.ZP_VIEWS.nutrition.render();
 }
@@ -325,8 +325,10 @@ await check('U15','질환 기본 탭, 처방식 권고 조건, 건습 분리, �
  const n=T.zpNu(),v=T.ZP_VIEWS.nutrition;
  n.pets=[cat,dog];n.profiles[dog.id]=prof({});
  v.change({dataset:{zpInput:'nu-pet'},value:cat.id});
- eq([n.tab,n.form,ids(v.render()).length],['rx','건식',0],'질환 기본 탭 및 권고 없는 처방식 비노출');
+ eq([n.tab,ids(v.render()).length>0],['personal',true],'수의사 권고 없는 질환은 맞춤 탭 유지');
  n.profiles[cat.id].vetRecommended=true;
+ v.change({dataset:{zpInput:'nu-pet'},value:cat.id});
+ eq([n.tab,n.form],['rx','건식'],'진단·권고가 있으면 처방식 탭 먼저');
  if(!ids(v.render()).length||ids(v.render()).map(byId).some(p=>p.kind!=='처방식'||!p.conditions.includes('신장 질환')||p.form!=='건식'))throw Error('처방식 게이트');
  await v.click('nu-tab',{dataset:{value:'personal'}});
  for(const form of ['건식','습식']){

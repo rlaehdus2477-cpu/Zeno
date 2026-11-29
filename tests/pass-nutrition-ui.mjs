@@ -66,7 +66,7 @@ try{
   const checkMobileTop=async state=>{
    if(width>390)return;
    const top=await page.locator('.nu-list').evaluate(list=>list.getBoundingClientRect().top);
-   assert.ok(top>0&&top<700,width+'px / '+state+': list starts at '+top+'px');
+   assert.ok(top>0&&top<=280,width+'px / '+state+': list starts at '+top+'px');
   };
   await page.evaluate(()=>{Object.assign(zpNu(),{petId:'cat',tab:'personal',age:'auto',sort:'match',brand:'all',query:'',searching:false,feat:[],form:'건식',filterPanel:'',open:null,profileExpanded:false});render()});
   await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
@@ -138,7 +138,7 @@ try{
   assert.equal(await petPicker.inputValue(),'dog');
   assert.match(await page.locator('.nu-personal-basics').innerText(),/강아지 · 12살 · 7kg/);
   await click('profile-toggle');assert.match(await page.locator('#nu-profile-details').innerText(),/활동량 많음 표기/);await click('profile-toggle');
-  await petPicker.selectOption('cat');assert.equal(await page.locator('[data-zp="nu-tab"][data-value="rx"]').getAttribute('aria-pressed'),'true');assert.equal(await rows.count(),0,'prescription recommendation gate');await petPicker.selectOption('dog');
+  await petPicker.selectOption('cat');assert.equal(await page.locator('[data-zp="nu-tab"][data-value="personal"]').getAttribute('aria-pressed'),'true','no vet recommendation keeps personal tab');assert.ok(await rows.count()>0);await petPicker.selectOption('dog');
   await click('tab','general');assert.deepEqual(await resultIds(),expectedIds('강아지',null),'general all ages '+width);
   await click('panel','all');assert.equal(await page.locator('[data-zp="nu-age"][data-value="all"]').getAttribute('aria-pressed'),'true');
   await checkMobileTop('all filters');
