@@ -77,7 +77,7 @@ await check('U3', '비용: 하루·30일·소진 기간, 직접 입력 급여량
 });
 function renderFor(pet, profile, opts = {}) {
   const n = T.zpNu();
-  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: 'all', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', profileExpanded: false}, opts);
+  Object.assign(n, {loaded: true, error: '', pets: [pet], profiles: {[pet.id]: profile}, prices: {}, daily: {}, catalog: CATALOG, conditions: [], brands: [{brand: '로얄캐닌', status: 'ready'}, {brand: '퓨리나 프로플랜', status: 'ready'}, {brand: '뉴트로', status: 'unverified'}], stock: [], petId: pet.id, tab: 'general', age: 'auto', form: '건식', feat: [], editing: false, priceFor: null, open: null, brand: 'all', query: '', searching: false, filterPanel: '', sort: 'brand', profileExpanded: false}, opts);
   T.zpState().view = 'nutrition'; T.zpState().pass = {active: true}; T.zpState().passLoaded = true;
   return T.ZP_VIEWS.nutrition.render();
 }
@@ -115,7 +115,7 @@ await check('U6', '반려동물 전환: 아이를 바꾸면 종·정보가 바�
   T.ZP_VIEWS.nutrition.change({dataset: {zpInput: 'nu-pet'}, value: 'dog1'});
   eq([n.petId, n.priceFor, n.open], ['dog1', null, null], '전환 후 상태');
   const html = T.ZP_VIEWS.nutrition.render();
-  if (!html.includes('<option value="dog1" selected>콩이</option>') || !html.includes('3살 · 3kg · 중성화 미입력')) throw new Error('전환한 아이 정보가 안 보임');
+  if (!html.includes('<option value="dog1" selected>콩이</option>') || !html.includes('콩이 · 3살 · 3kg')) throw new Error('전환한 아이 정보가 안 보임');
   if (!ids(html).length || ids(html).map(byId).some(p => p.species !== '강아지')) throw new Error('강아지로 바꿨는데 고양이 사료가 보임');
 });
 const GEN = CATALOG.filter(p => p.kind === '일반식');
@@ -159,7 +159,7 @@ await check('U8', '특성 칩: 숫자 없음, 노령 제외, 결과 0개 특성 
   const pets = [{id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'}, {id: 'dog1', name: '콩이', species: '강아지', age: '5살', weight: '4kg'}];
   const FILTER = T.ZP_NU_FEATURES.filter(f => f !== '노령');
   let n = 0;
-  for (const pet of pets) for (const age of ['auto', 'young', 'adult', 'senior', 'all']) for (const form of ['all', '건식', '습식']) {
+  for (const pet of pets) for (const age of ['auto', 'young', 'adult', 'senior', 'all']) for (const form of ['건식', '습식']) {
     const base = renderFor(pet, prof({}), {age, form});
     const cs = chips(base);
     if (cs.some(c => c.label !== c.f)) throw new Error('특성 칩에 숫자·추가 문구가 있음: ' + cs.map(c => c.label));
@@ -169,7 +169,7 @@ await check('U8', '특성 칩: 숫자 없음, 노령 제외, 결과 0개 특성 
       const html = renderFor(pet, prof({}), {age, form, feat: [f]});
       const got = ids(html).length;
       if (shown(base).includes(f) !== got > 0) throw new Error(`${pet.species} ${age} ${form} ${f}: 표시 ${shown(base).includes(f)} / 결과 ${got}`);
-      if (!html.includes('<span class="nu-count">상품 ' + got + '개</span>')) throw new Error('목록 제목 개수 불일치 ' + f);
+      if (!html.includes('<span class="nu-count">' + form + ' ' + got + '개</span>')) throw new Error('목록 제목 개수 불일치 ' + f);
       if (!shown(html).includes(f)) throw new Error('선택한 특성이 숨겨짐 ' + f);
       for (const g of FILTER) {
         if (g === f) continue;
@@ -193,7 +193,7 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
   for (const [age, stage] of [['5살','adult'], ['12살','senior'], ['4개월','young'], ['','all']]) {
     const html = personal({...cat5, age});
     eq(pressedAge(html), ['auto'], age + ' 프로필 연령 선택 상태');
-    const expected = GEN.filter(p => p.species === '고양이' && (stage === 'all' || [stage, 'all'].includes(p.lifeStage))).map(p=>p.id).sort();
+    const expected = GEN.filter(p => p.species === '고양이' && p.form==='건식' && (stage === 'all' || [stage, 'all'].includes(p.lifeStage))).map(p=>p.id).sort();
     eq(ids(html).sort(), expected, age + ' 실제 연령별 전체 결과');
   }
   eq(pressedAge(personal(cat5, {age:'senior'})), ['senior'], '직접 선택 유지');
@@ -209,15 +209,15 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
   T.ZP_VIEWS.nutrition.change({dataset:{zpInput:'nu-pet'},value:'dog1'});
   const switched=T.ZP_VIEWS.nutrition.render();
   eq(pressedAge(switched), ['auto'], '아이 전환 시 프로필 연령');
-  eq(ids(switched).sort(), GEN.filter(p=>p.species==='강아지'&&['senior','all'].includes(p.lifeStage)).map(p=>p.id).sort(), '전환 후 노령견 결과');
+  eq(ids(switched).sort(), GEN.filter(p=>p.species==='강아지'&&p.form==='건식'&&['senior','all'].includes(p.lifeStage)).map(p=>p.id).sort(), '전환 후 노령견 결과');
   await T.ZP_VIEWS.nutrition.click('nu-tab',{dataset:{value:'general'}});
   const general=T.ZP_VIEWS.nutrition.render();
   eq(ageButtons(general), ['all:전체','young:어린 시기','adult:성견','senior:노령'], '일반 연령 버튼');
   eq(pressedAge(general), ['all'], '일반 사료 기본 전체');
-  eq(ids(general).sort(), GEN.filter(p=>p.species==='강아지').map(p=>p.id).sort(), '일반 사료 전체 결과');
+  eq(ids(general).sort(), GEN.filter(p=>p.species==='강아지'&&p.form==='건식').map(p=>p.id).sort(), '일반 사료 전체 결과');
   await T.ZP_VIEWS.nutrition.click('nu-age',{dataset:{value:'adult'}});
   eq(pressedAge(T.ZP_VIEWS.nutrition.render()), ['adult'], '일반 연령 직접 선택');
-  eq(ids(T.ZP_VIEWS.nutrition.render()).sort(),GEN.filter(p=>p.species==='강아지'&&['adult','all'].includes(p.lifeStage)).map(p=>p.id).sort(),'일반 성견 실제 결과');
+  eq(ids(T.ZP_VIEWS.nutrition.render()).sort(),GEN.filter(p=>p.species==='강아지'&&p.form==='건식'&&['adult','all'].includes(p.lifeStage)).map(p=>p.id).sort(),'일반 성견 실제 결과');
   await T.ZP_VIEWS.nutrition.click('nu-reset',{dataset:{}});
   eq(pressedAge(T.ZP_VIEWS.nutrition.render()), ['all'], '일반 초기화');
   await T.ZP_VIEWS.nutrition.click('nu-tab',{dataset:{value:'personal'}});
@@ -230,9 +230,9 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
 await check('U10', '알레르기 부분 원료 안내, 캔당 열량 표기, 처방식 탭 분리 유지', () => {
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
   const partial = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.features.includes('관절')&&p.ingredientsPartial&&!p.ingredients?.includes('양고기')&&['adult','all'].includes(p.lifeStage));
-  const html = partial.map(p=>renderFor(cat, prof({allergies: ['양고기']}), {feat: ['관절'],open:p.id})).join('');
+  const html = partial.map(p=>renderFor(cat, prof({allergies: ['양고기']}), {feat: ['관절'],form:p.form,open:p.id})).join('');
   if (!html.includes('앞부분 원료에는 양고기')) throw new Error('부분 원료 알레르기 안내 없음');
-  const hit = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.ingredients?.includes('연어')).map(p=>renderFor(cat, prof({allergies: ['연어']}), {age:'all',open:p.id})).join('');
+  const hit = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.ingredients?.includes('연어')).map(p=>renderFor(cat, prof({allergies: ['연어']}), {age:'all',form:p.form,open:p.id})).join('');
   if (!html.includes('알레르기 확인') || !hit.includes('표기 원료에 연어 포함')) throw new Error('알레르기 일치 표시 없음');
   const w = CATALOG.filter(p=>p.species==='고양이'&&p.kind==='일반식'&&p.form==='습식'&&p.features.includes('체중 관리')).map(p=>renderFor(cat, prof({}), {feat:['체중 관리'],form:'습식',open:p.id})).join('');
   if (!w.includes('62 kcal / 82g 캔')) throw new Error('캔당 열량 미표시');
@@ -261,7 +261,7 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
   try {
     target.photo = undefined;
     const plain = renderFor(cat, prof({}), {age: 'all'});
-    if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이').length) throw new Error('등록 이미지 수 불일치');
+    if ((plain.match(/class="zp-nu-photo"/g) || []).length !== CATALOG.filter(p => p.photo && p.kind === '일반식' && p.species === '고양이' && p.form==='건식').length) throw new Error('등록 이미지 수 불일치');
     if (!plain.includes('class="nu-photo-box"')) throw new Error('기본 이미지 영역 없음');
     target.photo = saved;
     const html = renderFor(cat, prof({}), {age: 'all'});
@@ -271,7 +271,8 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
 await check('U12','브랜드·검색·아코디언·정렬',()=>{
  const pet={id:'cat1',name:'테스트',species:'고양이',age:'5살',weight:'4kg'};
  const base=renderFor(pet,prof({}),{age:'all'});
- const brands=[...base.matchAll(/data-zp="nu-brand" data-value="([^"]+)"/g)].map(m=>m[1]);
+ const brandSelect=base.match(/<select data-zp-input="nu-brand"[^>]*>([\s\S]*?)<\/select>/)[1];
+ const brands=[...brandSelect.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]);
  if(!brands.includes('all')||!brands.includes('로얄캐닌')||brands.includes('뉴트로'))throw Error('브랜드 목록');
  const subset=renderFor(pet,prof({}),{age:'all',brand:'로얄캐닌',query:'인도어'});
  const matches=ids(subset).map(byId);
@@ -317,6 +318,27 @@ await check('U14', '퓨리나 프로플랜: 확충 상품 등록, 중복 없음,
   const nf = ids(renderFor(cat, prof({conditions: ['신장 질환'], vetRecommended: true}), {tab: 'rx'}));
   if (!nf.includes('purina-ppvd-cat-nf-advanced') || nf.includes('purina-ppvd-dog-nf')) throw Error('퓨리나 NF 처방식 필터 이상');
   if (ids(renderFor(cat, prof({}), {age: 'all'})).some(id => id.startsWith('purina-ppvd-'))) throw Error('일반 사료 탭에 퓨리나 처방식');
+});
+await check('U15','질환 기본 탭, 처방식 권고 조건, 건습 분리, 브랜드 및 상세',async()=>{
+ const cat={id:'cat1',name:'노아',species:'고양이',age:'5살',weight:'4kg'},dog={id:'dog1',name:'콩이',species:'강아지',age:'5살',weight:'8kg'};
+ renderFor(cat,prof({conditions:['신장 질환'],vetRecommended:false}));
+ const n=T.zpNu(),v=T.ZP_VIEWS.nutrition;
+ n.pets=[cat,dog];n.profiles[dog.id]=prof({});
+ v.change({dataset:{zpInput:'nu-pet'},value:cat.id});
+ eq([n.tab,n.form,ids(v.render()).length],['rx','건식',0],'질환 기본 탭 및 권고 없는 처방식 비노출');
+ n.profiles[cat.id].vetRecommended=true;
+ if(!ids(v.render()).length||ids(v.render()).map(byId).some(p=>p.kind!=='처방식'||!p.conditions.includes('신장 질환')||p.form!=='건식'))throw Error('처방식 게이트');
+ await v.click('nu-tab',{dataset:{value:'personal'}});
+ for(const form of ['건식','습식']){
+  await v.click('nu-form',{dataset:{value:form}});
+  const html=v.render(),list=ids(html);
+  if(!list.length||list.map(byId).some(p=>p.form!==form)||!html.includes(form+' '+list.length+'개'))throw Error('형태·개수 '+form);
+  if(!html.includes('신장 질환이 등록돼 있어요.')||html.includes('<aside class="nu-brands"')||html.includes('class="nu-match"'))throw Error('기본 상품 행·질환 안내');
+ }
+ v.change({dataset:{zpInput:'nu-brand'},value:'로얄캐닌'});
+ const selected=ids(v.render());if(!selected.length||selected.map(byId).some(p=>p.brand!=='로얄캐닌'))throw Error('브랜드');
+ await v.click('nu-open',{dataset:{id:selected[0]}});if(!v.render().includes('class="nu-match"')||!v.render().includes('공식 자료'))throw Error('상세 근거');
+ v.change({dataset:{zpInput:'nu-pet'},value:dog.id});eq([n.tab,n.form],['personal','건식'],'질환 없는 프로필 기본 탭');
 });
 const failed = results.filter(x => !x).length;
 console.log(`\n결과: ${results.length - failed}/${results.length} 통과`);
