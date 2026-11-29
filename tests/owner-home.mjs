@@ -78,8 +78,16 @@ for(const width of [320,360,390,412]){
     railScroll:(()=>{const r=q('.zeno-v10-open-rail');return {scroll:r.scrollWidth>r.clientWidth,ox:getComputedStyle(r).overflowX}})(),
     specialties:qa('.care-shortcuts button').map(c=>({...box(c),text:c.textContent.trim()})),
     symptom:box(q('.zh-symptom-row')),
-    passRows:qa('.zh-final-pass-row').map(c=>({...box(c),key:c.dataset.value,text:c.querySelector(':scope > span').textContent})),
-    passBox:box(q('.zh-final-pass')),
+    passCard:(()=>{const c=q('.zh-pass-card');const s=c.querySelector('small');return {...box(c),nav:c.dataset.nav,title:c.querySelector('strong').textContent,sub:s.textContent,subNowrap:getComputedStyle(s).whiteSpace==='nowrap'&&getComputedStyle(s).textOverflow==='ellipsis',oldParts:!!c.closest('section').querySelector('.zh-pass-kicker,.zh-final-pass-row')||/1,800/.test(c.closest('section').textContent)}})(),
+    passBox:box(q('.zh-pass-compact')),
+    bands:qa('.zeno-home-v10 > .zh-section-band').map(b=>({...box(b),prev:b.previousElementSibling&&String(b.previousElementSibling.className),next:b.nextElementSibling&&(b.nextElementSibling.id||String(b.nextElementSibling.className))})),
+    chips:(()=>{const r=q('.care-shortcuts');const cs=getComputedStyle(r);return {ox:cs.overflowX,wrap:cs.flexWrap,tops:qa('.care-shortcuts button').map(b=>Math.round(b.getBoundingClientRect().top)),pill:qa('.care-shortcuts button').every(b=>parseFloat(getComputedStyle(b).borderTopLeftRadius)>=b.getBoundingClientRect().height/2-0.5),pad:qa('.care-shortcuts button').every(b=>parseFloat(getComputedStyle(b).paddingLeft)>=12&&b.scrollWidth<=b.clientWidth)}})(),
+    linkBtns:qa('.zh-care-links button').map(b=>({...box(b),text:b.textContent.trim(),bt:getComputedStyle(b).borderTopWidth,bg:getComputedStyle(b).backgroundColor})),
+    careLinksBorder:getComputedStyle(q('.zh-care-links')).borderTopWidth,
+    longNames:qa('.zeno-v10-open-card strong').map(s=>({t:s.textContent,over:s.scrollWidth>s.clientWidth+1,ell:getComputedStyle(s).textOverflow})),
+    iconLefts:qa('.zeno-home-utilities .zeno-home-utility-icon, .zeno-home-services .zeno-home-utility-icon').map(i=>Math.round(i.getBoundingClientRect().left)),
+    myBooking:(()=>{const b=q('.zeno-home-services [data-nav="bookings"]');return b?{inUtil:!!b.closest('.zeno-home-utilities'),text:b.textContent,icon:b.querySelector('svg').innerHTML}:null})(),
+    utilTitleGap:(()=>{const h=q('.zeno-home-utilities>h2'),l=q('.zeno-home-utilities .zeno-home-utility-list');return Math.round(l.getBoundingClientRect().top-h.getBoundingClientRect().bottom)})(),
     oldFees:!!q('.zeno-home-fees'),
     emergency:box(q('.zh-final-emergency')),utilTop:q('.zeno-home-utilities').getBoundingClientRect().top,
     openNote:q('.zeno-open-note')?.textContent||'',cardTexts:qa('.zeno-v10-open-card').map(c=>c.textContent),
@@ -105,7 +113,7 @@ for(const width of [320,360,390,412]){
   assert.ok(Math.max(...ch)-Math.min(...ch)<=1,tag+' 카드 높이 불일치 '+ch.join(','));
   assert.ok(Math.max(...ch)<=82,tag+' 카드 높이 '+Math.max(...ch));
   for(const c of m.cards){
-   assert.ok(c.nameLines<=2,tag+' 병원 이름 3줄 이상');
+   assert.equal(c.nameLines,1,tag+' 병원 이름은 한 줄');
    assert.ok(c.img.ok||c.img.fallback,tag+' 카드 사진/대체 아이콘 없음');
   }
   assert.ok(m.railScroll.scroll&&/auto|scroll/.test(m.railScroll.ox),tag+' 진료 중 카드 가로 스크롤');
@@ -113,15 +121,33 @@ for(const width of [320,360,390,412]){
   assert.ok(m.specialties.every(c=>c.h>=40),tag+' 진료과목 터치 높이');
   assert.ok(m.symptom.top>=m.specialties.at(-1).bottom,tag+' 증상 위치');
   assert.ok(Math.abs(m.emergency.top-m.symptom.top)<=1&&m.emergency.left>m.symptom.right&&m.passBox.top>=m.emergency.bottom,tag+' 증상·응급 한 줄, PASS 위치');
+  // 수정 2: 같은 너비 버튼 2개, 간격 8px, 높이 44px, 글자만, 구분선 없음
+  assert.deepEqual(m.linkBtns.map(b=>b.text),['증상으로 찾기','응급 진료'],tag+' 버튼 글자(› 없음)');
+  assert.ok(Math.abs(m.linkBtns[0].w-m.linkBtns[1].w)<=1&&Math.round(m.linkBtns[1].left-m.linkBtns[0].right)===8,tag+' 버튼 너비·간격');
+  assert.ok(m.linkBtns.every(b=>Math.round(b.h)===44&&b.bt==='1px'),tag+' 버튼 높이·테두리');
+  assert.equal(m.careLinksBorder,'0px',tag+' 진료과목 아래 구분선 제거');
+  // 수정 3: 알약 모양, 좌우 여백, 한 줄 가로 스크롤
+  assert.ok(m.chips.ox==='auto'&&m.chips.wrap==='nowrap'&&new Set(m.chips.tops).size===1,tag+' 진료과목 칩 한 줄 가로 스크롤');
+  assert.ok(m.chips.pill&&m.chips.pad,tag+' 진료과목 칩 알약 모양·여백');
+  // 수정 4: 긴 이름은 말줄임
+  assert.ok(m.longNames.filter(n=>n.over).every(n=>n.ell==='ellipsis'),tag+' 긴 병원 이름 말줄임');
+  // 수정 5·6: 구분 띠 2개(PASS 아래, 내 예약 위), 아이콘 시작 위치 동일, 제목→목록 12px
+  assert.equal(m.bands.length,2,tag+' 회색 구분 띠 2개');
+  assert.ok(m.bands[0].prev.includes('zh-pass-compact')&&m.bands.every(b=>Math.round(b.h)===10),tag+' 구분 띠 위치·높이 '+JSON.stringify(m.bands));
+  if(m.myBooking){assert.equal(m.myBooking.inUtil,false,tag+' 내 예약 분리');assert.ok(m.myBooking.text.includes('요청한 예약과 진행 상태'),tag+' 내 예약 문구');assert.ok(m.bands[1].next.includes('zeno-home-services'),tag+' 내 예약 위 구분 띠');assert.ok(m.myBooking.icon.includes('rect x="8" y="2"'),tag+' 내 예약 클립보드 아이콘');}
+  assert.equal(new Set(m.iconLefts).size,1,tag+' 목록 아이콘 시작 위치 '+m.iconLefts.join(','));
+  assert.equal(m.utilTitleGap,12,tag+' 조건별 제목→목록 12px');
   assert.equal(m.oldFees,false,tag+' 홈 진료비 중복');
-  { const ep=Math.round(m.passBox.top-m.emergency.bottom); assert.ok(ep>=14&&ep<=18,tag+' 증상·응급→PASS 간격 '+ep); }
+  { const ep=Math.round(m.passBox.top-m.emergency.bottom); assert.equal(ep,24,tag+' 증상·응급→PASS 간격 '+ep); }
   assert.ok(m.openNote.includes('진료 중')&&m.openNote.includes('응급 접수')&&m.openNote.includes('전화'),tag+' 진료 중/응급 접수 구분 안내');
   assert.ok(m.cardTexts.every(t=>!/응급 (문의 )?가능|응급 수용 가능/.test(t)),tag+' 기록 없는 응급 수용 표시');
-  assert.deepEqual(m.passRows.map(c=>[c.key,c.text]),[
-   ['fees','공개 진료비 비교'],['nutrition','맞춤 사료 찾기'],
-   ['rx','처방식 재고 확인'],['receipts','영수증·의료비 관리']
-  ],tag+' PASS 기능 이름과 연결');
-  assert.ok(m.passRows.every(c=>c.h>=44),tag+' PASS 터치 높이');
+  // 수정 1: PASS 한 줄 카드 (약 70px), 가격·기능 목록은 홈에서 빠짐
+  assert.ok(m.passCard.h>=64&&m.passCard.h<=76,tag+' PASS 카드 높이 '+m.passCard.h);
+  assert.ok(/^ZENO PASS (이용 중|시작하기)$/.test(m.passCard.title),tag+' PASS 제목 '+m.passCard.title);
+  assert.equal(m.passCard.sub,'진료비 비교 · 처방식 재고 · 의료비 관리',tag+' PASS 보조 문구');
+  assert.ok(m.passCard.subNowrap,tag+' PASS 보조 문구 한 줄 말줄임');
+  assert.equal(m.passCard.nav,'pass',tag+' PASS 카드 연결');
+  assert.equal(m.passCard.oldParts,false,tag+' 홈에서 멤버십 라벨·가격·기능 목록 제거');
   assert.deepEqual(m.utilRows.map(r=>r.text),['예약·접수 안내','야간 진료','24시간 운영 병원'],tag+' 조건별 병원 찾기 항목(진료비 중복 금지)');
   for(const r of m.utilRows)assert.ok(r.h<=56,tag+' 조건별 행 높이 '+r.h);
   // 좌우 여백 통일: 섹션 왼쪽·오른쪽 끝이 같음
@@ -129,7 +155,7 @@ for(const width of [320,360,390,412]){
   assert.ok(lefts.size===1&&rights.size===1,tag+' 섹션 좌우 정렬 '+JSON.stringify(m.sections.map(s=>[s.cls,Math.round(s.left),Math.round(s.right)])));
   assert.deepEqual(m.clipped,[],tag+' 잘린 글자');
   assert.deepEqual(m.lowContrast,[],tag+' 글자 대비 4.5:1 미만');
-  if(width===360&&scheme==='light')report.push('360px 홈 세로 길이 '+m.homeH+'px · 카드 '+ch[0]+'px · PASS '+Math.round(m.passBox.h)+'px');
+  if(width===360&&scheme==='light')report.push('360px 홈 세로 길이 '+m.homeH+'px · 카드 '+ch[0]+'px · PASS '+Math.round(m.passBox.h)+'px · 말줄임된 이름 '+m.longNames.filter(n=>n.over).map(n=>n.t).join('/'));
   await page.setViewportSize({width,height:m.homeH+140});
   await page.screenshot({path:path.join(shots,'home-'+width+'-'+scheme+'.png'),fullPage:true});
   report.push(tag+': 통과 (카드 '+m.cards.length+'개, 대체 아이콘 '+m.cards.filter(c=>c.img.fallback).length+'개)');
@@ -141,7 +167,7 @@ for(const width of [320,360,390,412]){
 {
  const {context,page}=await openHome({width:360,scheme:'light'});
  const nav=[];
- for(const [sel,expect] of [['.zeno-home-summary-link[data-action="night-shortcut"]','search'],['.zeno-home-summary-link[data-action="around-clock-shortcut"]','search'],['.zh-pass-start','pass'],['.zh-final-pass-row[data-value="receipts"]','pass'],['.zh-final-emergency','emergency'],['.zeno-home-utility-row[data-nav="reservation-directory"]','reservation-directory'],['.zh-symptom-row','symptoms']]){
+ for(const [sel,expect] of [['.zeno-home-summary-link[data-action="night-shortcut"]','search'],['.zeno-home-summary-link[data-action="around-clock-shortcut"]','search'],['.zh-pass-card','pass'],['.zh-final-emergency','emergency'],['.zeno-home-utility-row[data-nav="reservation-directory"]','reservation-directory'],['.zh-symptom-row','symptoms']]){
   await page.evaluate(()=>{state.page='home';render();window.scrollTo(0,0)});
   const el=page.locator(sel).first();await el.evaluate(x=>x.scrollIntoView({block:'center',behavior:'instant'}));await el.click();
   const st=await page.evaluate(()=>state.page);
