@@ -112,10 +112,10 @@ await check('U6', '반려동물 전환: 아이를 바꾸면 종·정보가 바�
   const n = T.zpNu();
   n.pets = [{id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'}, {id: 'dog1', name: '콩이', species: '강아지', age: '3살', weight: '3kg'}];
   n.profiles = {}; n.petId = 'cat1'; n.priceFor = 'x'; n.open = 'y';
-  await T.ZP_VIEWS.nutrition.click('nu-pet', {dataset: {value: 'dog1'}});
+  T.ZP_VIEWS.nutrition.change({dataset: {zpInput: 'nu-pet'}, value: 'dog1'});
   eq([n.petId, n.priceFor, n.open], ['dog1', null, null], '전환 후 상태');
   const html = T.ZP_VIEWS.nutrition.render();
-  if (!html.includes('콩이의 영양 프로필')) throw new Error('전환한 아이 정보가 안 보임');
+  if (!html.includes('<option value="dog1" selected>콩이</option>') || !html.includes('3살 · 3kg · 중성화 미입력')) throw new Error('전환한 아이 정보가 안 보임');
   if (!ids(html).length || ids(html).map(byId).some(p => p.species !== '강아지')) throw new Error('강아지로 바꿨는데 고양이 사료가 보임');
 });
 const GEN = CATALOG.filter(p => p.kind === '일반식');
@@ -169,7 +169,7 @@ await check('U8', '특성 칩: 숫자 없음, 노령 제외, 결과 0개 특성 
       const html = renderFor(pet, prof({}), {age, form, feat: [f]});
       const got = ids(html).length;
       if (shown(base).includes(f) !== got > 0) throw new Error(`${pet.species} ${age} ${form} ${f}: 표시 ${shown(base).includes(f)} / 결과 ${got}`);
-      if (!html.includes('<span>' + got + '개 · 브랜드 가나다순')) throw new Error('목록 제목 개수 불일치 ' + f);
+      if (!html.includes('<span class="nu-count">상품 ' + got + '개</span>')) throw new Error('목록 제목 개수 불일치 ' + f);
       if (!shown(html).includes(f)) throw new Error('선택한 특성이 숨겨짐 ' + f);
       for (const g of FILTER) {
         if (g === f) continue;
@@ -189,7 +189,7 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
   const personal = (pet, opts = {}) => renderFor(pet, prof({}), {tab: 'personal', age: 'auto', sort: 'match', ...opts});
   const h5 = personal(cat5);
   const ageButtons = html => [...html.matchAll(/data-zp="nu-age" data-value="([^"]+)" aria-pressed="(?:true|false)">([^<]*)</g)].map(m => m[1] + ':' + m[2]);
-  eq(ageButtons(h5), ['auto:프로필 연령', 'all:전체', 'young:어린 시기', 'adult:성견·성묘', 'senior:노령'], '맞춤 연령 버튼');
+  eq(ageButtons(h5), ['auto:프로필 연령', 'all:전체', 'young:어린 시기', 'adult:성묘', 'senior:노령'], '맞춤 연령 버튼');
   for (const [age, stage] of [['5살','adult'], ['12살','senior'], ['4개월','young'], ['','all']]) {
     const html = personal({...cat5, age});
     eq(pressedAge(html), ['auto'], age + ' 프로필 연령 선택 상태');
@@ -206,13 +206,13 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
   const dog = {id:'dog1', name:'콩이', species:'강아지', age:'12살', weight:'8kg'};
   personal(cat5, {age:'young'});
   const n=T.zpNu(); n.pets=[cat5,dog];
-  await T.ZP_VIEWS.nutrition.click('nu-pet',{dataset:{value:'dog1'}});
+  T.ZP_VIEWS.nutrition.change({dataset:{zpInput:'nu-pet'},value:'dog1'});
   const switched=T.ZP_VIEWS.nutrition.render();
   eq(pressedAge(switched), ['auto'], '아이 전환 시 프로필 연령');
   eq(ids(switched).sort(), GEN.filter(p=>p.species==='강아지'&&['senior','all'].includes(p.lifeStage)).map(p=>p.id).sort(), '전환 후 노령견 결과');
   await T.ZP_VIEWS.nutrition.click('nu-tab',{dataset:{value:'general'}});
   const general=T.ZP_VIEWS.nutrition.render();
-  eq(ageButtons(general), ['all:전체','young:어린 시기','adult:성견·성묘','senior:노령'], '일반 연령 버튼');
+  eq(ageButtons(general), ['all:전체','young:어린 시기','adult:성견','senior:노령'], '일반 연령 버튼');
   eq(pressedAge(general), ['all'], '일반 사료 기본 전체');
   eq(ids(general).sort(), GEN.filter(p=>p.species==='강아지').map(p=>p.id).sort(), '일반 사료 전체 결과');
   await T.ZP_VIEWS.nutrition.click('nu-age',{dataset:{value:'adult'}});
@@ -222,9 +222,10 @@ await check('U9', '연령 필터: 맞춤 탐색은 프로필 연령, 일반 사�
   eq(pressedAge(T.ZP_VIEWS.nutrition.render()), ['all'], '일반 초기화');
   await T.ZP_VIEWS.nutrition.click('nu-tab',{dataset:{value:'personal'}});
   eq(pressedAge(T.ZP_VIEWS.nutrition.render()), ['auto'], '맞춤 탭 복귀');
-  if (!h5.includes('노아의 영양 프로필') || !h5.includes('자동 탐색')) throw new Error('영양 프로필 누락');
+  if (!h5.includes('<option value="cat1" selected>노아</option>') || h5.includes('자동 탐색')) throw new Error('접힌 영양 프로필 표시 오류');
   await T.ZP_VIEWS.nutrition.click('nu-profile-toggle',{dataset:{}});
-  if (!T.ZP_VIEWS.nutrition.render().includes('영양 프로필 수정')) throw new Error('영양 프로필 상세 누락');
+  const expanded=T.ZP_VIEWS.nutrition.render();
+  if (!expanded.includes('영양 프로필 수정') || !expanded.includes('자동 탐색')) throw new Error('영양 프로필 상세 누락');
 });
 await check('U10', '알레르기 부분 원료 안내, 캔당 열량 표기, 처방식 탭 분리 유지', () => {
   const cat = {id: 'cat1', name: '노아', species: '고양이', age: '5살', weight: '4kg'};
