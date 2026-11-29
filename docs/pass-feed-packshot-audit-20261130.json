@@ -1,0 +1,1456 @@
+{
+  "asOf": "2026-11-30 KST",
+  "baselineCommit": "9902a0010d8138a2bc83894e5d0533641eebe82b",
+  "workerBlob": "4f81321190cd565547a0fb818a2c9eb9c14e9d9d",
+  "purpose": "Internal research only; do not import into runtime or treat candidate URLs as licensed assets. Existing six mappings preserved, not a permission certification.",
+  "royalCaninPermission": {
+    "status": "written_authorization_not_verified",
+    "source": "https://www.mars.com/legal-korea",
+    "note": "Mars Korea terms section 3 restrict public/commercial use, reproduction and deep linking without written permission. Request specific permission for commercial ZENO PASS use, CDN embedding or hosting, and WebP conversion."
+  },
+  "counts": {
+    "로얄캐닌": {
+      "total": 47,
+      "existing": 4,
+      "candidate": 6
+    },
+    "닥터 힐메딕스": {
+      "total": 11,
+      "existing": 0,
+      "candidate": 0
+    },
+    "힐스": {
+      "total": 38,
+      "existing": 0,
+      "candidate": 0
+    },
+    "오리젠": {
+      "total": 14,
+      "existing": 2,
+      "candidate": 0
+    },
+    "아카나": {
+      "total": 15,
+      "existing": 0,
+      "candidate": 0
+    },
+    "퓨리나 프로플랜": {
+      "total": 7,
+      "existing": 0,
+      "candidate": 0
+    }
+  },
+  "checks": {
+    "unique132": true,
+    "existing6": true,
+    "candidates6": true,
+    "allCandidatesInactive": true,
+    "sourceWorkerUnchanged": true
+  },
+  "rows": [
+    {
+      "id": "rc-cat-renal-select-dry",
+      "brand": "로얄캐닌",
+      "name": "캣 레날 셀렉트",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/vet-products/renal-select-4160",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/cats/products/vet-products/renal-select-4160'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://marspetcareaprimocdn.petcare.global/8b36ce81-e610-4eb2-8f6a-b1ef001e881a/8b36ce81-e610-4eb2-8f6a-b1ef001e881a_DownloadAsJpg.jpg",
+        "officialName": "캣 레날 셀렉트",
+        "identityStatus": "label_match",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": null
+      }
+    },
+    {
+      "id": "rc-cat-renal-pouch",
+      "brand": "로얄캐닌",
+      "name": "캣 레날 파우치",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/vet-products/renal-1246",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/cats/products/vet-products/renal-1246'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://marspetcareaprimocdn.petcare.global/6566a461-daa4-444f-8bd1-b2490009f950/6566a461-daa4-444f-8bd1-b2490009f950_DownloadAsJpg.jpg",
+        "officialName": "캣 레날 파우치",
+        "identityStatus": "label_match",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": null
+      }
+    },
+    {
+      "id": "rc-cat-diabetic-dry",
+      "brand": "로얄캐닌",
+      "name": "캣 다이아베틱",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/vet-products/diabetic-3906",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/cats/products/vet-products/diabetic-3906'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://marspetcareaprimocdn.petcare.global/d306a863-9c0c-4190-9d73-b2490009f963/d306a863-9c0c-4190-9d73-b2490009f963_DownloadAsJpg.jpg",
+        "officialName": "캣 다이아베틱",
+        "identityStatus": "label_match",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": null
+      }
+    },
+    {
+      "id": "rc-cat-gi-hydrolysed-dry",
+      "brand": "로얄캐닌",
+      "name": "캣 가스트로인테스티널 하이드롤라이즈 프로틴",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/vet-products/gastrointestinal-hydrolysed-protein-2735",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/cats/products/vet-products/gastrointestinal-hydrolysed-protein-2735'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://marspetcareaprimocdn.petcare.global/6be44906-8d91-474f-8f7b-b3e901307072/6be44906-8d91-474f-8f7b-b3e901307072_DownloadAsJpg.jpg",
+        "officialName": "캣 가스트로인테스티널 하이드롤라이즈 프로틴",
+        "identityStatus": "label_match",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": null
+      }
+    },
+    {
+      "id": "rc-dog-diabetic-can",
+      "brand": "로얄캐닌",
+      "name": "독 다이아베틱 캔",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/vet-products/diabetic-special-low-carbohydrate-4015",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/dogs/products/vet-products/diabetic-special-low-carbohydrate-4015'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://marspetcareaprimocdn.petcare.global/94d1d49e-93d6-42f2-9652-b352009f1b8f/94d1d49e-93d6-42f2-9652-b352009f1b8f_DownloadAsJpg.jpg",
+        "officialName": "독 글리코밸런스 로프 인 캔",
+        "identityStatus": "identity_review_required",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": "Official page and packshot say Glycobalance, not Diabetic. Confirm SKU equivalence."
+      }
+    },
+    {
+      "id": "rc-dog-hepatic-can",
+      "brand": "로얄캐닌",
+      "name": "독 헤파틱 로프 인 캔",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/vet-products/hepatic-4022",
+      "productUrlExpression": "'https://www.royalcanin.com/kr/dogs/products/vet-products/hepatic-4022'",
+      "imageStatus": "candidate_not_approved",
+      "commercialPermission": "not_verified",
+      "candidate": {
+        "url": "https://cdn.royalcanin-weshare-online.io/m0CirIkBRYZmsWpc9Qi_/v59/vhn-gastrointestinal-hepatic-dog-loaf-400g-packshot-b1",
+        "officialName": "독 헤파틱 로프 인 캔",
+        "identityStatus": "label_match_size_review_required",
+        "visualCheck": "image_returned",
+        "permission": "pending_written_authorization",
+        "note": "Official page lists 420 g; CDN filename mentions 400 g. Confirm packaging size."
+      }
+    },
+    {
+      "id": "hm-dog-renal",
+      "brand": "닥터 힐메딕스",
+      "name": "레날 [D/R]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/renal",
+      "productUrlExpression": "ZP_HEALMEDIX+'renal'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-hepatic",
+      "brand": "닥터 힐메딕스",
+      "name": "헤파틱 [D/H]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/hepatic",
+      "productUrlExpression": "ZP_HEALMEDIX+'hepatic'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-hypo-diabetic",
+      "brand": "닥터 힐메딕스",
+      "name": "하이포 다이아베틱 [H/DI]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/hypodiabetic",
+      "productUrlExpression": "ZP_HEALMEDIX+'hypodiabetic'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-intestinal",
+      "brand": "닥터 힐메딕스",
+      "name": "인테스티날 [D/I]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/intestinal",
+      "productUrlExpression": "ZP_HEALMEDIX+'intestinal'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-intestinal-lowfat",
+      "brand": "닥터 힐메딕스",
+      "name": "인테스티날 로우펫 [D/L]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/lowfat",
+      "productUrlExpression": "ZP_HEALMEDIX+'lowfat'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-cat-intestinal",
+      "brand": "닥터 힐메딕스",
+      "name": "인테스티날 필라인 [D/I]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/difeline",
+      "productUrlExpression": "ZP_HEALMEDIX+'difeline'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-ultra-lowfat-500da",
+      "brand": "닥터 힐메딕스",
+      "name": "울트라 로우펫 500Da [UL500Da]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/UL500Da",
+      "productUrlExpression": "ZP_HEALMEDIX+'UL500Da'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-ultra-500plus",
+      "brand": "닥터 힐메딕스",
+      "name": "하이포알러제닉 울트라 500+ [U/500]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/U500",
+      "productUrlExpression": "ZP_HEALMEDIX+'U500'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-soft-allergenic",
+      "brand": "닥터 힐메딕스",
+      "name": "소프트 알러제닉 [S/A]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/SA",
+      "productUrlExpression": "ZP_HEALMEDIX+'SA'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-pure-protein",
+      "brand": "닥터 힐메딕스",
+      "name": "하이포알러제닉 퓨어프로틴 [H/A]",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/HA",
+      "productUrlExpression": "ZP_HEALMEDIX+'HA'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hm-dog-intestinal-lowfat-can",
+      "brand": "닥터 힐메딕스",
+      "name": "인테스티날 로우펫 습식캔",
+      "array": "ZP_FEED_CATALOG",
+      "productUrl": "https://healmedix.com/lowfatpatetype",
+      "productUrlExpression": "ZP_HEALMEDIX+'lowfatpatetype'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-indoor-27",
+      "brand": "로얄캐닌",
+      "name": "인도어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/indoor-27-2529",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/indoor-27-2529'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://marspetcareaprimocdn.petcare.global/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc/6e85bfb2-2a80-4d09-800d-b3aa00a4ebfc_DownloadAsJpg.jpg",
+        "source": "로얄캐닌 코리아 공식 제품 페이지"
+      },
+      "directImageCheck": "visual_label_match",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "rc-cat-indoor-7plus",
+      "brand": "로얄캐닌",
+      "name": "인도어 7+",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/indoor-7+-2548",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/indoor-7+-2548'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-indoor-gravy",
+      "brand": "로얄캐닌",
+      "name": "인도어 파우치 그레이비",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/indoor-sterilized-morsels-in-gravy-1278",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/indoor-sterilized-morsels-in-gravy-1278'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-hairball-care",
+      "brand": "로얄캐닌",
+      "name": "헤어볼 케어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/hairball-care-2534",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/hairball-care-2534'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://marspetcareaprimocdn.petcare.global/23c87388-76e1-49d0-81e3-b42500c5b199/23c87388-76e1-49d0-81e3-b42500c5b199_DownloadAsJpg.jpg",
+        "source": "로얄캐닌 코리아 공식 제품 페이지"
+      },
+      "directImageCheck": "visual_label_match",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "rc-cat-hair-skin-care",
+      "brand": "로얄캐닌",
+      "name": "헤어 앤 스킨 케어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/hair-and-skin-care-2526",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/hair-and-skin-care-2526'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-dental-care",
+      "brand": "로얄캐닌",
+      "name": "덴탈케어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/oral-care-2532",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/oral-care-2532'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://marspetcareaprimocdn.petcare.global/f81a4f26-66e5-4a74-b861-b3b500f84d7a/f81a4f26-66e5-4a74-b861-b3b500f84d7a_DownloadAsJpg.jpg",
+        "source": "로얄캐닌 코리아 공식 제품 페이지"
+      },
+      "directImageCheck": "visual_label_match",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "rc-cat-ageing-11plus",
+      "brand": "로얄캐닌",
+      "name": "캣 에이징 11+",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ageing-12+-2561",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ageing-12+-2561'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-indoor-adult",
+      "brand": "로얄캐닌",
+      "name": "미니 인도어 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-indoor-adult-2434",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-indoor-adult-2434'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-coat-care",
+      "brand": "로얄캐닌",
+      "name": "미니 코트 케어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-coat-care-1220",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-coat-care-1220'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-digestive-care",
+      "brand": "로얄캐닌",
+      "name": "미니 다이제스티브 케어",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-digestive-care-2447",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-digestive-care-2447'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-x-small-adult",
+      "brand": "로얄캐닌",
+      "name": "엑스스몰 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/x-small-adult-1003",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/x-small-adult-1003'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-adult-pouch",
+      "brand": "로얄캐닌",
+      "name": "미니 어덜트 파우치",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-adult-1096",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-adult-1096'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-medium-adult",
+      "brand": "로얄캐닌",
+      "name": "미디엄 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/medium-adult-3004",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/medium-adult-3004'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-maxi-adult",
+      "brand": "로얄캐닌",
+      "name": "맥시 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/maxi-adult-3007",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/maxi-adult-3007'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-pomeranian-adult",
+      "brand": "로얄캐닌",
+      "name": "포메라니안 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/pomeranian-adult-1255",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/pomeranian-adult-1255'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-schnauzer-adult",
+      "brand": "로얄캐닌",
+      "name": "미니어처 슈나우저 어덜트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/miniature-schnauzer-adult-2220",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/miniature-schnauzer-adult-2220'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-indoor-puppy",
+      "brand": "로얄캐닌",
+      "name": "미니 인도어 퍼피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/puppy-indoor---mini-2433",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/puppy-indoor---mini-2433'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-light",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 라이트 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-light-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-light-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-chicken",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-original-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-original-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-hairball",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 헤어볼 컨트롤 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-hairball-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-hairball-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-urinary-hairball",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 유리너리 헤어볼 컨트롤 치킨 & 라이스 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-urinary-hairball-control-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-urinary-hairball-control-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-indoor",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 인도어 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-indoor-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-indoor-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-perfect-digestion",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-perfect-digestion-chicken-barley-whole-oats-recipe-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-perfect-digestion-chicken-barley-whole-oats-recipe-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-mature-adult-senior-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-mature-adult-senior-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7-hairball",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 헤어볼 컨트롤 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-mature-adult-hairball-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-mature-adult-hairball-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult11",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 11+ 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-senior-11-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-senior-11-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-kitten",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 키튼 치킨 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-kitten-original-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-kitten-original-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-kitten-sensitive",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 키튼 센서티브 스토막 & 스킨, 연어 & 현미 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-kitten-sensitive-stomach-skin-salmon-brown-rice-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-kitten-sensitive-stomach-skin-salmon-brown-rice-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-small-bites",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 스몰 바이트 치킨&보리",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-small-bites-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-small-bites-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult7-small-bites",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 스몰 바이트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-small-bites-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-mature-adult-small-bites-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult11-small-mini",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 11+ 스몰 앤 미니",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-senior-11-small-paws-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-senior-11-small-paws-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-large",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 라지 브리드 치킨 & 보리",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-large-breed-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-large-breed-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult6-large",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 6+ 라지 브리드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-large-breed-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-mature-adult-large-breed-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-original",
+      "brand": "오리젠",
+      "name": "오리지널 독",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-original.html",
+      "productUrlExpression": "'https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-original.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-six-fish",
+      "brand": "오리젠",
+      "name": "식스피쉬 독",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-small-breed",
+      "brand": "오리젠",
+      "name": "스몰브리드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-marine-small",
+      "brand": "오리젠",
+      "name": "마린피쉬 스몰브리드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-senior",
+      "brand": "오리젠",
+      "name": "시니어 독",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-fit-trim",
+      "brand": "오리젠",
+      "name": "피트앤트림 독",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-puppy",
+      "brand": "오리젠",
+      "name": "퍼피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-puppy-small",
+      "brand": "오리젠",
+      "name": "퍼피 스몰브리드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-dog-puppy-large",
+      "brand": "오리젠",
+      "name": "퍼피 라지",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-cat-original",
+      "brand": "오리젠",
+      "name": "오리지널 캣",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-catkitten.html",
+      "productUrlExpression": "'https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-catkitten.html'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://apac.orijenpetfoods.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-orijen-ap-master-catalog/default/dweca1a8dd/2023/Cat-2023/ORIGINAL%20CAT/ORIJEN%20Original%20Cat%20Front%20Right%205.4kg%20APAC.png?sw=450",
+        "source": "오리젠 한국 공식 제품 페이지"
+      },
+      "directImageCheck": "web_fetch_inaccessible",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "orijen-cat-six-fish",
+      "brand": "오리젠",
+      "name": "식스피쉬 캣",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-cat-fit-trim",
+      "brand": "오리젠",
+      "name": "피트앤트림 캣",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-cat-kitten",
+      "brand": "오리젠",
+      "name": "키튼",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://www.doowonpet.co.kr/orijen/",
+      "productUrlExpression": "ZP_ORIJEN_IMPORTER",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-adult-small",
+      "brand": "아카나",
+      "name": "어덜트 스몰 브리드 독 레시피",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-adult-small.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-adult-small.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-light-fit",
+      "brand": "아카나",
+      "name": "라이트 앤 피트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-light-fit.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-light-fit.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-sport-agility",
+      "brand": "아카나",
+      "name": "스포츠 앤 어질리티",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-sport-agility.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-sport-agility.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-puppy-small",
+      "brand": "아카나",
+      "name": "퍼피 스몰 브리드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-puppy-small.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-puppy-small.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-grasslands",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 그래스랜드",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-grasslands.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-grasslands.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-cat-indoor-entree",
+      "brand": "아카나",
+      "name": "인도어 앙트레",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-indoor-entree-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-indoor-entree-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-cat-bountiful-catch",
+      "brand": "아카나",
+      "name": "바운티풀 캐치",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-bountiful-catch-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-bountiful-catch-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-cat-homestead-harvest",
+      "brand": "아카나",
+      "name": "홈스테드 하베스트",
+      "array": "ZP_FEED_GENERAL",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-homestead-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-homestead-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-ragdoll-adult",
+      "brand": "로얄캐닌",
+      "name": "랙돌 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ragdoll-adult-2515",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ragdoll-adult-2515'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-british-shorthair-adult",
+      "brand": "로얄캐닌",
+      "name": "브리티쉬 숏헤어 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/British-shorthair--Adult-2557",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/British-shorthair--Adult-2557'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-siamese-adult",
+      "brand": "로얄캐닌",
+      "name": "샴 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/siamese-adult-2551",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/siamese-adult-2551'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-kitten-sterilised",
+      "brand": "로얄캐닌",
+      "name": "키튼 스테럴라이즈드",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/KITTEN-STERILISED-2562",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/KITTEN-STERILISED-2562'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-ageing-15plus",
+      "brand": "로얄캐닌",
+      "name": "캣 에이징 15+",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ageing-15+-8075",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ageing-15+-8075'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-digestive-care",
+      "brand": "로얄캐닌",
+      "name": "다이제스티브 케어",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/digestive-care-2555",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/digestive-care-2555'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-sterilised-37",
+      "brand": "로얄캐닌",
+      "name": "스테럴라이즈드",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/sterilised-37-2537",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/sterilised-37-2537'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-light-weight-care",
+      "brand": "로얄캐닌",
+      "name": "라이트 웨이트케어",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/light-weight-care-2524",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/light-weight-care-2524'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-light-weight-care-jelly",
+      "brand": "로얄캐닌",
+      "name": "라이트 웨이트 케어 파우치 젤리",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ultra-light-jelly-4152",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ultra-light-jelly-4152'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-ageing-11plus-jelly",
+      "brand": "로얄캐닌",
+      "name": "캣 에이징 11+ 파우치 젤리",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ageing-11+-chunks-in-jelly-4153",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ageing-11+-chunks-in-jelly-4153'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-ageing-15plus-gravy",
+      "brand": "로얄캐닌",
+      "name": "캣 에이징 15+ 파우치 그레이비",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/ageing-15+-chunks-in-gravy-8076",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/ageing-15+-chunks-in-gravy-8076'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-mother-babycat-mousse",
+      "brand": "로얄캐닌",
+      "name": "마더 앤 베이비캣 울트라 소프트 무스",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/mother-and-babycat",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/mother-and-babycat'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-cat-fit",
+      "brand": "로얄캐닌",
+      "name": "피트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/cats/products/retail-products/fit-32-2520",
+      "productUrlExpression": "ZP_RC_KR+'cats/products/retail-products/fit-32-2520'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://marspetcareaprimocdn.petcare.global/d00b96be-3063-4140-ac03-b378009a2c3a/d00b96be-3063-4140-ac03-b378009a2c3a_DownloadAsJpg.jpg",
+        "source": "로얄캐닌 코리아 공식 제품 페이지"
+      },
+      "directImageCheck": "visual_label_match",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "hills-cat-adult11-indoor",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 11+ 인도어 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-senior-11-indoor-age-defying-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-senior-11-indoor-age-defying-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7-senior-vitality",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 시니어 바이탈리티 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-7-senior-vitality-chicken-rice-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-7-senior-vitality-chicken-rice-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7-indoor",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 인도어 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-mature-adult-indoor-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-mature-adult-indoor-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7-perfect-digestion",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 퍼펙트 다이제스천",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-mature-adult-7-perfect-digestion-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-mature-adult-7-perfect-digestion-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-perfect-weight",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 웨이트 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-perfect-weight-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-perfect-weight-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-hairball-light",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 헤어볼 컨트롤 라이트 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-hairball-light-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-hairball-light-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-salmon",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 연어 & 현미 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-salmon-brown-rice-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-salmon-brown-rice-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-perfect-digestion-salmon",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천 (연어)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-perfect-digestion-salmon-oats-rice-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-perfect-digestion-salmon-oats-rice-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult7-tender-chicken-pouch",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 텐더 치킨 파우치",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-7-tender-chicken-dinner-pouch",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-7-tender-chicken-dinner-pouch'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-cat-adult-perfect-weight-stew",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 웨이트 채소 & 치킨",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/cat-food/science-diet-adult-perfect-weight-vegetable-chicken-stew-canned",
+      "productUrlExpression": "ZP_HILLS_KR+'cat-food/science-diet-adult-perfect-weight-vegetable-chicken-stew-canned'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "orijen-cat-guardian-8",
+      "brand": "오리젠",
+      "name": "가디언 8 캣",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-guardian-8.html",
+      "productUrlExpression": "'https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-guardian-8.html'",
+      "imageStatus": "existing_mapping",
+      "commercialPermission": "not_verified",
+      "existingImage": {
+        "url": "https://apac.orijenpetfoods.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-orijen-ap-master-catalog/default/dwb97290d3/2023/Cat-2023/GUARDIAN%208%20NS/ORIJEN%20Guardian%208%20Cat%20Front%20Right%204.5kg%20APAC.png?sw=450",
+        "source": "오리젠 한국 공식 제품 페이지"
+      },
+      "directImageCheck": "web_fetch_inaccessible",
+      "inAppCheck": "not_run"
+    },
+    {
+      "id": "acana-cat-wild-prairie",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 와일드 프레리 캣",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-wild-prairie-new-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-wild-prairie-new-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-cat-pacifica",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 퍼시피카 캣",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-pacifica-new-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-pacifica-new-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-cat-grasslands",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 그래스랜드 캣",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-grasslands-new-cat.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-grasslands-new-cat.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-cat-wet-senior7",
+      "brand": "퓨리나 프로플랜",
+      "name": "캣 습식 시니어7+ 노령묘용",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-cat-wet-kitten-salmon",
+      "brand": "퓨리나 프로플랜",
+      "name": "캣 습식 살몬 키튼 그레이비",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-cat-wet-urinary",
+      "brand": "퓨리나 프로플랜",
+      "name": "캣 습식 유리너리 치킨",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-light-weight-care",
+      "brand": "로얄캐닌",
+      "name": "미니 라이트 웨이트 케어",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/small-weight-care-dry-dog-food",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/small-weight-care-dry-dog-food'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-light-weight-care-pouch",
+      "brand": "로얄캐닌",
+      "name": "라이트 웨이트 케어 파우치",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/light-weight-care-1178",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/light-weight-care-1178'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-xsmall-ageing-12plus",
+      "brand": "로얄캐닌",
+      "name": "엑스스몰 에이징 12+",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/x-small-ageing-12%2B-1005",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/x-small-ageing-12%2B-1005'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-indoor-senior",
+      "brand": "로얄캐닌",
+      "name": "미니 인도어 시니어",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-indoor-senior",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-indoor-senior'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-maxi-puppy",
+      "brand": "로얄캐닌",
+      "name": "맥시 퍼피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/puppy---maxi-3006",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/puppy---maxi-3006'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-dermacomfort",
+      "brand": "로얄캐닌",
+      "name": "미니 더마컴포트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-dermacomfort-2441",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-dermacomfort-2441'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-mini-dental-care",
+      "brand": "로얄캐닌",
+      "name": "미니 덴탈 케어",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-dental-care-1221",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/mini-dental-care-1221'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-poodle-adult-8plus",
+      "brand": "로얄캐닌",
+      "name": "푸들 어덜트 8+",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/poodle-adult-8+-2105",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/poodle-adult-8+-2105'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-dachshund-adult",
+      "brand": "로얄캐닌",
+      "name": "닥스훈트 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/dachshund-adult-3059",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/dachshund-adult-3059'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-poodle-adult",
+      "brand": "로얄캐닌",
+      "name": "푸들 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/poodle-adult-3057",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/poodle-adult-3057'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "rc-dog-labrador-adult",
+      "brand": "로얄캐닌",
+      "name": "래브라도 리트리버 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.royalcanin.com/kr/dogs/products/retail-products/labrador-retriever-adult-2487",
+      "productUrlExpression": "ZP_RC_KR+'dogs/products/retail-products/labrador-retriever-adult-2487'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-light-small-bites",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 라이트 스몰바이트 (치킨, 밀, 보리)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-light-small-bites-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-light-small-bites-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-oral-care-small",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 오랄 케어 스몰 & 미니 치킨 & 보리 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-oral-adult-oral-care-small-mini-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-oral-adult-oral-care-small-mini-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-oral-care",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 오랄 케어 치킨, 현미 & 보리 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/sd-canine-adult-oral-care-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/sd-canine-adult-oral-care-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-sensitive-stomach-skin",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 센서티브 스토막 앤 스킨",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-canine-adult-sensitive-stomach-skin-chicken-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-canine-adult-sensitive-stomach-skin-chicken-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-sensitive-stomach-skin-small",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 센서티브 스토막&스킨 스몰&미니 치킨 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-sensitive-stomach-skin-small-mini-chicken-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-sensitive-stomach-skin-small-mini-chicken-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-perfect-digestion-small-bites",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천 스몰 바이트(치킨, 현미, 통귀리)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-perfect-digestion-small-bites-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-perfect-digestion-small-bites-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-perfect-digestion-salmon",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천(연어, 통귀리, 현미)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-perfect-digestion-salmon-oats-rice-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-perfect-digestion-salmon-oats-rice-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult-small-paws",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 스몰 앤 미니 치킨 & 현미 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-small-paws-breed-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-small-paws-breed-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-puppy-large",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 퍼피 라지 브리드 치킨 & 현미",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-puppy-large-breed-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-puppy-large-breed-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-puppy-small",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 퍼피 스몰&미니 치킨 & 현미 레시피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-puppy-small-paws-breed-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-puppy-small-paws-breed-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult7-perfect-digestion-small-bites",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 퍼펙트 다이제스천 스몰 바이트(치킨, 통귀리, 현미)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-7-perfect-digestion-small-bites-dry",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-mature-adult-7-perfect-digestion-small-bites-dry'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "hills-dog-adult7-small-stew",
+      "brand": "힐스",
+      "name": "사이언스 다이어트 어덜트 7+ 스몰&미니 스튜 (치킨, 야채)",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.hillspet.co.kr/dog-food/science-diet-adult-7-small-paws-savory-stew-chicken-vegetables-tray",
+      "productUrlExpression": "ZP_HILLS_KR+'dog-food/science-diet-adult-7-small-paws-savory-stew-chicken-vegetables-tray'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-adult",
+      "brand": "아카나",
+      "name": "어덜트 독",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-adult.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-adult.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-puppy-large",
+      "brand": "아카나",
+      "name": "퍼피 라지 브리드",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-puppy-large.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-puppy-large.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-wild-prairie",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 와일드 프레리",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-wild-prairie.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-wild-prairie.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "acana-dog-pacifica",
+      "brand": "아카나",
+      "name": "하이스트 프로틴 퍼시피카",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://apac.acana.com/ko-KR/ap-ns-aca-pacifica.html",
+      "productUrlExpression": "ZP_ACANA_KR+'ap-ns-aca-pacifica.html'",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-dog-small-toy-adult",
+      "brand": "퓨리나 프로플랜",
+      "name": "스몰앤토이 어덜트",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-dog-small-toy-puppy",
+      "brand": "퓨리나 프로플랜",
+      "name": "스몰앤토이 퍼피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-dog-small-toy-sensitive",
+      "brand": "퓨리나 프로플랜",
+      "name": "스몰앤토이 센서티브스킨앤스터먹",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    },
+    {
+      "id": "purina-dog-large-puppy",
+      "brand": "퓨리나 프로플랜",
+      "name": "라지 퍼피",
+      "array": "ZP_FEED_GENERAL_2",
+      "productUrl": "https://www.purinapetcare.co.kr/shop/exhibition_view.php?ex_idx=351&stx=",
+      "productUrlExpression": "ZP_PURINA_MALL",
+      "imageStatus": "missing",
+      "commercialPermission": "not_verified"
+    }
+  ]
+}
