@@ -69,6 +69,9 @@ input,select,textarea,.search{font-size:16px;line-height:1.45}
 .modal.zeno-book-modal .zi-confirmed{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf6ff;color:#164e84;padding:10px;font-size:13px;line-height:1.5;border-radius:7px}
 .modal.zeno-book-modal .zi-emergency{background:#fff4e8;color:#9a3412;padding:10px;border-radius:7px;font-size:12px;line-height:1.5}
 .modal.zeno-book-modal .zi-intake [hidden]{display:none!important}
+
+/* 맞춤 영양 AI 정렬 표시 */
+.nu-ai-note{margin-left:6px;font-size:12px;font-weight:500;color:#7b8794}
 </style>
 <style>
 /* ZENO optional hospital photo gallery / Naver photo discovery */
@@ -9286,6 +9289,7 @@ function zpNuProfileForm(pet,prof){
   +'<div class="zp-field"><span>활동량</span>'+radio('activity',[['low','적음'],['normal','보통'],['high','많음'],['unknown','모름']],prof.activity||'unknown')+'</div>'
   +'<div class="zp-field"><span>수의사에게 진단받은 질환 (처방식 확인용)</span><div class="zp-nu-conditions">'+n.conditions.map(c=>'<label class="zp-check" style="margin:4px 0"><input type="checkbox" name="conditions" value="'+e(c)+'"'+((prof.conditions||[]).includes(c)?' checked':'')+'><span>'+e(c)+'</span></label>').join('')+'</div></div>'
   +'<label class="zp-check"><input type="checkbox" name="vetRecommended" value="1"'+(prof.vetRecommended?' checked':'')+'><span>수의사가 처방식 급여를 권했어요.</span></label>'
+  +'<div class="zp-field"><label>품종 (선택)</label><input name="breed" maxlength="35" placeholder="예: 코리안숏헤어" value="'+e(prof.breed||'')+'"></div>'
   +'<div class="zp-field"><label>알레르기 성분 (쉼표로 구분)</label><input name="allergies" maxlength="100" placeholder="예: 닭, 밀" value="'+e((prof.allergies||[]).join(', '))+'"></div>'
   +'<div class="zp-field"><label>월 사료 예산 (원, 선택)</label><input name="budgetMonthly" type="number" inputmode="numeric" min="0" max="1000000" value="'+e(prof.budgetMonthly??'')+'"></div>'
   +'<p class="zp-help">종·나이·체중은 내 아이 화면에서 바꿀 수 있어요.</p><div class="zp-btn-row"><button type="button" class="zp-btn secondary" data-zp="nu-edit-close">닫기</button><button type="submit" class="zp-btn">저장</button></div></form>';
@@ -9307,6 +9311,26 @@ function zpNuMatch(p,personal,prof){
 }
 function zpNuMatchRank(p,personal){
  return personal.traits.some(t=>t.test(p))?0:1;
+}
+/* 2026-11-30 'AI 조건 일치순': 서버(/api/pass/nutrition/rank)가 Workers AI로 후보 목록 안의 순서만 정합니다.
+   AI 응답 전·실패·한도 초과 때는 아래 규칙 순서(품종 → 조건 표기 수 → 연령 일치)로 보여 줍니다. */
+const ZP_NU_BREEDS=[[/랙돌/,/랙돌|래그돌|ragdoll/i],[/브리티(?:쉬|시)\s*숏\s*헤어/,/브리티(?:쉬|시)|british/i],[/(^|\s)샴(\s|$)/,/샴|시암|siamese/i],[/포메라니안/,/포메/],[/슈나우저/,/슈나우저|schnauzer/i],[/푸들/,/푸들|poodle/i],[/닥스훈트/,/닥스|dachshund/i],[/래브라도/,/래브라도|라브라도|labrador/i]];
+function zpNuBreedGroup(p,breed){const b=ZP_NU_BREEDS.find(([re])=>re.test(p.name||''));if(!b)return 1;return breed&&b[1].test(breed)?0:2}
+function zpNuRuleCompare(a,b,personal,pet,prof){
+ const t=p=>personal.traits.filter(x=>x.test(p)).length,st=p=>{const s=zpNuStageOf(p);return personal.stage&&s===personal.stage?0:s==='all'?1:2};
+ const br=prof?.breed||pet.breed;
+ return zpNuBreedGroup(a,br)-zpNuBreedGroup(b,br)||t(b)-t(a)||st(a)-st(b);
+}
+function zpNuAiSig(pet,prof,form,ids){return [pet.id,prof.breed||pet.breed||'',pet.age||'',pet.weight||'',form,JSON.stringify([prof.neutered,prof.bodyCondition,prof.activity,prof.allergies||[]]),ids.join(',')].join('|')}
+function zpNuAiRequest(sig,petId,form,ids){
+ const n=zpNu();n.ai=n.ai||{};
+ if(n.ai[sig]||ids.length<2)return;
+ n.ai[sig]={status:'loading'};
+ api('POST','/api/pass/nutrition/rank',{petId,form,ids}).then(r=>{
+  n.ai[sig]={status:r.source==='ai'?'ai':'rule',order:Array.isArray(r.order)?r.order:null};
+ }).catch(()=>{n.ai[sig]={status:'rule',order:null}}).finally(()=>{
+  if(state.page==='pass'&&zpState().view==='nutrition'&&n.sort==='match'&&n.tab==='personal')zpNuRender(true);
+ });
 }
 function zpNuProfileSummary(pet,prof,data,years){
  const n=zpNu(),conditions=prof.conditions||[];
@@ -9349,8 +9373,15 @@ function zpNuFiltered(pet,prof,years){
  const list=filtered.filter(p=>n.brand==='all'||p.brand===n.brand);
  const alpha=(a,b)=>a.brand.localeCompare(b.brand,'ko')||a.name.localeCompare(b.name,'ko');
  const personal=zpNuPersonal(pet,prof,years);
- list.sort((a,b)=>n.sort==='match'&&n.tab==='personal'?zpNuMatchRank(a,personal)-zpNuMatchRank(b,personal)||alpha(a,b):n.sort==='name'?a.name.localeCompare(b.name,'ko')||alpha(a,b):alpha(a,b));
- return {list,brands,feat,stage,auto,allowed,rx};
+ let aiStatus='';
+ if(n.sort==='match'&&n.tab==='personal'){
+  list.sort((a,b)=>zpNuRuleCompare(a,b,personal,pet,prof)||alpha(a,b));
+  const ids=list.map(p=>p.id),sig=zpNuAiSig(pet,prof,n.form,ids),ai=n.ai?.[sig];
+  if(ai?.order){const pos=new Map(ai.order.map((id,i)=>[id,i]));list.sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e9)-(pos.has(b.id)?pos.get(b.id):1e9))}
+  aiStatus=ai?.status||(state.ownerToken&&ids.length>1?'loading':'');
+  if(!ai&&state.ownerToken&&typeof setTimeout==='function')setTimeout(()=>zpNuAiRequest(sig,pet.id,n.form,ids),0);
+ }else list.sort((a,b)=>n.sort==='name'?a.name.localeCompare(b.name,'ko')||alpha(a,b):alpha(a,b));
+ return {list,brands,feat,stage,auto,allowed,rx,aiStatus};
 }
 function zpNuFilters(data,species){
  const n=zpNu(),panel=n.filterPanel||'',ageOn=data.stage||'all';
@@ -9364,11 +9395,12 @@ function zpNuFilters(data,species){
  +'<div class="nu-panel-actions"><button type="button" data-zp="nu-reset">초기화</button><button type="button" data-zp="nu-panel" data-value="">닫기</button></div></div>';
 }
 function zpNuBrowser(pet,prof,years,data){
- const n=zpNu(),{list,brands,allowed,rx,stage,auto}=data;
+ const n=zpNu(),{list,brands,allowed,rx,stage,auto,aiStatus}=data;
  const empty=!allowed?'처방식은 수의사 진단과 권고가 있을 때만 표시합니다. 반려동물 정보를 수정해 주세요.':'조건에 맞는 제품이 없어요. 검색이나 필터를 줄여 보세요.';
  const orders=[...(n.tab==='personal'?[['match','조건 일치순']]:[]),['brand','브랜드순'],['name','제품명순']];
  const sort='<span class="nu-select-wrap nu-sort"><select aria-label="상품 정렬" data-zp-input="nu-sort">'+orders.map(([v,l])=>'<option value="'+v+'"'+(n.sort===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'+zpNuSelectArrow+'</span>';
- const header='<div class="nu-listhead"><span class="nu-count">'+e(n.form)+' '+list.length+'개</span>'+sort+'</div>';
+ const aiNote=n.sort==='match'&&n.tab==='personal'&&list.length>1?(aiStatus==='ai'?'<span class="nu-ai-note">AI 정렬</span>':aiStatus==='loading'?'<span class="nu-ai-note">AI 정렬 중</span>':''):'';
+ const header='<div class="nu-listhead"><span class="nu-count">'+e(n.form)+' '+list.length+'개'+aiNote+'</span>'+sort+'</div>';
  return '<div class="nu-browser"><div class="nu-right">'+header+'<div class="nu-list" tabindex="0" aria-label="사료 상품 목록">'+(list.length?list.map(p=>zpNuProduct(p,pet,prof,stage||auto)).join(''):'<p class="zp-empty">'+e(empty)+'</p>')+zpNuCompare(list,pet)
  +(rx?zpNuNotes(years):'<p class="zp-disclaimer">일반 사료는 질환별 치료 추천이 아닙니다. 영양성분·급여량은 제조사 공식 자료 기준이며, 확인되지 않은 값은 미확인으로 표시합니다. 로얄캐닌은 국내 표시사항과 일부 다를 수 있습니다. 고단백은 건식 등록성분 조단백 강아지 30%·고양이 36% 이상입니다. 가격은 직접 입력한 값으로만 계산합니다. 건물 기준과 등록성분 기준은 직접 비교하기 어렵습니다.</p>')+'</div></div></div>';
 }
@@ -9445,7 +9477,7 @@ if(a==='nu-profile-toggle'){n.profileExpanded=!n.profileExpanded;zpNuRender();re
   if(kind==='nu-search'){n.query=String(fd.get('query')||'').trim();n.open=null;n.priceFor=null;zpNuRender(false);return}
   try{
    if(kind==='nu-profile'){
-    const body={neutered:fd.get('neutered')||'unknown',bodyCondition:fd.get('bodyCondition')||'unknown',activity:fd.get('activity')||'unknown',conditions:fd.getAll('conditions'),vetRecommended:fd.get('vetRecommended')==='1',allergies:String(fd.get('allergies')||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean),budgetMonthly:fd.get('budgetMonthly')===''?null:Number(fd.get('budgetMonthly'))};
+    const body={neutered:fd.get('neutered')||'unknown',bodyCondition:fd.get('bodyCondition')||'unknown',activity:fd.get('activity')||'unknown',conditions:fd.getAll('conditions'),vetRecommended:fd.get('vetRecommended')==='1',allergies:String(fd.get('allergies')||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean),breed:String(fd.get('breed')||'').trim(),budgetMonthly:fd.get('budgetMonthly')===''?null:Number(fd.get('budgetMonthly'))};
     const r=await api('PUT','/api/pass/nutrition/profile/'+encodeURIComponent(petId),body);
     n.profiles[petId]=r.profile;n.editing=false;n.age=n.tab==='personal'?'auto':'all';n.open=null;n.brand='all';toast('저장했어요.');
    }
