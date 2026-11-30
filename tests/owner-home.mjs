@@ -18,8 +18,9 @@ fs.mkdirSync(shots,{recursive:true});
 const localFont=process.env.ZENO_LOCAL_PRETENDARD||'';
 
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
-async function openHome({width,scheme,height=800}){
- const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:width<700,hasTouch:true,locale:'ko-KR',timezoneId:'Asia/Seoul',colorScheme:scheme});
+// origin: 위치 기능 검사는 보안 연결로 취급되는 http://localhost 사용. geo: 허용된 위치 좌표. api: 서버 API 응답(경로 → Response)
+async function openHome({width,scheme,height=800,origin='http://zeno.test',geo=null,api=null}){
+ const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:width<700,hasTouch:true,locale:'ko-KR',timezoneId:'Asia/Seoul',colorScheme:scheme,...(geo?{geolocation:geo,permissions:['geolocation']}:{})});
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // 진료 중 병원이 나오도록 평일 오후로 고정
@@ -35,8 +36,10 @@ async function openHome({width,scheme,height=800}){
   if(u.hostname==='raw.githubusercontent.com'){const m=u.pathname.match(/\/photos\/(.*)$/);const f=m&&path.join(root,'photos',m[1]);if(f&&fs.existsSync(f))return route.fulfill({status:200,body:fs.readFileSync(f),contentType:'image/webp'});}
   return route.fulfill({status:404,body:''});
  });
- await context.route('http://zeno.test/**',route=>{
+ await context.route(origin+'/**',async route=>{
   const pn=new URL(route.request().url()).pathname;
+  const res=api&&await api(pn,route.request());
+  if(res)return route.fulfill({status:res.status,contentType:'application/json',body:await res.text()});
   if(pn==='/owner')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
   // 로고는 worker.js 안에 base64로 들어 있다 (운영과 같은 파일)
   if(pn==='/brand-wordmark-v4.webp'){const m=fs.readFileSync(path.join(root,'worker.js'),'utf8').match(/BRAND_WORDMARK_ALPHA\s*=\s*["'`]([A-Za-z0-9+/=]+)/);if(m)return route.fulfill({status:200,body:Buffer.from(m[1],'base64'),contentType:'image/webp'});}
@@ -44,7 +47,7 @@ async function openHome({width,scheme,height=800}){
   if(pn!=='/'&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({status:200,body:fs.readFileSync(f)});
   return route.fulfill({status:503,contentType:'application/json',body:'{}'});
  });
- await page.goto('http://zeno.test/owner',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/owner',{waitUntil:'domcontentloaded'});
  await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',theme==='dark');state.page='home';render();},scheme);
  await page.locator('.zh2-home').waitFor();
  await page.evaluate(async()=>{await document.fonts.load('600 14px "Pretendard Variable"','지금 진료 중인 병원');await document.fonts.ready;});
@@ -58,7 +61,7 @@ async function openHome({width,scheme,height=800}){
 const report=[];
 const EMOJI=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;
 for(const width of [360,390,412,768,1024]){
- for(const scheme of (width<=412?['light','dark']:['light'])){
+ for(const scheme of ['light','dark']){
   const tag=width+'px '+scheme;
   const {context,page,errors}=await openHome({width,scheme});
   const innerW=width;
@@ -67,13 +70,14 @@ for(const width of [360,390,412,768,1024]){
    const box=el=>{const r=el.getBoundingClientRect();return {top:r.top+scrollY,bottom:r.bottom+scrollY,left:r.left,right:r.right,h:r.height,w:r.width}};
    const cs=el=>getComputedStyle(el);
    const home=q('.zh2-home');
-   const rgb=c=>(c.match(/[\d.]+/g)||[]).map(Number);
+   const rgb=c=>{const v=(c.match(/[\d.]+/g)||[]).map(Number);return c.startsWith('color(srgb')?[...v.slice(0,3).map(x=>x*255),...v.slice(3)]:v};
    const lum=c=>{const v=rgb(c).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
    const clear=c=>{const v=rgb(c);return v.length===4&&v[3]===0};
    const bgOf=el=>{for(let n=el;n;n=n.parentElement){const c=cs(n).backgroundColor;if(!clear(c))return c}return 'rgb(255, 255, 255)'};
-   const order=['.zh2-header','.zh2-search','.zeno-v10-open-section','.zh2-care','.zh2-duo','.zh2-conditions','.zh2-pass'].map(s=>{const el=q(s);return el?Math.round(box(el).top):null});
+   const order=['.zh2-header','.zh2-search','.zeno-v10-open-section','.zh2-care','.zh2-duo','.zh2-pass','.zh2-conditions'].map(s=>{const el=q(s);return el?Math.round(box(el).top):null});
    const rail=q('.zh2-rail');
    const cards=qa('.zh2-hcard').map(c=>({...box(c),
+     statusBg:cs(c.querySelector('.zh2-hcard-status')).backgroundColor,regionSize:cs(c.querySelector('.zh2-hcard-region')).fontSize,overflowY:[...c.querySelectorAll('.zh2-hcard-name,.zh2-hcard-region,.zh2-hcard-status')].some(x=>x.scrollHeight>x.clientHeight+1||x.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom),
      parts:[...c.querySelector('.zh2-hcard-main').children].map(x=>x.className.split(' ')[0]),
      name:c.querySelector('.zh2-hcard-name').textContent,nameEll:cs(c.querySelector('.zh2-hcard-name')).textOverflow,
      status:c.querySelector('.zh2-hcard-status').textContent,statusCls:c.querySelector('.zh2-hcard-status').className,statusColor:cs(c.querySelector('.zh2-hcard-status')).color,
@@ -84,7 +88,7 @@ for(const width of [360,390,412,768,1024]){
    const care=qa('.zh2-care-grid button').map(b=>({...box(b),text:b.textContent.trim(),bg:cs(b).backgroundColor,svg:!!b.querySelector('svg,img')}));
    const duo=qa('.zh2-duo-item').map(b=>({...box(b),radius:cs(b).borderTopLeftRadius,title:b.querySelector('strong').textContent,desc:b.querySelector('small').textContent,titleColor:cs(b.querySelector('strong')).color,descColor:cs(b.querySelector('small')).color,bg:cs(b).backgroundColor,svgs:b.querySelectorAll('svg').length,chev:b.querySelectorAll('svg.zh2-chev').length}));
    const rows=qa('.zh2-conditions .zh2-row').map(r=>({...box(r),text:r.textContent.trim(),fs:cs(r).fontSize,svgs:r.querySelectorAll('svg').length,chev:r.querySelectorAll('svg.zh2-chev').length,bb:cs(r).borderBottomWidth,bg:cs(r).backgroundColor,radius:cs(r).borderTopLeftRadius}));
-   const pass=q('.zh2-pass'),pt=pass.querySelector('h2'),more=pass.querySelector('.zh2-pass-more'),items=qa('.zh2-pass-item');
+   const pass=q('.zh2-pass');
    const ch=q('.zh2-conditions h2');
    const allBg=qa('.zh2-home, .zh2-home *').map(el=>cs(el).backgroundColor).filter(c=>!clear(c));
    const homeText=home.innerText;
@@ -102,11 +106,10 @@ for(const width of [360,390,412,768,1024]){
     sectionTitle:{size:cs(ch).fontSize,weight:cs(ch).fontWeight},
     titles:qa('.zh2-head h2').map(h=>[cs(h).fontSize,cs(h).fontWeight]),
     radii:{search:cs(q('.zh2-search')).borderTopLeftRadius,chip:cs(q('.zh2-care-grid button')).borderTopLeftRadius,duo:cs(q('.zh2-duo-item')).borderTopLeftRadius,pass:cs(pass).borderTopLeftRadius,photo:cs(q('.zh2-hcard-photo')).borderTopLeftRadius},
-    gaps:{railToCare:Math.round(box(q('.zh2-care')).top-box(q('.zh2-rail')).bottom),listToPass:Math.round(box(pass).top-box(q('.zh2-list')).bottom)},
-    pass:{title:pt.textContent,titleSize:cs(pt).fontSize,titleWeight:cs(pt).fontWeight,titleColor:cs(pt).color,bg:cs(pass).backgroundColor,more:more.textContent.trim(),moreBg:cs(more).backgroundColor,moreBorder:cs(more).borderTopWidth,moreNav:more.dataset.nav,
-      price:pass.querySelector('.zh2-pass-price').textContent,items:items.map(i=>({...box(i),fs:cs(i).fontSize,text:i.textContent.trim(),ta:cs(i).textAlign,jc:cs(i).justifyContent,bg:cs(i).backgroundColor,svg:i.querySelectorAll('svg').length,radius:cs(i).borderTopLeftRadius,br:cs(i).borderRightWidth,bl:cs(i).borderLeftWidth,bt:cs(i).borderTopWidth,key:i.dataset.value,padL:parseFloat(cs(i).paddingLeft)})),
-      grid:{bt:cs(q('.zh2-pass-grid')).borderTopWidth},h:box(pass).h,radius:cs(pass).borderTopLeftRadius},
-    footer:(()=>{const f=q('main.content>.footer');if(!f)return null;const nb=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const fr=f.getBoundingClientRect(),nr=nb?nb.getBoundingClientRect():null;const out={gap:Math.round(box(f).top-box(pass).bottom),fs:cs(f).fontSize,color:cs(f).color,coveredBy:nr?Math.round(fr.bottom-nr.top):0};window.scrollTo({top:0,behavior:'instant'});return out})(),
+    gaps:{railToCare:Math.round(box(q('.zh2-care')).top-box(q('.zh2-rail')).bottom),duoToPass:Math.round(box(pass).top-box(q('.zh2-duo')).bottom)},
+    pass:{copy:[...pass.querySelector('.zh2-pass-copy').children].map(el=>el.textContent),sizes:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontSize),wraps:[...pass.querySelector('.zh2-pass-copy').children].some(el=>el.getBoundingClientRect().height>20||cs(el).whiteSpace!=='nowrap'),ell:[...pass.querySelector('.zh2-pass-copy').children].every(el=>cs(el).textOverflow==='ellipsis'),inside:[...pass.querySelector('.zh2-pass-copy').children].every(el=>el.getBoundingClientRect().bottom<=pass.getBoundingClientRect().bottom+.5&&el.getBoundingClientRect().top>=pass.getBoundingClientRect().top-.5),count:qa('.zh2-home [data-nav="pass"]').length,h:box(pass).h,w:box(pass).w,pad:cs(pass).padding,mt:cs(pass).marginTop,display:cs(pass).display,bg:cs(pass).backgroundColor,alt:cs(home).getPropertyValue('--h2-alt').trim()},
+    tenPx:qa('.zh2-home *').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(cs(el).fontSize)<11).map(el=>el.textContent.trim().slice(0,12)),
+    footer:(()=>{const f=q('main.content>.footer');if(!f)return null;const nb=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const fr=f.getBoundingClientRect(),nr=nb?nb.getBoundingClientRect():null;const out={gap:Math.round(box(f).top-box(q('.zh2-list')).bottom),fs:cs(f).fontSize,color:cs(f).color,coveredBy:nr?Math.round(fr.bottom-nr.top):0};window.scrollTo({top:0,behavior:'instant'});return out})(),
     emoji:homeText,
     darkBg:allBg.filter(c=>lum(c)<.06),
     shadows:qa('.zh2-home, .zh2-home *').filter(el=>cs(el).boxShadow!=='none').length,
@@ -114,7 +117,7 @@ for(const width of [360,390,412,768,1024]){
     fonts:cs(home).fontFamily,
     brokenImgs:qa('.zh2-home img').filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src),
     nav:qa('.mobilebar button').filter(b=>b.getBoundingClientRect().height>0).map(b=>({text:b.textContent.trim(),current:b.getAttribute('aria-current'),nav:b.dataset.nav,svg:!!b.querySelector('svg'),pb:cs(b.parentElement).paddingBottom})),
-    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>17)&&!(x.t==='ZENO PASS'&&x.w===700&&x.s===17)),
+    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>17)&&!(x.t.startsWith('ZENO PASS')&&x.w===700&&x.s===11)),
     lowContrast:qa('.zh2-home :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(cs(el).color),b=lum(bgOf(el));return {t:el.textContent.trim().slice(0,14),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))
    };
   });
@@ -143,14 +146,17 @@ for(const width of [360,390,412,768,1024]){
    assert.ok(c.fav,tag+' 즐겨찾기');
    assert.equal(c.nameEll,'ellipsis',tag+' 긴 이름 말줄임');
    assert.ok(!/응급 (문의 )?가능|응급 수용|km|m 거리/.test(c.text),tag+' 카드에 응급 수용·거리 표시 금지 '+c.text);
-   assert.ok(c.statusCls.includes(/24시간/.test(c.status)?'is-24':'is-open'),tag+' 24시간/진료 중 구분 '+c.status);
-   assert.ok(/^진료 중( · |$)/.test(c.status),tag+' 진료 중·24시간 표시 체계 통일 '+c.status);
-   assert.equal(c.border,'0px',tag+' 카드 테두리 최소화');
-   assert.ok(Math.round(c.w)===130&&Math.round(c.photo.w)===130&&c.photo.h>=96&&c.photo.h<=99&&Math.abs(c.photo.w/c.photo.h-4/3)<0.02,tag+' 카드 130·사진 4:3(96~99px) '+JSON.stringify([c.w,c.photo.w,c.photo.h]));
-   assert.ok(Math.round(c.favBox.w)===22&&Math.round(c.favBox.h)===22&&Math.round(c.favBox.top-c.photo.top)===4&&Math.round(c.photo.right-c.favBox.right)===4,tag+' 즐겨찾기 22px·4px 안쪽');
-   assert.equal(c.statusSize,'12px',tag+' 진료 상태 12px');
+   assert.equal(c.status,'진료 중');
+   assert.deepEqual([c.h,c.photo.w,c.photo.h],[80,52,64],tag+' 카드 80px·사진 52×64');
+   assert.equal(c.statusSize,'11px',tag+' 진료 중 배지 11px');
+   assert.equal(c.regionSize,'12px',tag+' 지역·시간 12px');
+   assert.ok(!c.overflowY,tag+' 카드 글자가 카드 높이를 넘음');
+   // 진료 중 배지: 테마 변수(--h2-pass 바탕, --h2-brand 글자). 어두운 화면에서 밝은 바탕 금지
+   if(scheme==='light')assert.deepEqual([c.statusBg,c.statusColor],['rgb(240, 246, 252)','rgb(35, 118, 229)'],tag+' 배지 색');
+   else assert.deepEqual([c.statusBg,c.statusColor],['rgb(26, 34, 48)','rgb(120, 176, 255)'],tag+' 어두운 화면 배지 색');
+   assert.equal(c.favBox.right,c.right-4);
    assert.equal(c.photoButtons,0,tag+' 홈 카드 사진 위 넘김 화살표 없음');
-   assert.equal(c.nameSize,'14px',tag+' 병원명 14px');
+   assert.equal(c.nameSize,'13px',tag+' 병원명 14px');
   }
   if(width<700)assert.ok(m.cards.some(c=>c.left<innerW&&c.right>innerW),tag+' 세 번째 카드 일부 노출');
   // 진료과목
@@ -176,21 +182,14 @@ for(const width of [360,390,412,768,1024]){
   assert.deepEqual([m.sectionTitle.size,m.sectionTitle.weight],['17px','600'],tag+' 섹션 제목 17/600');
   assert.deepEqual(m.titles,[['17px','600'],['17px','600'],['17px','600']],tag+' 세 섹션 제목 같은 규격');
   // PASS
-  assert.equal(m.pass.title,'ZENO PASS',tag+' PASS 제목');
-  assert.deepEqual([m.pass.titleSize,m.pass.titleWeight],['17px','700'],tag+' PASS 제목 17px·굵기 강조 유지');
-  if(scheme==='light'){assert.equal(m.pass.titleColor,'rgb(35, 118, 229)',tag+' PASS 제목 브랜드 블루');assert.equal(m.pass.bg,'rgb(240, 246, 252)',tag+' PASS 배경 #F0F6FC');}
-  assert.equal(m.pass.more,'자세히',tag+' 자세히');
-  assert.ok(/rgba\(0, 0, 0, 0\)|transparent/.test(m.pass.moreBg)&&m.pass.moreBorder==='0px'&&m.pass.moreNav==='pass',tag+' 자세히는 배경 없는 텍스트');
-  assert.equal(m.pass.price,'월 1,800원 · 현재 시범 운영 중',tag+' 이용료 문구');
-  assert.deepEqual(m.pass.items.map(i=>i.text),['진료비 통합 비교','영수증·의료비 관리','맞춤 사료 찾기','처방식 재고 확인'],tag+' PASS 기능명·배치');
-  assert.deepEqual(m.pass.items.map(i=>i.key),['fees','receipts','nutrition','rx'],tag+' PASS 기능 연결');
-  { const it=m.pass.items,t=it.map(i=>Math.round(i.top)),l=it.map(i=>Math.round(i.left));
-    assert.ok(t[0]===t[1]&&t[2]===t[3]&&t[2]>t[0]&&l[0]===l[2]&&l[1]===l[3]&&l[1]>l[0],tag+' PASS 2×2 '+JSON.stringify({t,l})); }
-  assert.ok(m.pass.items.every(i=>i.ta==='left'&&/start|normal|left/.test(i.jc)&&i.svg===0&&i.radius==='0px'&&Math.round(i.h)===40&&/rgba\(0, 0, 0, 0\)|transparent/.test(i.bg)),tag+' PASS 항목 박스 없음·왼쪽 정렬·40px');
-  { const it=m.pass.items; assert.ok(m.pass.grid.bt==='1px'&&it[0].br==='1px'&&it[2].br==='1px'&&it[1].br==='0px'&&it[3].br==='0px'&&it[2].bt==='1px'&&it[3].bt==='1px'&&it[0].bt==='0px'&&it.every(i=>i.bl==='0px'),tag+' PASS 구분선 2×2'); }
-  assert.ok(m.pass.h>=140&&m.pass.h<=172,tag+' PASS 높이 '+m.pass.h);
-  assert.ok(m.pass.items.every(i=>i.fs==='13px'),tag+' PASS 항목 13px');
-  assert.equal(m.pass.radius,'12px',tag+' PASS 모서리 12px');
+  assert.deepEqual(m.pass.copy,['ZENO PASS · 월 1,800원 · 시범 운영 중','진료비 한눈에 비교','의료비 관리 · 맞춤 영양 관리 · 처방식 재고 확인'],tag+' PASS 문구(서버 기본값)');
+  assert.deepEqual(m.pass.sizes,['11px','14px','12px'],tag+' PASS 글자 11/14/12px');
+  assert.equal(m.pass.count,1,tag+' PASS 단일 입구');
+  assert.equal(m.pass.h,64,tag+' PASS 배너 높이 64px');
+  assert.deepEqual([m.pass.pad,m.pass.mt,m.pass.display],['8px 12px','8px','flex'],tag+' PASS 여백(버튼 공통 스타일에 덮이지 않음)');
+  assert.equal(m.pass.bg,scheme==='light'?'rgb(245, 246, 248)':'rgb(31, 35, 40)',tag+' PASS 배경 --h2-alt');
+  assert.ok(!m.pass.wraps&&m.pass.ell&&m.pass.inside,tag+' PASS 줄바꿈 없이 말줄임·배너 안');
+  assert.deepEqual(m.tenPx,[],tag+' 11px 미만 글자');
   // 하단 안내 문구: PASS 아래 과도한 공백 없음, 12px, #64748B(밝은 화면)
   assert.ok(m.footer&&m.footer.gap>=8&&m.footer.gap<=24,tag+' PASS~안내 문구 간격 '+JSON.stringify(m.footer));
   assert.equal(m.footer.fs,'12px',tag+' 안내 문구 12px');
@@ -206,11 +205,11 @@ for(const width of [360,390,412,768,1024]){
   assert.deepEqual(m.radii,{search:'8px',chip:'12px',duo:'12px',pass:'12px',photo:'8px'},tag+' 요소별 모서리');
   // 간격: 진료 중 카드~진료과목 24px, 조건별 목록~PASS 16px(마지막 행 안쪽 여백 포함 약 26px)
   assert.equal(m.gaps.railToCare,24,tag+' 카드~진료과목 간격');
-  assert.equal(m.gaps.listToPass,16,tag+' 목록~PASS 간격');
+  assert.equal(m.gaps.duoToPass,8,tag+' 증상·응급~PASS 간격 8px');
   // 금지 요소
   assert.ok(!EMOJI.test(m.emoji),tag+' 이모지 사용');
   if(scheme==='light')assert.deepEqual(m.darkBg,[],tag+' 진한(네이비) 배경');
-  assert.equal(m.shadows,0,tag+' 그림자');
+  assert.equal(m.shadows,m.cards.length,tag+' 그림자');
   assert.equal(m.gradients,0,tag+' 그라데이션');
   assert.deepEqual(m.weights,[],tag+' 지나치게 굵거나 큰 글씨');
   // 하단 탭 (모바일)
@@ -220,6 +219,8 @@ for(const width of [360,390,412,768,1024]){
    assert.equal(m.nav[0].current,'page',tag+' 홈 선택 표시');
   }
   if(m.lowContrast.length)report.push(tag+' 대비 4.5:1 미만(지정 색상): '+[...new Set(m.lowContrast)].join(', '));
+  // 기록된 보조 문구 2곳(더 많은 병원 찾기 설명, 증상으로 병원 찾기 설명)은 밝은·어두운 화면 모두 4.5:1 이상
+  assert.ok(!m.lowContrast.some(x=>/^(운영시간 미확인|증상별 진료과목)/.test(x)),tag+' 보조 문구 명암비 '+m.lowContrast.join());
   await page.setViewportSize({width,height:m.homeH+160});
   await page.screenshot({path:path.join(shots,'home-'+width+'-'+scheme+'.png'),fullPage:true});
   report.push(tag+': 통과 (카드 '+m.cards.length+'개, 화면에 완전히 보이는 카드 '+m.fullyVisible+'개, 홈 길이 '+m.homeH+'px)');
@@ -249,8 +250,7 @@ for(const width of [360,390,412,768,1024]){
   ['.zh2-row[data-action="cat-friendly-shortcut"]',s=>s.page==='search'&&s.filters.join()==='고양이 친화','고양이 친화 인증 병원'],
   ['.zh2-row[data-value="특수동물"]',s=>s.page==='search'&&s.specialty==='특수동물','특수동물 진료 병원'],
   ['.zh2-row[data-nav="reservation-directory"]',s=>s.page==='reservation-directory','예약 접수 방법'],
-  ['.zh2-pass-more',s=>s.page==='pass','PASS 자세히'],
-  ...[['rx','처방식 재고 확인'],['fees','진료비 통합 비교'],['nutrition','맞춤 사료 찾기'],['receipts','영수증·의료비 관리']].map(([k,l])=>['.zh2-pass-item[data-value="'+k+'"]',s=>s.page==='pass'&&s.zpView===k,'PASS '+l])
+  ['.zh2-pass',s=>s.page==='pass','PASS 배너']
  ];
  for(const [sel,ok,label] of cases){
   await fresh();await click(sel);
@@ -290,6 +290,86 @@ for(const width of [360,390,412,768,1024]){
   if(await b.count()){await b.first().click();await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>state.page),expect,'하단 탭 '+n);nav.push('탭 '+n);}
  }
  report.push('연결: '+nav.join(', '));
+ await context.close();
+}
+
+// '내 주변 병원 찾기': 위치 허용(청주시청 좌표 고정) 상태에서 실제 결과 목록까지 확인.
+// 병원 좌표는 실제 worker.js의 /api/public/hospital-coordinates 처리를 가짜 D1·가짜 네이버 지오코딩으로 실행해 받는다(운영 DB·네트워크 미사용).
+// 가짜 지오코딩은 주소의 구(區)별 대표 좌표에 병원마다 다른 작은 차이를 더해, 5km 안팎 병원이 섞이도록 한다.
+const CHEONGJU={latitude:36.6424,longitude:127.4890,accuracy:20};
+{
+ const {default:worker}=await import(new URL('../worker.js',import.meta.url).href);
+ const geoCache=new Map();
+ const db={prepare(sql){let args=[];const st={bind(...v){args=v;return st},async run(){if(/^INSERT INTO hospital_geo_cache/.test(sql)){const [id,address,lat,lon,updatedAt]=args;geoCache.set(id,{hospital_id:id,address,lat,lon,updated_at:updatedAt})}return {success:true}},async all(){return {results:/FROM hospital_geo_cache/.test(sql)?[...geoCache.values()]:[]}},async first(){return null}};return st},async batch(list){for(const x of list)await x.run();return []}};
+ const centers={'상당구':[36.6350,127.5100],'서원구':[36.6280,127.4700],'흥덕구':[36.6400,127.4300],'청원구':[36.6700,127.4900]};
+ const realFetch=globalThis.fetch;
+ globalThis.fetch=async(input,init)=>{
+  const u=new URL(typeof input==='string'?input:input.url);
+  if(u.hostname!=='maps.apigw.ntruss.com')return realFetch(input,init);
+  const q=u.searchParams.get('query')||'';const gu=Object.keys(centers).find(k=>q.includes(k));const [la,lo]=gu?centers[gu]:[36.75,127.60];
+  let h=0;for(const ch of q)h=(h*31+ch.codePointAt(0))>>>0;
+  return new Response(JSON.stringify({status:'OK',addresses:[{y:String(la+((h%200)-100)/10000),x:String(lo+(((h>>>8)%200)-100)/10000)}]}),{headers:{'content-type':'application/json'}});
+ };
+ const env={DB:db,NAVER_MAPS_CLIENT_ID:'test-id',NAVER_MAPS_CLIENT_SECRET:'test-secret'};
+ let geoCalls=0;
+ const api=async pn=>{if(pn==='/api/public/hospital-coordinates'){geoCalls++;return worker.fetch(new Request('https://zeno.test'+pn),env)}return null};
+ for(const [width,scheme] of [[390,'light'],[390,'dark']]){
+  const {context,page,errors}=await openHome({width,scheme,origin:'http://localhost',geo:CHEONGJU,api});
+  assert.equal(await page.evaluate(()=>window.isSecureContext),true,'위치 검사는 보안 연결에서');
+  const row=page.locator('.zh2-row[data-action="home-nearby"]');
+  await row.evaluate(x=>x.scrollIntoView({block:'center',behavior:'instant'}));await row.click();
+  await page.waitForFunction(()=>state.nearbyBusy===false&&state.page==='search'&&(state.nearbyPosition||state.nearbyError),null,{timeout:30000});
+  await page.waitForTimeout(300);
+  const r=await page.evaluate(()=>{
+   const cards=[...document.querySelectorAll('main [data-action="details"]')].filter(b=>b.getBoundingClientRect().height>0);
+   const km=t=>{const m=t.match(/(\d+(?:\.\d+)?)\s*(km|m)\b/);return m?(m[2]==='km'?+m[1]:+m[1]/1000):null};
+   const dist=cards.map(b=>{const c=b.closest('article,.zeno-search-card,li,div')||b;return km(c.textContent)});
+   return {page:state.page,filters:zenoActiveFilters(),err:state.nearbyError,pos:state.nearbyPosition,coords:Object.keys(state.nearbyCoordinates||{}).length,count:cards.length,dist,names:cards.slice(0,3).map(b=>(b.closest('article,.zeno-search-card,li,div')||b).textContent.trim().replace(/\s+/g,' ').slice(0,40))};
+  });
+  assert.equal(errors.length,0,'내 주변 스크립트 오류 '+errors.join('|'));
+  assert.equal(r.err,'','내 주변 오류 '+r.err);
+  assert.deepEqual(r.pos,{lat:CHEONGJU.latitude,lon:CHEONGJU.longitude},'청주 좌표 고정');
+  assert.ok(r.filters.includes('내 주변'),'내 주변 필터 적용 '+JSON.stringify(r.filters));
+  assert.ok(r.coords>=60,'서버 좌표 수신 '+r.coords);
+  assert.ok(r.count>0,'내 주변 결과 목록 표시 '+JSON.stringify(r));
+  const d=r.dist.filter(x=>x!==null);
+  assert.ok(d.length===r.count,'결과마다 거리 표시 '+JSON.stringify(r.dist));
+  assert.ok(d.every(x=>x<=5),'5km 이내만 '+JSON.stringify(d));
+  assert.ok(d.every((x,i)=>i===0||x>=d[i-1]),'가까운 순 정렬 '+JSON.stringify(d));
+  await page.screenshot({path:path.join(shots,'home-nearby-'+width+'-'+scheme+'.png')});
+  report.push('내 주변 '+width+'px '+scheme+': 위치 허용(청주시청 36.6424, 127.4890) → 결과 '+r.count+'곳 표시, 거리 '+d[0]+'~'+d[d.length-1]+'km 가까운 순 (좌표 '+r.coords+'곳, 좌표 API 호출 '+geoCalls+'회) 예: '+r.names[0]);
+  await context.close();
+ }
+ globalThis.fetch=realFetch;
+}
+
+// PASS 배너 이용료: 서버 PASS 정책 값과 일치 (worker.js의 zpMembershipView·ZP_PRICE_KRW를 그대로 실행해 /api/pass 응답을 만듦)
+{
+ const src=fs.readFileSync(path.join(root,'worker.js'),'utf8');
+ const price=src.match(/const ZP_PRICE_KRW=(\d+);/);
+ const fnStart=src.indexOf('function zpMembershipView(row){'),fnEnd=src.indexOf('async function zpMembership(',fnStart);
+ assert.ok(price&&fnStart>0&&fnEnd>fnStart,'worker.js PASS 정책 위치');
+ const view=new Function(price[0]+'\n'+src.slice(fnStart,fnEnd)+'\nreturn zpMembershipView;')();
+ const serverPass=view(null);
+ const label=p=>'ZENO PASS · 월 '+Number(p.priceKrw).toLocaleString('ko-KR')+'원'+(p.billing==='pilot-free'?' · 시범 운영 중':'');
+ let served=serverPass;
+ const api=async pn=>pn==='/api/pass'?new Response(JSON.stringify({pass:served}),{headers:{'content-type':'application/json'}}):null;
+ const {context,page}=await openHome({width:390,scheme:'light',api});
+ const banner=()=>page.evaluate(()=>document.querySelector('.zh2-pass-copy small').textContent);
+ const before=await banner();
+ assert.equal(before,label(serverPass),'불러오기 전 기본값 = 서버 기본 정책');
+ await page.evaluate(async()=>{state.ownerToken='test-token';zpState().passLoaded=false;await zpLoadPass(false);state.page='home';render()});
+ const loaded=await banner();
+ assert.equal(loaded,label(serverPass),'서버 /api/pass 값 표시');
+ served={...serverPass,priceKrw:2500,billing:'monthly'};
+ await page.evaluate(async()=>{zpState().passLoaded=false;await zpLoadPass(false);render()});
+ const paid=await banner();
+ assert.equal(paid,'ZENO PASS · 월 2,500원','유료 전환 시 시범 운영 표시 없음');
+ await page.evaluate(()=>{state.zp.pass=null;render()});
+ assert.equal(await banner(),label({priceKrw:1800,billing:'pilot-free'}),'값이 없으면 기본값');
+ await page.click('.zh2-pass');await page.waitForTimeout(150);
+ assert.equal(await page.evaluate(()=>state.page),'pass','배너 → PASS 화면');
+ report.push('PASS 이용료: 서버 정책(priceKrw '+serverPass.priceKrw+', billing '+serverPass.billing+') → "'+loaded+'" / 불러오기 전 "'+before+'" / 유료 전환 가정(2500, monthly) → "'+paid+'"');
  await context.close();
 }
 await browser.close();
