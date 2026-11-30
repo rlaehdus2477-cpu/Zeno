@@ -257,6 +257,14 @@ async function sectionNutrition() {
     expect(r2.data.order[0] === 'rc-cat-ragdoll-adult' && r2.data.order[3] === 'rc-cat-british-shorthair-adult', '랙돌 아이인데 랙돌 사료가 맨 위 아님 ' + JSON.stringify(r2.data.order));
     expect((await api('GET', '/api/pass/nutrition', {token: A})).data.profiles.cat1.breed === '랙돌', '품종 다시 불러오기 실패');
     await api('PUT', '/api/pass/nutrition/profile/cat1', {token: A, body: {breed: ''}});
+    // 중성화 완료·적정 체형: 중성화 표기 먼저, 감량용(라이트)은 일반 제품보다 뒤
+    expect((await api('PUT', '/api/pass/nutrition/profile/cat1', {token: A, body: {neutered: 'yes', bodyCondition: 'ideal', activity: 'high'}})).status === 200, '프로필 저장 실패');
+    const ids2 = ['rc-cat-light-weight-care', 'orijen-cat-fit-trim', 'rc-cat-indoor-27', 'rc-cat-digestive-care', 'rc-cat-sterilised-37'];
+    const r3 = await api('POST', '/api/pass/nutrition/rank', {token: A, body: {petId: 'cat1', form: '건식', ids: ids2}});
+    const o3 = r3.data.order;
+    expect(o3[0] === 'rc-cat-sterilised-37', '중성화 표기 제품이 맨 위 아님 ' + JSON.stringify(o3));
+    expect(o3.indexOf('rc-cat-light-weight-care') > o3.indexOf('rc-cat-digestive-care') && o3.indexOf('orijen-cat-fit-trim') > o3.indexOf('rc-cat-indoor-27'), '적정 체형인데 감량용이 앞 ' + JSON.stringify(o3));
+    await api('PUT', '/api/pass/nutrition/profile/cat1', {token: A, body: {}});
   });
 }
 
