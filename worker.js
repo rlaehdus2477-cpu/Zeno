@@ -1092,6 +1092,9 @@ const ZP_FEED_PHOTOS={
      공식 사이트 자동 수집이 막혀 있거나(퓨리나) 수입사 페이지에 제품별 사진이 없어(오리젠) 대신 사용.
      아카나 바운티풀 캐치: 공식 페이지 앞면 사진 주소(HTTP 400) 대신 저장소 사진. 퓨리나 사진은 리브클리어 인도어 헤어볼 컨트롤 치킨 포장 */
   "purina-cat-liveclear": {"source":"제공받은 제품 포장 사진"},
+  /* 2026-11-30 도연 제공 포장 사진: 닥터 힐메딕스 유리너리 트랙트 필라인, 퓨리나 수의사 처방식 캣 UR */
+  "hm-cat-urinary": {"source":"제공받은 제품 포장 사진"},
+  "purina-ppvd-cat-ur": {"source":"제공받은 제품 포장 사진"},
   "orijen-cat-kitten": {"source":"제공받은 제품 포장 사진"},
   "orijen-cat-six-fish": {"source":"제공받은 제품 포장 사진"},
   "orijen-cat-fit-trim": {"source":"제공받은 제품 포장 사진"},
