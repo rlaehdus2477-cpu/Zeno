@@ -1071,7 +1071,7 @@ const ZP_FEED_PHOTOS={
   "acana-dog-grasslands": {"url":"https://apac.acana.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-acana-ap-master-catalog/ko_KR/dwf5514821/2023/Dog-2023/GRASSLANDS/ACANA%20Highest%20Protein%20Grasslands%20Dog%20Front%20Right%206kg%20EMEA%20APAC.png?sw=450","source":"아카나 한국 공식 제품 페이지"},
   "acana-dog-wild-prairie": {"url":"https://apac.acana.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-acana-ap-master-catalog/ko_KR/dwebbe475d/2023/Dog-2023/WILD%20PRAIRIE/ACANA%20Highest%20Protein%20Wild%20Prairie%20Dog%20Front%20Right%2011.4kg%20APAC.png?sw=450","source":"아카나 한국 공식 제품 페이지"},
   "acana-dog-pacifica": {"url":"https://apac.acana.com/dw/image/v2/bfdw_prd/on/demandware.static/-/Sites-acana-ap-master-catalog/ko_KR/dw8cd101a2/2023/Dog-2023/PACIFICA/ACANA%20Highest%20Protein%20Pacifica%20Dog%20Front%20Right%206kg%20APAC.png?sw=450","source":"아카나 한국 공식 제품 페이지"},
-  /* 닥터 힐메딕스 처방식 11종: 각 공식 제품 페이지(healmedix.com)의 대표 사진(og:image)을 저장소 WebP로 보관 (확인일 2026-11-30) */
+  /* 닥터 힐메딕스 처방식 10종: 각 공식 제품 페이지(healmedix.com)의 대표 사진(og:image)을 저장소 WebP로 보관 (확인일 2026-11-30) */
   "hm-dog-renal": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-hepatic": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-hypo-diabetic": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
@@ -1080,7 +1080,6 @@ const ZP_FEED_PHOTOS={
   "hm-cat-intestinal": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-ultra-lowfat-500da": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-ultra-500plus": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
-  "hm-dog-soft-allergenic": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-pure-protein": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-intestinal-lowfat-can": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   /* 몬지 19종: 몬지코리아 공식 상품 사진에서 포장만 잘라 저장소 WebP로 보관 */
