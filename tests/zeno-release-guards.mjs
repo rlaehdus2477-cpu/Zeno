@@ -137,4 +137,28 @@ for (const [label,id,time,expected] of [
  assert.equal(on(id,time),expected,label+' must not mislead owners about opening or intake');
 }
 
-console.log('PASS ZENO regression guards: Nov 18 home, 62 clinics, Soo/TND/Naeum hours, booking and care UI.');
+// 2026-11-30 운영자 확인 수정: 병원 정보 정기 업데이트 때 이전 값으로 되돌아가지 않도록 고정합니다.
+// - 나음: 대표 사진(첫 번째 승인 사진)은 운영자가 제공한 병원 외관 사진(WebP, 저장소 보관)
+// - 주주종합동물병원: 예약 없이 방문 가능
+const NAEUM_EXTERIOR = 'https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/hospitals/naeum-exterior-20261130.webp';
+{
+  const file = new URL('../images/hospitals/naeum-exterior-20261130.webp', import.meta.url);
+  const bytes = readFileSync(file);
+  assert.equal(bytes.subarray(0,4).toString('latin1'), 'RIFF', 'Naeum exterior photo must be a WebP file');
+  assert.equal(bytes.subarray(8,12).toString('latin1'), 'WEBP', 'Naeum exterior photo must be a WebP file');
+  for (const list of [a,b]) {
+    const naeum = get(list,'naeum');
+    const first = (naeum.photos||[]).find(p => p && p.approved === true && p.url);
+    assert.equal(first?.url, NAEUM_EXTERIOR, 'Naeum representative photo must stay the 2026-11-30 exterior photo');
+    assert.equal(first?.fit, 'cover', 'Naeum exterior photo must fill thumbnails without stretching');
+  }
+  const juju = get(a,'pub044');
+  assert.deepEqual(juju.reservationInfo?.methods, ['walkin'], 'Juju must stay walk-in only');
+  assert.equal(juju.reservationInfo?.policy, 'optional', 'Juju must stay "예약 없이 방문 가능"');
+  assert.equal(juju.reservationInfo?.evidenceStatus, 'verified', 'Juju walk-in policy is operator-confirmed');
+  assert.ok(!(juju.tags||[]).some(t => /예약/.test(t)), 'Juju must not carry an old reservation tag');
+  const walkIn = Function('clinicProfile', functionBody(owner,'zenoWalkInAllowed') + '\nreturn zenoWalkInAllowed;')(() => ({}));
+  assert.equal(walkIn(juju), true, 'Juju must appear in the walk-in search filter');
+}
+
+console.log('PASS ZENO regression guards: Nov 18 home, 62 clinics, Soo/TND/Naeum hours, booking and care UI, Naeum photo/Juju walk-in.');

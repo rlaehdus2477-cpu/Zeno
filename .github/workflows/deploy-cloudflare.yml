@@ -188,6 +188,10 @@ jobs:
       - name: Symptom hospital finder tests (blocks deploy on failure)
         run: node tests/symptom-finder-unit.mjs
 
+      - name: Hospital fact regression guards (blocks deploy on failure)
+        # 2026-11-30: 나음 외관 대표 사진·주주종합동물병원 '예약 없이 방문 가능'이 이전 정보로 되돌아가면 배포를 막습니다.
+        run: node tests/zeno-release-guards.mjs
+
       - name: Prepare read-only production browser verification
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright
@@ -441,6 +445,42 @@ jobs:
               critical:['naeum','pub038'].every(id=>zenoCareMatches(hospitalById(id),['중환자 집중 관리']))
             }));
             assert.deepEqual(liveFilters,{admitted:true,nightVet:false,catWard:true,critical:true});
+            // 2026-11-30: 나음 외관 대표 사진(홈·검색 목록·상세)과 주주종합동물병원 '예약 없이 방문 가능'을 실제 운영 화면에서 확인
+            await page.setViewportSize({width:390,height:844});
+            const naeumPhoto='https://raw.githubusercontent.com/rlaehdus2477-cpu/Zeno/main/images/hospitals/naeum-exterior-20261130.webp';
+            const imgCheck=async(locator,label)=>{
+              await locator.scrollIntoViewIfNeeded();
+              await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await locator.elementHandle(),{timeout:20000});
+              const r=await locator.evaluate(el=>({src:el.getAttribute('src'),fit:getComputedStyle(el).objectFit,w:el.naturalWidth,h:el.naturalHeight,bw:el.getBoundingClientRect().width,bh:el.getBoundingClientRect().height}));
+              assert.equal(r.src,naeumPhoto,label+' photo');
+              assert.ok(r.w>0&&r.h>0&&r.bw>0&&r.bh>0,label+' photo did not load '+JSON.stringify(r));
+              assert.ok(['cover','contain'].includes(r.fit),label+' photo would be stretched ('+r.fit+')');
+              console.log(label+' photo OK '+JSON.stringify(r));
+            };
+            await page.evaluate(()=>{state.modal=null;state.page='home';render();scrollTo(0,0)});
+            const homeNaeum=page.locator('.zh2-hcard-main[data-id="naeum"] img');
+            if(await homeNaeum.count()){await imgCheck(homeNaeum.first(),'Home Naeum');await page.locator('.zh2-hcard-main[data-id="naeum"]').screenshot({path:'screenshots/live-detail/naeum-home-card.png'});}
+            else console.log('Home Naeum card not shown at this hour (00:00~09:30 inpatient care); checked by guards instead');
+            await page.evaluate(()=>{state.modal=null;state.page='search';state.query='나음';render();scrollTo(0,0)});
+            const naeumCard=page.locator('.zeno-search-card:has([data-id="naeum"])').first();
+            await imgCheck(naeumCard.locator('img').first(),'Search Naeum');
+            await naeumCard.screenshot({path:'screenshots/live-detail/naeum-search-card.png'});
+            await open('naeum','photos');
+            await imgCheck(page.locator('.zeno-photo-gallery img').first(),'Detail Naeum');
+            await page.screenshot({path:'screenshots/live-detail/naeum-photos.png'});
+            await page.evaluate(()=>{state.modal=null;state.page='search';state.query='주주';render();scrollTo(0,0)});
+            const jujuCard=page.locator('.zeno-search-card:has([data-id="pub044"])').first();
+            const jujuList=await jujuCard.innerText();
+            assert.match(jujuList,/예약 없이 방문/,'Juju list reservation');
+            assert.doesNotMatch(jujuList,/예약 여부 전화 문의|예약 방법 미확인/,'Juju old list wording');
+            await jujuCard.screenshot({path:'screenshots/live-detail/juju-search-card.png'});
+            await open('pub044');
+            const jujuDetail=await page.locator('.zeno-hospital-detail').first().innerText();
+            assert.match(jujuDetail,/예약 없이 방문 가능/,'Juju detail reservation');
+            assert.doesNotMatch(jujuDetail,/예약 방법 미확인|예약제 여부 확인 필요/,'Juju old detail wording');
+            await page.screenshot({path:'screenshots/live-detail/juju-detail.png'});
+            assert.ok(await page.evaluate(()=>HOSPITALS.filter(zenoWalkInAllowed).some(h=>h.id==='pub044')),'Juju missing from walk-in filter');
+            console.log('PASS: production Naeum exterior photo (home/search/detail) and Juju walk-in (list/detail/filter)');
             console.log('PASS: actual production revision '+expected+'; mobile 320/360/390/412; Naeum, Narae, Soo, general hospital, emergency and facility tabs, and live filters');
           }finally{await browser.close()}
           NODE
