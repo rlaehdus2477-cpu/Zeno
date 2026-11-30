@@ -3901,8 +3901,8 @@ html body #app .zh2-home #zeno-home-ads:not(:empty){margin-top:24px}
 /* 태블릿·데스크톱: 카드 폭만 고정하고 같은 구조 유지 */
 @media(min-width:751px){html body #app .zh2-home .zh2-hcard,html body #app .zh2-home .zh2-hcard-more{flex-basis:180px!important}html body #app .zh2-home .zh2-rail{margin:12px 0 0!important;padding:0 0 4px!important;scroll-padding-inline:0!important}}
 /* 어두운 화면: 기존 방식대로 로고에 흰 바탕을 둬 보이게 함 */
-html[data-theme="dark"] body #app .zh2-home .zh2-header .zeno-global-brand,html.dark body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important}}
+html[data-theme="dark"] body #app .zh2-home .zh2-header .zeno-global-brand,html.dark body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}}
 </style>
 </head><body><div id="app" class="app"></div><script>
 'use strict';
