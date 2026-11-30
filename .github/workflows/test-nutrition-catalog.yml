@@ -1,7 +1,7 @@
 name: ZENO nutrition catalog checks
 on:
   pull_request:
-    paths: ['owner.html', 'worker.js', 'tests/pass-nutrition-unit.mjs', 'tests/pass-nutrition-ui.mjs', '.github/workflows/test-nutrition-catalog.yml']
+    paths: ['owner.html', 'worker.js', 'tests/pass-nutrition-unit.mjs', 'tests/pass-nutrition-ui.mjs', 'tests/pet-sex-nutrition.mjs', '.github/workflows/test-nutrition-catalog.yml']
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,7 @@ jobs:
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/pass-nutrition-ui.mjs
+      - run: node tests/pet-sex-nutrition.mjs
 
       - name: Upload mobile nutrition preview screenshots
         if: always()

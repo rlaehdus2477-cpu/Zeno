@@ -1239,6 +1239,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .zeno-pet-settings .zeno-pet-hospital-setting label{font-size:14px!important;font-weight:750;color:#304f66}
 .zeno-pet-settings .zeno-pet-hospital-setting select{width:100%;min-height:44px!important;border:1px solid #d8e1ea;border-radius:10px!important;background:#fff;font-size:14px!important;padding:10px 11px!important;color:#2b465b}
 .zeno-pet-settings .zeno-pet-hospital-setting p{margin:0;font-size:11.5px!important;color:#8794a1}
+.zeno-pet-settings .zeno-pet-sex-setting{display:flex;flex-direction:column;gap:7px}
+.zeno-pet-settings .zeno-pet-sex-setting label{font-size:14px!important;font-weight:750;color:#304f66}
+.zeno-pet-settings .zeno-pet-sex-setting select{width:100%;min-height:44px!important;border:1px solid #d8e1ea;border-radius:10px!important;background:#fff;font-size:14px!important;padding:10px 11px!important;color:#2b465b}
 .zeno-pet-settings .zeno-pet-more{border-top:1px solid #edf0f4;margin-top:1px}
 .zeno-pet-settings .zeno-pet-more summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;color:#6d7d8d;font-size:13.5px;font-weight:650;min-height:46px;padding:12px 0}
 .zeno-pet-settings .zeno-pet-more summary::-webkit-details-marker{display:none}
@@ -4264,6 +4267,8 @@ function zenoCopyAccountPetsToDevice(){
  return zenoImportDeviceProfile(source);
 }
 if(APP_MODE==='owner'&&!state.ownerToken)zenoApplyGuestProfile();
+/* 반려동물 성별(2026-11-30): 'male'|'female', 없으면 미입력. 표시용이며 사료 탐색·AI 정렬에는 쓰지 않습니다. */
+function zenoPetSexValue(v){return v==='male'||v==='female'?v:''}
 let profileSaveTimer;
 let zenoProfileRevision=0;
 function savePersonal(){
@@ -7457,6 +7462,7 @@ if(m.type==='pet-settings'){
    '<div class="zeno-pet-memorial"><strong>추모 기록</strong><p>원할 때만 추모 공간을 만들어 사용할 수 있어요.</p><button type="button" data-action="activate-memorial" data-id="'+e(pet.id)+'">추모 공간 만들기</button></div>';
   body='<section class="zeno-pet-settings">'+zenoPetPhotoPickerMarkup(pet)
    +'<button type="button" class="zeno-pet-record-action" data-action="record" data-id="'+e(pet.id)+'"><span aria-hidden="true">＋</span> 건강 기록 추가</button>'
+   +'<div class="zeno-pet-sex-setting"><label for="zeno-pet-sex">성별</label><select id="zeno-pet-sex" data-pet-id="'+e(pet.id)+'">'+[['','미입력'],['male','수컷'],['female','암컷']].map(([v,l])=>'<option value="'+v+'"'+(zenoPetSexValue(pet.sex)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
    +'<div class="zeno-pet-hospital-setting"><label for="zeno-pet-hospital">단골병원</label><select id="zeno-pet-hospital" data-pet-id="'+e(pet.id)+'"><option value="">설정하지 않음</option>'+hospitalOptions+'</select><p>선택하면 자동으로 저장돼요.</p></div>'
    +'<details class="zeno-pet-more"><summary>추가 설정</summary><div class="zeno-pet-more-content">'+memorial
    +'<div class="zeno-pet-delete-row"><button type="button" data-action="delete-pet" data-id="'+e(pet.id)+'">아이 정보 삭제</button><p>삭제하면 이 아이의 건강 기록도 함께 삭제돼요.</p></div></div></details></section>';
@@ -7495,7 +7501,7 @@ if(m.type==='recovery-setup'){
  +'<form id="recovery-issue-form"><label class="auth-label" for="zeno-current-password">현재 비밀번호</label><input id="zeno-current-password" name="currentPassword" type="password" minlength="10" required autocomplete="current-password">'
  +'<button class="btn full" type="submit">새 복구 코드 발급</button></form>';
 }
-if(m.type==='pet'){title='우리 아이 등록';body=`<form id="pet-form">${zenoPetPhotoPickerMarkup(null)}<div class="field"><label>이름</label><input name="name" maxlength="30" required placeholder="반려동물 이름"></div><div class="field"><label>종류</label><select name="species"><option>고양이</option><option>강아지</option><option>토끼</option><option>햄스터</option><option>조류</option><option>파충류</option><option>기타</option></select></div><div class="formgrid"><div class="field"><label>나이 (선택)</label><input name="age" maxlength="22" placeholder="예: 4살"></div><div class="field"><label>체중 (선택)</label><input name="weight" maxlength="16" placeholder="예: 3.2kg"></div></div><button class="btn full" type="submit">저장하기</button></form>`}
+if(m.type==='pet'){title='우리 아이 등록';body=`<form id="pet-form">${zenoPetPhotoPickerMarkup(null)}<div class="field"><label>이름</label><input name="name" maxlength="30" required placeholder="반려동물 이름"></div><div class="field"><label>종류</label><select name="species"><option>고양이</option><option>강아지</option><option>토끼</option><option>햄스터</option><option>조류</option><option>파충류</option><option>기타</option></select></div><div class="field"><label for="zeno-new-pet-sex">성별 (선택)</label><select id="zeno-new-pet-sex" name="sex"><option value="">선택 안 함</option><option value="male">수컷</option><option value="female">암컷</option></select></div><div class="formgrid"><div class="field"><label>나이 (선택)</label><input name="age" maxlength="22" placeholder="예: 4살"></div><div class="field"><label>체중 (선택)</label><input name="weight" maxlength="16" placeholder="예: 3.2kg"></div></div><button class="btn full" type="submit">저장하기</button></form>`}
 if(m.type==='record'){title='건강 기록 추가';let p=state.pets.find(x=>x.id===m.id);body=`<p class="desc">${e(p?.name)}의 건강 기록</p><form id="record-form"><input type="hidden" name="petId" value="${e(m.id)}"><div class="field"><label>기록 종류</label><select name="kind"><option>예방접종</option><option>건강검진</option><option>진료 기록</option><option>체중 변화</option><option>투약 기록</option><option>건강 메모</option></select></div><div class="field"><label>날짜</label><input type="date" name="date" value="${today()}" required></div><div class="field"><label>상세 내용</label><textarea name="memo" required maxlength="500" placeholder="검진 항목, 예방접종 종류 등"></textarea></div><button class="btn full" type="submit">기록 저장</button></form>`}
 if(m.type==='ask'){title='병원에 질문 보내기';body=`<div class="banner warning" style="margin-bottom:14px">답변 주체: 선택한 제휴 병원 계정 담당자입니다. 수의사 자격과 답변 시간은 검증되지 않았으며 실제 진료를 대신하지 않습니다.</div><form id="question-form"><div class="field"><label>답변을 요청할 병원</label><select name="hospitalId">${HOSPITALS.filter(x=>x.linked).map(x=>`<option value="${x.id}">${e(x.name)}</option>`).join('')}</select></div><div class="field"><label>반려동물 이름</label><input name="petName" maxlength="30" placeholder="예: 조림이"></div><div class="field"><label>궁금한 내용</label><textarea name="text" required maxlength="1200" placeholder="예: 예방접종 일정을 어떤 기준으로 잡는지 궁금합니다."></textarea></div><button class="btn full" type="submit">질문 등록</button></form>`}
 if(m.type==='propose'){title='예약 시간 다시 제안';body=`<form id="propose-form"><input type="hidden" name="bookingId" value="${e(m.id)}"><div class="field"><label>새로 제안할 날짜 및 시간</label><input name="proposedAt" type="datetime-local" required min="${today()}T00:00"></div><div class="field"><label>병원 안내 문구</label><textarea name="hospitalNote" maxlength="300" placeholder="제안 이유 또는 내원 안내"></textarea></div><button class="btn full" type="submit">보호자에게 시간 제안</button></form>`}
@@ -7907,6 +7913,13 @@ document.addEventListener('input',ev=>{
 /* ZENO pet photos: preview selected image without changing any saved data yet. */
 document.addEventListener('change',ev=>{
  const input=ev.target;
+ if(input?.id==='zeno-pet-sex'){
+  const pet=state.pets.find(p=>p.id===input.dataset.petId);
+  if(!pet||state.modal?.type!=='pet-settings'||state.modal.id!==pet.id)return;
+  const sex=zenoPetSexValue(input.value);
+  if(zenoPetSexValue(pet.sex)!==sex){if(sex)pet.sex=sex;else delete pet.sex;savePersonal();}
+  return;
+ }
  if(input?.id==='zeno-pet-hospital'){
   const pet=state.pets.find(p=>p.id===input.dataset.petId);
   if(!pet||state.modal?.type!=='pet-settings'||state.modal.id!==pet.id)return;
@@ -8051,6 +8064,7 @@ if(id==='pet-form'){
   const file=f.querySelector('#zeno-new-pet-photo')?.files?.[0];
   const photo=file?await zenoCompressPetPhoto(file):'';
   const pet={id:uid(),name:val(d.name),species:d.species,age:val(d.age),weight:val(d.weight)};
+  const sex=zenoPetSexValue(d.sex);if(sex)pet.sex=sex;
   state.pets.push(pet);
   if(photo&&!state.ownerToken){
    pet.photoUrl=photo;state.petPhotos[pet.id]=photo;
@@ -9336,7 +9350,8 @@ function zpNuAiRequest(sig,petId,form,ids){
 function zpNuProfileSummary(pet,prof,data,years){
  const n=zpNu(),conditions=prof.conditions||[];
  const neutered={yes:'중성화 완료',no:'중성화 미완료'}[prof.neutered]||'중성화 미입력';
- const basics=[pet.name,pet.age||'나이 미입력',pet.weight||'체중 미입력'].join(' · ');
+ const sexLabel={male:'수컷',female:'암컷'}[pet.sex]||'';
+ const basics=[pet.name,sexLabel,pet.age||'나이 미입력',pet.weight||'체중 미입력'].filter(Boolean).join(' · ');
  const conditionText=conditions.join(', ');
  const pets=n.pets.map(p=>'<option value="'+e(p.id)+'"'+(p.id===pet.id?' selected':'')+'>'+e(p.name)+'</option>').join('');
  const picker='<span class="nu-select-wrap nu-pet-picker"><span class="nu-personal-basics" aria-hidden="true"><span>'+e(basics)+'</span>'+(conditionText?'<span class="nu-conditions" title="'+e(conditionText)+'">· '+e(conditionText)+'</span>':'')+'</span><select data-zp-input="nu-pet" aria-label="반려동물 선택">'+pets+'</select>'+zpNuSelectArrow+'</span>';
@@ -9346,7 +9361,7 @@ function zpNuProfileSummary(pet,prof,data,years){
  else if(n.profileExpanded){
   const labels=[pet.species,data.stage?zpNuStageLabel(data.stage,pet.species):'연령 전체',...zpNuPersonal(pet,prof,years).traits.map(t=>t.label+' 우선')];
   const notes=[prof.neutered==='yes'?'중성화 후 체중 변화 확인':null,prof.bodyCondition==='over'?'체형과 급여량 확인':prof.bodyCondition==='thin'?'체중 변화 확인':null,prof.activity==='low'?'활동량과 급여량 확인':prof.activity==='high'?'활동량에 따른 급여량 확인':null].filter(Boolean);
-  const info=[['중성화',neutered],['활동량',{low:'적음',normal:'보통',high:'많음'}[prof.activity]],['체형',{thin:'마른 편',ideal:'적정',over:'과체중'}[prof.bodyCondition]],['등록 질환',conditions.join(', ')||'없음'],['알레르기',(prof.allergies||[]).join(', ')]];
+  const info=[['성별',sexLabel],['중성화',neutered],['활동량',{low:'적음',normal:'보통',high:'많음'}[prof.activity]],['체형',{thin:'마른 편',ideal:'적정',over:'과체중'}[prof.bodyCondition]],['등록 질환',conditions.join(', ')||'없음'],['알레르기',(prof.allergies||[]).join(', ')]];
   details='<div class="nu-profile-data">'+info.map(([k,v])=>'<span>'+e(k)+' <b>'+e(v||'미입력')+'</b></span>').join('')+'</div>'
    +(n.tab==='personal'?'<p class="nu-auto"><b>'+(n.age==='auto'?'자동 탐색':'탐색 조건')+'</b> '+e(labels.join(' · '))+'</p>':'')
    +(notes.length?'<p class="nu-profile-note">'+e(notes.join(' · '))+'</p>':'')
