@@ -8,27 +8,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m pip install --quiet pillow
-      - name: Download and convert
+      - name: Extract official page images
         run: |
-          mkdir -p out
-          while read id url; do
-            code=$(curl -sS -L -A "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36" -o "out/$id.raw" -w "%{http_code} %{content_type} %{size_download}" --max-time 30 "$url" || echo "curl-fail")
-            echo "$id $code" | tee -a out/status.txt
-          done < .github/acana-urls.txt
-          python3 - <<'PY'
-          import glob,os
-          from PIL import Image
-          for f in sorted(glob.glob('out/*.raw')):
-              i=os.path.basename(f)[:-4]
-              try:
-                  im=Image.open(f);im.load();print(i,'OK',im.format,im.size,im.mode)
-                  im=im.convert('RGBA');im.thumbnail((450,450))
-                  im.save('out/'+i+'.webp','WEBP',quality=88,method=6)
-              except Exception as e:print(i,'DECODE-FAIL',e)
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: acana
-          path: out/
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"
+          for page in ko-KR/ap-ds-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-bountiful-catch-cat.html en-KR/ap-ds-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-adult-small.html ko-KR/ap-ds-aca-adult-small.html; do
+            echo "=== $page $(curl -sS -L -A "$UA" -o p.html -w '%{http_code}' "https://apac.acana.com/$page")"
+            grep -o 'https://apac.acana.com/dw/image/v2/[^"'"'"' ]*sw=450' p.html | sort -u | head -4 | while read u; do
+              echo "IMG $(curl -sS -A "$UA" -o /dev/null -w '%{http_code} %{content_type}' "$u") $u"
+            done
+          done
