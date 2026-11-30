@@ -9319,7 +9319,8 @@ function zpNuBreedGroup(p,breed){const b=ZP_NU_BREEDS.find(([re])=>re.test(p.nam
 function zpNuRuleCompare(a,b,personal,pet,prof){
  const t=p=>personal.traits.filter(x=>x.test(p)).length,st=p=>{const s=zpNuStageOf(p);return personal.stage&&s===personal.stage?0:s==='all'?1:2};
  const br=prof?.breed||pet.breed;
- return zpNuBreedGroup(a,br)-zpNuBreedGroup(b,br)||t(b)-t(a)||st(a)-st(b);
+ const wl=p=>['thin','ideal'].includes(prof?.bodyCondition)&&/라이트|light|웨이트|weight|감량|과체중|피트앤트림|fit\s*&?\s*trim|체중 관리/i.test([p.id,p.name,p.ageText||'',...(p.features||[]),...(p.claims||[])].join(' '))?1:0;
+ return zpNuBreedGroup(a,br)-zpNuBreedGroup(b,br)||t(b)-t(a)||st(a)-st(b)||wl(a)-wl(b);
 }
 function zpNuAiSig(pet,prof,form,ids){return [pet.id,prof.breed||pet.breed||'',pet.age||'',pet.weight||'',form,JSON.stringify([prof.neutered,prof.bodyCondition,prof.activity,prof.allergies||[]]),ids.join(',')].join('|')}
 function zpNuAiRequest(sig,petId,form,ids){
