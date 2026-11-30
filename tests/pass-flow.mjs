@@ -243,6 +243,21 @@ async function sectionNutrition() {
     const deld = await api('PUT', '/api/pass/nutrition/daily', {token: A, body: {petId: 'cat1', productId: pid, dailyG: null}});
     expect(del.status === 200 && !del.data.prices[pid] && !deld.data.daily.cat1[pid], '삭제 실패');
   });
+  await check('N4', 'AI 조건 일치순: PASS 전용, 내 아이만, 후보 목록 밖 id 제외, 품종 전용 사료는 품종이 맞을 때만 위', async () => {
+    const ids = ['rc-cat-ragdoll-adult', 'rc-cat-british-shorthair-adult', 'rc-cat-digestive-care', 'rc-cat-indoor-27', 'not-a-product', 'rc-dog-mini-adult'];
+    expect((await api('POST', '/api/pass/nutrition/rank', {token: B, body: {petId: 'cat1', form: '건식', ids}})).status === 403, 'PASS 없는 보호자 정렬됨');
+    expect((await api('POST', '/api/pass/nutrition/rank', {token: A, body: {petId: 'ghost', form: '건식', ids}})).status === 404, '없는 아이 정렬됨');
+    const r = await api('POST', '/api/pass/nutrition/rank', {token: A, body: {petId: 'cat1', form: '건식', ids}});
+    expect(r.status === 200 && ['ai', 'rule'].includes(r.data.source), '정렬 응답 없음 ' + r.status);
+    const o = r.data.order;
+    expect(o.length === 4 && !o.includes('not-a-product') && !o.includes('rc-dog-mini-adult'), '후보 밖 id 포함 ' + JSON.stringify(o));
+    expect(o.indexOf('rc-cat-ragdoll-adult') >= 2 && o.indexOf('rc-cat-british-shorthair-adult') >= 2, '품종 미입력인데 품종 전용 사료가 위 ' + JSON.stringify(o));
+    expect((await api('PUT', '/api/pass/nutrition/profile/cat1', {token: A, body: {breed: '랙돌'}})).status === 200, '품종 저장 실패');
+    const r2 = await api('POST', '/api/pass/nutrition/rank', {token: A, body: {petId: 'cat1', form: '건식', ids}});
+    expect(r2.data.order[0] === 'rc-cat-ragdoll-adult' && r2.data.order[3] === 'rc-cat-british-shorthair-adult', '랙돌 아이인데 랙돌 사료가 맨 위 아님 ' + JSON.stringify(r2.data.order));
+    expect((await api('GET', '/api/pass/nutrition', {token: A})).data.profiles.cat1.breed === '랙돌', '품종 다시 불러오기 실패');
+    await api('PUT', '/api/pass/nutrition/profile/cat1', {token: A, body: {breed: ''}});
+  });
 }
 
 async function sectionReceipts() {
