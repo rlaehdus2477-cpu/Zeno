@@ -3852,23 +3852,21 @@ html body #app .zh2-home .zh2-head h2,html body #app .zh2-home .zh2-pass-head h2
 html body #app .zh2-home .zh2-more{position:relative!important;display:inline-flex!important;align-items:center!important;gap:2px!important;flex:0 0 auto!important;min-height:28px!important;padding:0 0 0 8px!important;margin:0!important;border:0!important;background:transparent!important;color:var(--h2-muted)!important;font-size:12px!important;font-weight:500!important;white-space:nowrap!important}
 html body #app .zh2-home .zh2-more::after{content:'';position:absolute;inset:-8px -4px}
 html body #app .zh2-home .zh2-search-wrap+.zh2-section{margin-top:20px!important}
-html body #app .zh2-home .zh2-note{margin:4px 0 0!important;padding:0!important;color:var(--h2-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.5!important}
+html body #app .zh2-home .zh2-note{white-space:nowrap;margin:0!important;padding:0!important;color:var(--h2-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.5!important}
 html body #app .zh2-home .zh2-empty{margin:12px 0 0!important;padding:16px!important;border-radius:8px!important;background:var(--h2-alt)!important;color:var(--h2-muted)!important;font-size:13px!important;text-align:center}
 
-/* 3. 지금 진료 중인 병원: 가로 스크롤, 카드 폭 130px 고정(사진 130×98, 4:3) + 간격 8px → 360px 약 2.5개, 412px 약 2.9개 */
-html body #app .zh2-home .zh2-rail{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:8px!important;width:auto!important;max-width:none!important;margin:12px -16px 0!important;padding:0 16px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scroll-padding-inline:16px!important;scrollbar-width:none;overscroll-behavior-x:contain}
+/* 진료 중 병원: 모바일에서 카드 두 개와 다음 카드 일부를 표시 */
+html body #app .zh2-home .zh2-rail{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:8px!important;width:auto!important;max-width:none!important;margin:4px -16px 0!important;padding:0 16px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scroll-padding-inline:16px!important;scrollbar-width:none;overscroll-behavior-x:contain}
 html body #app .zh2-home .zh2-rail::-webkit-scrollbar{display:none}
-html body #app .zh2-home .zh2-hcard{position:relative;flex:0 0 130px;width:130px;min-width:0;scroll-snap-align:start}
-html body #app .zh2-home .zh2-hcard-main{display:block!important;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--h2-text)!important;text-align:left!important}
-html body #app .zh2-home .zh2-hcard-photo{position:relative!important;display:block!important;width:130px!important;height:98px!important;overflow:hidden;border:0!important;border-radius:8px!important;background:var(--h2-alt)!important}
-html body #app .zh2-home .zh2-hcard-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
-html body #app .zh2-home .zh2-hcard-photo img.is-logo{object-fit:contain;padding:12px;box-sizing:border-box;background:#fff}
-html body #app .zh2-home .zh2-hcard-photo svg{display:none!important}
-html body #app .zh2-home .zh2-hcard-name{display:block!important;margin:8px 0 0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;color:var(--h2-text)!important;font-size:14px!important;font-weight:600!important;line-height:1.4!important}
-html body #app .zh2-home .zh2-hcard-region{display:block!important;margin:3px 0 0!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--h2-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.4!important}
-html body #app .zh2-home .zh2-hcard-status{display:block!important;min-height:0!important;margin:3px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px!important;font-weight:500!important;line-height:1.4!important}
-html body #app .zh2-home .zh2-hcard-status.is-open{color:var(--h2-brand)!important}
-html body #app .zh2-home .zh2-hcard-status.is-24{color:var(--h2-brand)!important}
+html body #app .zh2-home .zh2-hcard{position:relative;flex:0 0 min(200px,44%);min-width:0;scroll-snap-align:start}
+html body #app .zh2-home .zh2-hcard-main{display:grid!important;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;gap:2px 6px;width:100%;height:78px;padding:7px;border:0;border-radius:10px;background:var(--h2-bg);box-shadow:0 1px 4px #182b4614!important;text-align:left}
+html body #app .zh2-home .zh2-hcard-photo{grid-row:span 3;display:block;width:52px;height:62px;overflow:hidden;border-radius:8px;background:var(--h2-alt)}
+html body #app .zh2-home .zh2-hcard-photo img{display:block;width:100%;height:100%;object-fit:cover}
+html body #app .zh2-home .zh2-hcard-photo img.is-logo{object-fit:contain;padding:3px;box-sizing:border-box;border:1px solid var(--h2-line);border-radius:inherit;background:#f4f6f9}
+html body #app .zh2-home .zh2-hcard-name,.zh2-home .zh2-hcard-region{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #app .zh2-home .zh2-hcard-name{padding-right:17px;color:var(--h2-text);font-size:13px;font-weight:600}
+html body #app .zh2-home .zh2-hcard-region{color:var(--h2-muted);font-size:11px}
+html body #app .zh2-home .zh2-hcard-status{justify-self:start;border-radius:4px;padding:1px 5px;background:#eaf3ff;color:#215fa9;font-size:10px}
 html body #app .zh2-home .zh2-fav{position:absolute!important;top:4px!important;right:4px!important;display:grid!important;place-items:center!important;width:22px!important;height:22px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:var(--h2-fav-bg)!important;color:var(--h2-muted)!important}
 html body #app .zh2-home .zh2-fav.is-saved{color:var(--h2-brand)!important}
 html body #app .zh2-home .zh2-fav svg{width:14px!important;height:14px!important}
@@ -3876,7 +3874,7 @@ html body #app .zh2-home .zh2-fav svg{width:14px!important;height:14px!important
 html body #app .zh2-home .zh2-fav::after{content:'';position:absolute;inset:-8px}
 /* 홈 카드 사진 위에는 넘김 화살표·사진 탐색 버튼을 두지 않음 (상세 화면 사진 넘김은 그대로) */
 html body #app .zh2-home .zh2-hcard-photo :is(button,[class*="arrow"],[class*="nav"],[class*="prev"],[class*="next"]){display:none!important}
-html body #app .zh2-home .zh2-hcard-more{flex:0 0 130px!important;width:130px!important;min-width:0!important;height:98px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;padding:12px!important;margin:0!important;border:0!important;border-radius:8px!important;background:var(--h2-alt)!important;color:var(--h2-text)!important;text-align:left!important;scroll-snap-align:start}
+html body #app .zh2-home .zh2-hcard-more{flex:0 0 130px!important;width:130px!important;min-width:0!important;height:78px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;padding:12px!important;margin:0!important;border:0!important;border-radius:8px!important;background:var(--h2-alt)!important;color:var(--h2-text)!important;text-align:left!important;scroll-snap-align:start}
 html body #app .zh2-home .zh2-hcard-more strong{font-size:14px!important;font-weight:600!important;line-height:1.4}
 html body #app .zh2-home .zh2-hcard-more small{color:var(--h2-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.4}
 
@@ -3900,16 +3898,10 @@ html body #app .zh2-home .zh2-list{display:block!important;margin:12px 0 0!impor
 html body #app .zh2-home .zh2-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--h2-line)!important;border-radius:0!important;background:transparent!important;color:var(--h2-text)!important;font-size:14px!important;font-weight:500!important;text-align:left!important}
 html body #app .zh2-home .zh2-row:last-child{border-bottom:0!important}
 
-/* 7. ZENO PASS: #F0F6FC 단색 배너(파란 바탕·제목 강조 유지). 2026-11-30: 안쪽 흰 박스 제거, 구분선 있는 2×2 글자 배치(칸 40px, 글자 13px) */
-html body #app .zh2-home .zh2-pass{display:block!important;margin:16px 0 0!important;padding:16px!important;border:0!important;border-radius:12px!important;background:var(--h2-pass)!important}
-html body #app .zh2-home .zh2-pass-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:28px}
-html body #app .zh2-home .zh2-pass-head h2{color:var(--h2-brand)!important;font-weight:700!important}
-html body #app .zh2-home .zh2-pass-price{margin:0!important;padding:0!important;color:var(--h2-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.5!important}
-html body #app .zh2-home .zh2-pass-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;margin:8px 0 0!important;padding:0!important;border:0!important;border-top:1px solid var(--h2-pass-line)!important}
-html body #app .zh2-home .zh2-pass-item{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 12px 0 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--h2-text)!important;font-size:13px!important;font-weight:500!important;line-height:1.4!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-html body #app .zh2-home .zh2-pass-item:nth-child(odd){border-right:1px solid var(--h2-pass-line)!important}
-html body #app .zh2-home .zh2-pass-item:nth-child(even){padding:0 0 0 12px!important}
-html body #app .zh2-home .zh2-pass-item:nth-child(n+3){border-top:1px solid var(--h2-pass-line)!important}
+html body #app .zh2-home .zh2-pass{display:flex;align-items:center;justify-content:space-between;width:100%;height:62px;margin:9px 0 0;padding:5px 12px;border:0;border-radius:12px;background:var(--h2-alt);color:var(--h2-text);text-align:left}
+html body #app .zh2-home .zh2-pass-copy{display:grid;gap:1px;font-size:11px;line-height:1.3;color:color-mix(in srgb,var(--h2-muted) 90%,var(--h2-text))}
+html body #app .zh2-home .zh2-pass-copy small{color:color-mix(in srgb,var(--h2-brand) 85%,var(--h2-text));font-size:10px;font-weight:700}
+html body #app .zh2-home .zh2-pass-copy strong{color:var(--h2-text);font-size:14px;font-weight:600}
 html body #app .zh2-home #zeno-home-ads:not(:empty){margin-top:24px}
 
 /* 8. 홈 바깥 여백: 위 여백 없이 헤더 56px부터, 아래는 하단 탭(58px)+기기 safe-area 만큼만 비움 */
@@ -3920,7 +3912,7 @@ html body #app main.content>.zh2-home~.footer{margin:16px 0 0!important;padding:
 html[data-theme="dark"] body #app main.content>.zh2-home~.footer,html.dark body #app main.content>.zh2-home~.footer{color:#a3adba!important}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app main.content>.zh2-home~.footer{color:#a3adba!important}}
 
-/* 태블릿·데스크톱: 같은 130px 카드, 좌우 여백만 화면 안쪽으로 */
+/* 태블릿·데스크톱: 좌우 여백만 화면 안쪽으로 */
 @media(min-width:751px){html body #app .zh2-home .zh2-rail{margin:12px 0 0!important;padding:0 0 4px!important;scroll-padding-inline:0!important}}
 /* 어두운 화면: 기존 방식대로 로고에 흰 바탕을 둬 보이게 함 */
 html[data-theme="dark"] body #app .zh2-home .zh2-header .zeno-global-brand,html.dark body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}
@@ -6232,16 +6224,19 @@ function zenoHomeOperatingRail(){
   .sort(zenoPartnerFirst);
  const chev=zenoHomeChevron();
  const cards=open.map(h=>{
-  const p=(Array.isArray(h.photos)?h.photos:[]).find(x=>x.approved===true&&x.url);
+  const photos=(Array.isArray(h.photos)?h.photos:[]).filter(photo=>photo.approved===true&&photo.url);
+  const p=photos.find(photo=>!photo.isLogo&&photo.fit!=='contain')||photos[0];
   const img=p?'<img src="'+e(p.url)+'" alt="" class="'+(p.isLogo||p.fit==='contain'?'is-logo':'')+'" loading="lazy">':'';
-  const badge=h.name==='동물병원 이야기'?'진료 중 · 등록시간 기준':h.id==='pub034'?zenoArkReferenceOpenLabel(h):h.is24?'진료 중 · 24시간':zenoHomeOpenLabel(h);
+  const hoursLabel=h.id==='pub034'?zenoArkReferenceOpenLabel(h):zenoHomeOpenLabel(h);
+  const hours=h.is24?'24시간':hoursLabel.match(/\d{2}:\d{2}까지/)?.[0];
+  const region=String(h.region||'').split('·').pop().trim();
   const saved=(state.favorites||[]).includes(h.id);
   // 2026-11-30 홈 개편: 사진·병원명·지역·진료 상태·즐겨찾기만. 응급 수용 여부는 카드에 표시하지 않음(위 안내 문구 참고)
   return '<div class="zh2-hcard"><button type="button" class="zh2-hcard-main" data-action="details" data-id="'+e(h.id)+'">'
    +'<span class="zh2-hcard-photo'+(img?'':' is-empty')+'">'+img+'</span>'
    +'<strong class="zh2-hcard-name">'+e(h.name)+'</strong>'
-   +'<small class="zh2-hcard-region">'+e(String(h.region||'').split('·').pop().trim())+'</small>'
-   +'<span class="zh2-hcard-status '+(h.is24?'is-24':'is-open')+'">'+e(String(badge).replace(/\s*\(?등록시간 기준\)?/g,'').replace(/\s*·\s*$/,''))+'</span></button>'
+   +'<small class="zh2-hcard-region">'+e([region,hours].filter(Boolean).join(' · '))+'</small>'
+   +'<span class="zh2-hcard-status">진료 중</span></button>'
    +'<button type="button" class="zh2-fav'+(saved?' is-saved':'')+'" data-action="favorite" data-id="'+e(h.id)+'" aria-pressed="'+saved+'" aria-label="'+e(h.name)+' '+(saved?'저장 해제':'저장')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="'+(saved?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button></div>';
  }).join('');
  const more='<button type="button" class="zh2-hcard-more" data-action="show-all-hospitals" aria-label="전체 병원 목록으로 이동"><strong>더 많은 병원 찾기</strong><small>운영시간 미확인 병원도 살펴보기</small></button>';
@@ -6269,19 +6264,8 @@ const ZENO_HOME_PASS_ICONS={
  rx:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
  receipts:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'
 };
-/* 2026-11-30 홈 개편: PASS 배너 — 제목·이용료·기능 4개(2×2). 기능 이름은 PASS 화면(ZP_FEATURES)과 같고, 누르면 해당 기능으로 이동.
-   이용료·시범 운영 여부는 서버 PASS 정책(/api/pass: priceKrw, billing)을 우선 사용하고, 불러오기 전에는 서버 기본값(ZP_PRICE_KRW=1800, pilot-free)과 같은 값을 씀 */
-const ZENO_HOME_PASS_DEFAULT={priceKrw:1800,billing:'pilot-free'};
 function zenoHomePass(){
- const p=(state.zp&&state.zp.pass)||{};
- const price=Number.isFinite(Number(p.priceKrw))&&Number(p.priceKrw)>0?Number(p.priceKrw):ZENO_HOME_PASS_DEFAULT.priceKrw;
- const billing=p.billing||ZENO_HOME_PASS_DEFAULT.billing;
- const status=billing==='pilot-free'?'현재 시범 운영 중':'';
- // 홈 배치: 진료비 통합 비교 | 영수증·의료비 관리 / 맞춤 사료 찾기 | 처방식 재고 확인 (기능·연결은 ZP_FEATURES 그대로)
- const items=['fees','receipts','nutrition','rx'].map(k=>ZP_FEATURES.find(f=>f.key===k)).filter(Boolean).map(f=>'<button type="button" class="zh2-pass-item" data-zp="view" data-value="'+e(f.key)+'">'+e(f.title)+'</button>').join('');
- return '<section class="zh2-pass" aria-labelledby="zh2-pass-title"><div class="zh2-pass-head"><h2 id="zh2-pass-title">ZENO PASS</h2><button type="button" class="zh2-more zh2-pass-more" data-nav="pass">자세히'+zenoHomeChevron()+'</button></div>'
-  +'<p class="zh2-pass-price">월 '+e(price.toLocaleString('ko-KR'))+'원'+(status?' · '+e(status):'')+'</p>'
-  +'<div class="zh2-pass-grid">'+items+'</div></section>';
+ return '<button type="button" class="zh2-pass" data-nav="pass"><span class="zh2-pass-copy"><small>ZENO PASS</small><strong>진료비 한눈에 비교</strong><span>의료비 관리 · 맞춤 영양 관리 · 처방식 재고 확인</span></span>'+zenoHomeChevron()+'</button>';
 }
 function home(){
  const areas=['청주 전체','청주 상당구','청주 서원구','청주 흥덕구','청주 청원구'];
@@ -6304,7 +6288,7 @@ function home(){
  const regionItems=areas.map(area=>'<button type="button" role="option" aria-selected="'+(area===state.homeArea)+'" class="'+(area===state.homeArea?'selected':'')+'" data-action="home-area-select" data-value="'+e(area)+'">'+e(area)+'</button>').join('');
  const areaMenu=state.homeAreaOpen?'<div class="zeno-v10-area-menu" id="zeno-v10-area-menu" role="listbox" aria-label="청주 지역 선택">'+regionItems+'</div>':'';
  const chev=zenoHomeChevron();
- // 2026-11-30 홈 개편 순서: 헤더 → 검색 → 지금 진료 중인 병원 → 진료과목 → 증상·응급 → 조건별 병원 찾기 → ZENO PASS (→ 하단 탭)
+ // 2026-11-30 홈 개편 순서: 헤더 → 검색 → 지금 진료 중인 병원 → 진료과목 → 증상·응급 → ZENO PASS → 조건별 병원 찾기 (→ 하단 탭)
  // 홈에서 빠진 항목의 화면·기능은 그대로: 예약·접수 안내(병원 찾기 화면·조건 필터), 야간 진료(병원 찾기 필터), 내 예약(더 보기), 병원 수 요약
  // 조건별 병원 찾기: 모두 기존 탐색 기능에 연결 (예약 접수 방법 = 예약 방법 모아보기 화면)
  // 2026-11-30: 입원·야간 관리 정보는 필터와 병원 상세에서만 보여 주기로 해 홈 목록에서 '야간 수의사 상주 입원실'을 뺌 (night-vet-ward-shortcut 처리·필터·데이터는 그대로)
@@ -6328,10 +6312,10 @@ function home(){
  +'<section class="zh2-section zh2-duo" aria-label="증상으로 병원 찾기 및 응급 진료">'
  +'<button type="button" class="zh2-duo-item is-symptom" data-nav="symptoms"><span class="zh2-duo-copy"><strong>증상으로 병원 찾기</strong><small>증상별 진료과목 안내</small></span>'+chev+'</button>'
  +'<button type="button" class="zh2-duo-item is-emergency" data-nav="emergency"><span class="zh2-duo-copy"><strong>응급 진료</strong><small>응급 시 전화로 먼저 확인</small></span>'+chev+'</button></section>'
+ +zenoHomePass()
  +'<section class="zh2-section zh2-conditions" aria-label="조건별 병원 찾기"><div class="zh2-head"><h2>조건별 병원 찾기</h2></div><div class="zh2-list">'
  +conditions.map(([attrs,label])=>'<button type="button" class="zh2-row" '+attrs+'><span>'+e(label)+'</span>'+chev+'</button>').join('')
  +'</div></section>'
- +zenoHomePass()
  // 유료 광고 슬롯은 유지 (광고가 있을 때만 보임)
  +'<div id="zeno-home-ads">'+zenoHomeAdCards()+'</div>'
  +picker+'</div>';
