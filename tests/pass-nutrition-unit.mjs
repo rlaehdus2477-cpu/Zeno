@@ -131,7 +131,7 @@ await check('U7', '사료 목록 무결성: 중복 없음, 특성·연령 값, �
   const urls = raw.filter(p => !/^https:\/\/(www\.purinapetcare|www\.doowonpet)/.test(p.url)).map(p => p.url);
   const dupUrl = urls.filter((x, i, a) => a.indexOf(x) !== i);
   if (dupUrl.length) throw new Error('같은 공식 페이지가 두 번 등록됨: ' + dupUrl);
-  const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/)/;
+  const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/|www\.mongekorea\.co\.kr\/monge(-cat)?\/\?idx=)/;
   for (const p of CATALOG) {
     if (!official.test(p.url)) throw new Error('공식 링크 아님: ' + p.id);
     if (p.price || p.priceKrw) throw new Error('판매가 포함: ' + p.id);

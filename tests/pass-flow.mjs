@@ -200,7 +200,7 @@ async function sectionNutrition() {
     const gen = r.data.catalog.filter(p => p.kind === '일반식'), rx = r.data.catalog.filter(p => p.kind === '처방식');
     expect(gen.length >= 30 && rx.length === 33, '사료 수 이상 ' + gen.length + '/' + rx.length);
     expect(r.data.generalCatalogStatus === 'ready', '일반 사료 상태가 준비 중');
-    const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/)/;
+    const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/|www\.mongekorea\.co\.kr\/monge(-cat)?\/\?idx=)/;
     expect(r.data.catalog.every(p => official.test(p.url) && p.checked && p.source), '공식 출처·확인일 없는 제품 있음');
     expect(gen.every(p => p.analysis && ['asFed', 'dryMatter'].includes(p.analysis.basis) && ['건식', '습식'].includes(p.form) && ['강아지', '고양이'].includes(p.species)), '일반 사료 필드 누락');
     expect(gen.every(p => !p.price && !p.priceKrw), '판매가가 들어 있음');
