@@ -100,6 +100,9 @@ for(const width of [360,390,412,768,1024]){
     care,careHead:q('.zh2-care .zh2-more')?.textContent.trim(),
     duo,rows,
     sectionTitle:{size:cs(ch).fontSize,weight:cs(ch).fontWeight},
+    titles:qa('.zh2-head h2').map(h=>[cs(h).fontSize,cs(h).fontWeight]),
+    radii:{search:cs(q('.zh2-search')).borderTopLeftRadius,chip:cs(q('.zh2-care-grid button')).borderTopLeftRadius,duo:cs(q('.zh2-duo-item')).borderTopLeftRadius,pass:cs(pass).borderTopLeftRadius,photo:cs(q('.zh2-hcard-photo')).borderTopLeftRadius},
+    gaps:{railToCare:Math.round(box(q('.zh2-care')).top-box(q('.zh2-rail')).bottom),listToPass:Math.round(box(pass).top-box(q('.zh2-list')).bottom)},
     pass:{title:pt.textContent,titleSize:cs(pt).fontSize,titleWeight:cs(pt).fontWeight,titleColor:cs(pt).color,bg:cs(pass).backgroundColor,more:more.textContent.trim(),moreBg:cs(more).backgroundColor,moreBorder:cs(more).borderTopWidth,moreNav:more.dataset.nav,
       price:pass.querySelector('.zh2-pass-price').textContent,items:items.map(i=>({...box(i),fs:cs(i).fontSize,text:i.textContent.trim(),ta:cs(i).textAlign,jc:cs(i).justifyContent,bg:cs(i).backgroundColor,svg:i.querySelectorAll('svg').length,radius:cs(i).borderTopLeftRadius,br:cs(i).borderRightWidth,bl:cs(i).borderLeftWidth,bt:cs(i).borderTopWidth,key:i.dataset.value,padL:parseFloat(cs(i).paddingLeft)})),
       grid:{bt:cs(q('.zh2-pass-grid')).borderTopWidth},h:box(pass).h,radius:cs(pass).borderTopLeftRadius},
@@ -111,7 +114,7 @@ for(const width of [360,390,412,768,1024]){
     fonts:cs(home).fontFamily,
     brokenImgs:qa('.zh2-home img').filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src),
     nav:qa('.mobilebar button').filter(b=>b.getBoundingClientRect().height>0).map(b=>({text:b.textContent.trim(),current:b.getAttribute('aria-current'),nav:b.dataset.nav,svg:!!b.querySelector('svg'),pb:cs(b.parentElement).paddingBottom})),
-    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.t&&x.w===700&&x.s===18)),
+    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>17)&&!(x.t==='ZENO PASS'&&x.w===700&&x.s===17)),
     lowContrast:qa('.zh2-home :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(cs(el).color),b=lum(bgOf(el));return {t:el.textContent.trim().slice(0,14),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))
    };
   });
@@ -144,7 +147,7 @@ for(const width of [360,390,412,768,1024]){
    assert.ok(/^진료 중( · |$)/.test(c.status),tag+' 진료 중·24시간 표시 체계 통일 '+c.status);
    assert.equal(c.border,'0px',tag+' 카드 테두리 최소화');
    assert.ok(Math.round(c.w)===130&&Math.round(c.photo.w)===130&&c.photo.h>=96&&c.photo.h<=99&&Math.abs(c.photo.w/c.photo.h-4/3)<0.02,tag+' 카드 130·사진 4:3(96~99px) '+JSON.stringify([c.w,c.photo.w,c.photo.h]));
-   assert.ok(Math.round(c.favBox.w)===26&&Math.round(c.favBox.h)===26&&Math.round(c.favBox.top-c.photo.top)===6&&Math.round(c.photo.right-c.favBox.right)===6,tag+' 즐겨찾기 26px·6px 안쪽');
+   assert.ok(Math.round(c.favBox.w)===22&&Math.round(c.favBox.h)===22&&Math.round(c.favBox.top-c.photo.top)===4&&Math.round(c.photo.right-c.favBox.right)===4,tag+' 즐겨찾기 22px·4px 안쪽');
    assert.equal(c.statusSize,'12px',tag+' 진료 상태 12px');
    assert.equal(c.photoButtons,0,tag+' 홈 카드 사진 위 넘김 화살표 없음');
    assert.equal(c.nameSize,'14px',tag+' 병원명 14px');
@@ -157,34 +160,35 @@ for(const width of [360,390,412,768,1024]){
   assert.ok(Math.max(...m.care.map(c=>c.w))-Math.min(...m.care.map(c=>c.w))<=1,tag+' 진료과목 균등 폭');
   assert.equal(m.careHead,'전체 보기',tag+' 진료과목 전체 보기');
   // 증상·응급
-  assert.deepEqual(m.duo.map(d=>[d.title,d.desc]),[['증상으로 병원 찾기','증상별 진료과목 안내'],['응급 진료','응급 진료 병원 확인']],tag+' 증상·응급 문구');
+  assert.deepEqual(m.duo.map(d=>[d.title,d.desc]),[['증상으로 병원 찾기','증상별 진료과목 안내'],['응급 진료','응급 시 전화로 먼저 확인']],tag+' 증상·응급 문구');
   assert.ok(Math.abs(m.duo[0].w-m.duo[1].w)<=1&&Math.abs(m.duo[0].h-m.duo[1].h)<=1&&Math.abs(m.duo[0].top-m.duo[1].top)<=1,tag+' 증상·응급 같은 크기');
   assert.ok(m.duo.every(d=>d.svgs===1&&d.chev===1),tag+' 증상·응급 화살표 외 아이콘 없음');
   assert.ok(m.duo[0].h>=60&&m.duo[0].h<=64,tag+' 증상·응급 높이 60~64 '+m.duo[0].h);
   { const [r,g,b]=m.duo[1].titleColor.match(/\d+/g).map(Number); assert.ok(r>g+40&&r>b+40,tag+' 응급 제목만 붉은색'); }
   assert.notEqual(m.duo[1].descColor,m.duo[1].titleColor,tag+' 응급 설명은 붉은색 아님');
   // 조건별
-  assert.deepEqual(m.rows.map(r=>r.text),['내 주변 병원 찾기','24시간 진료 병원','예약 접수 방법','야간 수의사 상주 입원실','고양이 친화 병원','특수동물 진료 병원'],tag+' 조건별 6개');
+  assert.deepEqual(m.rows.map(r=>r.text),['내 주변 병원 찾기','24시간 진료 병원','예약 접수 방법','고양이 친화 인증 병원','특수동물 진료 병원'],tag+' 조건별 5개 (야간 수의사 상주 입원실은 필터·상세에서만)');
   assert.ok(m.rows.every(r=>r.fs==='14px'),tag+' 조건별 14px');
-  assert.ok(m.rows.every(r=>Math.round(r.h)===44&&r.svgs===1&&r.chev===1),tag+' 조건별 행 44px·화살표만');
+  assert.ok(m.rows.every(r=>Math.round(r.h)===40&&r.svgs===1&&r.chev===1),tag+' 조건별 행 40px·화살표만');
   assert.ok(m.rows.slice(0,-1).every(r=>r.bb==='1px'),tag+' 조건별 구분선');
   assert.ok(!/\d+\s*곳/.test(m.rows.map(r=>r.text).join()),tag+' 병원 수 표시 금지');
   // 제목 규격
-  assert.deepEqual([m.sectionTitle.size,m.sectionTitle.weight],['18px','700'],tag+' 섹션 제목 18/700');
+  assert.deepEqual([m.sectionTitle.size,m.sectionTitle.weight],['17px','600'],tag+' 섹션 제목 17/600');
+  assert.deepEqual(m.titles,[['17px','600'],['17px','600'],['17px','600']],tag+' 세 섹션 제목 같은 규격');
   // PASS
   assert.equal(m.pass.title,'ZENO PASS',tag+' PASS 제목');
-  assert.deepEqual([m.pass.titleSize,m.pass.titleWeight],[m.sectionTitle.size,m.sectionTitle.weight],tag+' PASS 제목 = 조건별 제목 규격');
+  assert.deepEqual([m.pass.titleSize,m.pass.titleWeight],['17px','700'],tag+' PASS 제목 17px·굵기 강조 유지');
   if(scheme==='light'){assert.equal(m.pass.titleColor,'rgb(35, 118, 229)',tag+' PASS 제목 브랜드 블루');assert.equal(m.pass.bg,'rgb(240, 246, 252)',tag+' PASS 배경 #F0F6FC');}
   assert.equal(m.pass.more,'자세히',tag+' 자세히');
   assert.ok(/rgba\(0, 0, 0, 0\)|transparent/.test(m.pass.moreBg)&&m.pass.moreBorder==='0px'&&m.pass.moreNav==='pass',tag+' 자세히는 배경 없는 텍스트');
   assert.equal(m.pass.price,'월 1,800원 · 현재 시범 운영 중',tag+' 이용료 문구');
-  assert.deepEqual(m.pass.items.map(i=>i.text),['공개 진료비 비교','영수증·의료비 관리','맞춤 사료 찾기','처방식 재고 확인'],tag+' PASS 기능명·배치');
+  assert.deepEqual(m.pass.items.map(i=>i.text),['진료비 통합 비교','영수증·의료비 관리','맞춤 사료 찾기','처방식 재고 확인'],tag+' PASS 기능명·배치');
   assert.deepEqual(m.pass.items.map(i=>i.key),['fees','receipts','nutrition','rx'],tag+' PASS 기능 연결');
   { const it=m.pass.items,t=it.map(i=>Math.round(i.top)),l=it.map(i=>Math.round(i.left));
     assert.ok(t[0]===t[1]&&t[2]===t[3]&&t[2]>t[0]&&l[0]===l[2]&&l[1]===l[3]&&l[1]>l[0],tag+' PASS 2×2 '+JSON.stringify({t,l})); }
-  assert.ok(m.pass.items.every(i=>i.ta==='left'&&/start|normal|left/.test(i.jc)&&i.svg===0&&i.radius==='8px'&&Math.round(i.h)===36),tag+' PASS 항목 왼쪽 정렬·36px·화살표 없음');
-  assert.ok(m.pass.items.every(i=>i.bl==='0px'&&i.bt==='0px'&&i.br==='0px')&&m.pass.grid.bt==='0px',tag+' PASS 표 형태 구분선 없음');
-  assert.ok(m.pass.h>=150&&m.pass.h<=172,tag+' PASS 높이 '+m.pass.h);
+  assert.ok(m.pass.items.every(i=>i.ta==='left'&&/start|normal|left/.test(i.jc)&&i.svg===0&&i.radius==='0px'&&Math.round(i.h)===40&&/rgba\(0, 0, 0, 0\)|transparent/.test(i.bg)),tag+' PASS 항목 박스 없음·왼쪽 정렬·40px');
+  { const it=m.pass.items; assert.ok(m.pass.grid.bt==='1px'&&it[0].br==='1px'&&it[2].br==='1px'&&it[1].br==='0px'&&it[3].br==='0px'&&it[2].bt==='1px'&&it[3].bt==='1px'&&it[0].bt==='0px'&&it.every(i=>i.bl==='0px'),tag+' PASS 구분선 2×2'); }
+  assert.ok(m.pass.h>=140&&m.pass.h<=172,tag+' PASS 높이 '+m.pass.h);
   assert.ok(m.pass.items.every(i=>i.fs==='13px'),tag+' PASS 항목 13px');
   assert.equal(m.pass.radius,'12px',tag+' PASS 모서리 12px');
   // 하단 안내 문구: PASS 아래 과도한 공백 없음, 12px, #64748B(밝은 화면)
@@ -195,7 +199,14 @@ for(const width of [360,390,412,768,1024]){
   // 상단 여백·섹션 간격
   assert.equal(m.header.top,m.bannerBottom,tag+' 헤더 위 여백 없음 (오류 안내 띠가 있으면 그 바로 아래)');
   assert.equal(m.search.top-m.header.bottom,0,tag+' 로고~검색창 사이 불필요 여백 없음');
-  assert.ok(m.duo.every(d=>d.radius==='10px'),tag+' 증상·응급 모서리 10px');
+  assert.ok(m.duo.every(d=>d.radius==='12px'),tag+' 증상·응급 모서리 12px');
+  assert.ok(/rgba\(0, 0, 0, 0\)|transparent/.test(m.duo[1].bg),tag+' 응급 카드 배경 없음 '+m.duo[1].bg);
+  assert.notEqual(m.duo[0].bg,m.duo[1].bg,tag+' 증상·응급 무게 구분');
+  // 모서리: 검색창 8px(입력) · 진료과목 칩 알약형 · 배너 12px · 사진 8px
+  assert.deepEqual(m.radii,{search:'8px',chip:'18px',duo:'12px',pass:'12px',photo:'8px'},tag+' 요소별 모서리');
+  // 간격: 진료 중 카드~진료과목 24px, 조건별 목록~PASS 16px(마지막 행 안쪽 여백 포함 약 26px)
+  assert.equal(m.gaps.railToCare,24,tag+' 카드~진료과목 간격');
+  assert.equal(m.gaps.listToPass,16,tag+' 목록~PASS 간격');
   // 금지 요소
   assert.ok(!EMOJI.test(m.emoji),tag+' 이모지 사용');
   if(scheme==='light')assert.deepEqual(m.darkBg,[],tag+' 진한(네이비) 배경');
@@ -235,12 +246,11 @@ for(const width of [360,390,412,768,1024]){
   ['.zh2-duo-item.is-emergency',s=>s.page==='emergency','응급 진료'],
   ['.zh2-row[data-action="home-nearby"]',s=>s.page==='search'&&s.nearby.calls===1,'내 주변 병원 찾기'],
   ['.zh2-row[data-action="around-clock-shortcut"]',s=>s.page==='search'&&s.filters.join()==='24시','24시간 진료 병원'],
-  ['.zh2-row[data-action="cat-friendly-shortcut"]',s=>s.page==='search'&&s.filters.join()==='고양이 친화','고양이 친화 병원'],
+  ['.zh2-row[data-action="cat-friendly-shortcut"]',s=>s.page==='search'&&s.filters.join()==='고양이 친화','고양이 친화 인증 병원'],
   ['.zh2-row[data-value="특수동물"]',s=>s.page==='search'&&s.specialty==='특수동물','특수동물 진료 병원'],
   ['.zh2-row[data-nav="reservation-directory"]',s=>s.page==='reservation-directory','예약 접수 방법'],
-  ['.zh2-row[data-action="night-vet-ward-shortcut"]',s=>s.page==='search'&&s.filters.join()==='입원 가능,야간 수의사 상주'&&s.count>0,'야간 수의사 상주 입원실'],
   ['.zh2-pass-more',s=>s.page==='pass','PASS 자세히'],
-  ...[['rx','처방식 재고 확인'],['fees','공개 진료비 비교'],['nutrition','맞춤 사료 찾기'],['receipts','영수증·의료비 관리']].map(([k,l])=>['.zh2-pass-item[data-value="'+k+'"]',s=>s.page==='pass'&&s.zpView===k,'PASS '+l])
+  ...[['rx','처방식 재고 확인'],['fees','진료비 통합 비교'],['nutrition','맞춤 사료 찾기'],['receipts','영수증·의료비 관리']].map(([k,l])=>['.zh2-pass-item[data-value="'+k+'"]',s=>s.page==='pass'&&s.zpView===k,'PASS '+l])
  ];
  for(const [sel,ok,label] of cases){
   await fresh();await click(sel);
@@ -249,6 +259,15 @@ for(const width of [360,390,412,768,1024]){
   assert.ok(ok(s),label+' 이동 실패 '+JSON.stringify(s));
   nav.push(label+'→'+s.page+(s.filters.length?'('+s.filters.join(',')+')':'')+(s.specialty?'('+s.specialty+')':'')+(s.zpView&&s.page==='pass'?'('+s.zpView+')':'')+(label==='내 주변 병원 찾기'?'(내 주변 검색 실행)':''));
  }
+ // 홈에서 뺀 '야간 수의사 상주 입원실': 기존 바로가기 처리와 필터는 그대로 동작
+ await fresh();
+ assert.equal(await page.locator('.zh2-home [data-action="night-vet-ward-shortcut"]').count(),0,'홈에 야간 입원실 항목 없음');
+ await page.evaluate(()=>{const b=document.createElement('button');b.dataset.action='night-vet-ward-shortcut';b.id='__nv';document.querySelector('.zh2-home').append(b)});
+ await click('#__nv');
+ { const s=await st(); assert.ok(s.page==='search'&&s.filters.join()==='입원 가능,야간 수의사 상주'&&s.count>0,'야간 입원실 필터 유지 '+JSON.stringify(s)); nav.push('야간 수의사 상주 필터 유지→search('+s.filters.join(',')+', '+s.count+'곳)'); }
+ // 고양이 친화 인증 목록: ISFM 등급 표시
+ await fresh();await click('.zh2-row[data-action="cat-friendly-shortcut"]');
+ { const tags=await page.locator('.zeno-search-tag').allTextContents(); assert.ok(tags.some(t=>/^ISFM Gold · /.test(t)),'목록 ISFM 등급 표시 '+JSON.stringify(tags)); nav.push('고양이 친화 인증 목록 등급: '+[...new Set(tags.filter(t=>/ISFM/.test(t)))].join(' / ')); }
  // 즐겨찾기
  await fresh();
  const id=await page.locator('.zh2-fav').first().getAttribute('data-id');
