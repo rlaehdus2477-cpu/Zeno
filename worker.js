@@ -1082,6 +1082,14 @@ const ZP_FEED_PHOTOS={
   "hm-dog-ultra-500plus": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-pure-protein": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
   "hm-dog-intestinal-lowfat-can": {"source":"닥터 힐메딕스 공식 제품 페이지 사진"},
+  /* 보호자(도연)가 직접 받아 제공한 제품 포장 사진 5종 — 포장 부분만 잘라 저장소 WebP로 보관 (2026-11-30)
+     공식 사이트 자동 수집이 막혀 있거나(퓨리나) 수입사 페이지에 제품별 사진이 없어(오리젠) 대신 사용.
+     아카나 바운티풀 캐치: 공식 페이지 앞면 사진 주소(HTTP 400) 대신 저장소 사진. 퓨리나 사진은 리브클리어 인도어 헤어볼 컨트롤 치킨 포장 */
+  "purina-cat-liveclear": {"source":"제공받은 제품 포장 사진"},
+  "orijen-cat-kitten": {"source":"제공받은 제품 포장 사진"},
+  "orijen-cat-six-fish": {"source":"제공받은 제품 포장 사진"},
+  "orijen-cat-fit-trim": {"source":"제공받은 제품 포장 사진"},
+  "acana-cat-bountiful-catch": {"source":"제공받은 제품 포장 사진"},
   /* 몬지 19종: 몬지코리아 공식 상품 사진에서 포장만 잘라 저장소 WebP로 보관 */
   "monge-dog-mini-starter": {"source":"몬지코리아 공식 제품 사진"},
   "monge-cat-adult-hairball": {"source":"몬지코리아 공식 제품 사진"},

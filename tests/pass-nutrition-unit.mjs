@@ -244,7 +244,8 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
   const photos = vm.runInContext('ZP_FEED_PHOTOS', ctx);
   if(Object.keys(photos).length<6)throw new Error('확인된 상품 사진 누락');
   // 2026-11-30: 공식 페이지 앞면 사진이 HTTP 400을 돌려주는 아카나 2종은 연결하지 않음 (운영 점검 실패 원인)
-  for (const id of ['acana-cat-bountiful-catch','acana-dog-adult-small']) if (photos[id]) throw new Error('열리지 않는 사진 다시 연결됨: ' + id);
+  // 아카나 2종의 공식 앞면 사진 주소는 HTTP 400 → 외부 주소로 다시 연결 금지 (저장소 WebP는 허용)
+  for (const id of ['acana-cat-bountiful-catch','acana-dog-adult-small']) if (photos[id]?.url && /acana\.com/.test(photos[id].url)) throw new Error('열리지 않는 사진 다시 연결됨: ' + id);
   for (const id of Object.keys(photos)) {
     if (!CATALOG.some(p => p.id === id)) throw new Error('없는 제품 사진: ' + id);
     const photo=photos[id];
