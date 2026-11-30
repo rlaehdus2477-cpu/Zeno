@@ -3906,7 +3906,8 @@ html body #app .zh2-home .zh2-pass-copy strong{color:var(--h2-text)!important;fo
 html body #app .zh2-home .zh2-pass+.zh2-section{margin-top:24px!important}
 html body #app .zh2-home #zeno-home-ads:not(:empty){margin-top:24px}
 
-/* 2026-11-30 시안 2 (실제 앱처럼): 섹션을 8px 회색 띠로 구분(토스·당근식), 제목 18px/600, 카드·버튼 키움, 진료과목 모서리 8px.
+/* 2026-11-30 시안 2 (실제 앱처럼): 섹션을 8px 회색 띠로 구분(토스·당근식), 제목 18px/600, 진료과목 흰 바탕 테두리·모서리 8px.
+   같은 날 '너무 뚱뚱하다'는 의견으로 카드·버튼 크기는 최종안 크기로 되돌림.
    기존 규칙 위에 덮어쓰는 홈 전용 규칙. 그림자·그라데이션 없음 */
 html body #app .zh2-home{--h2-divider:#f2f4f6}
 html[data-theme="dark"] body #app .zh2-home,html.dark body #app .zh2-home{--h2-divider:#0b0c0e}
@@ -3916,22 +3917,13 @@ html body #app .zh2-home .zh2-more{font-size:13px!important}
 html body #app .zh2-home .zeno-v10-open-section{position:relative;padding-bottom:24px!important}
 html body #app .zh2-home .zeno-v10-open-section::after,html body #app .zh2-home .zh2-pass::after{content:'';position:absolute;left:-20px;right:-20px;bottom:0;height:8px;background:var(--h2-divider);pointer-events:none}
 html body #app .zh2-home .zh2-section.zh2-care{margin-top:0!important;padding-top:24px!important}
-html body #app .zh2-home .zh2-pass{position:relative!important;overflow:visible!important;margin-bottom:32px!important;padding:16px!important;border-radius:14px!important}
+html body #app .zh2-home .zh2-pass{position:relative!important;overflow:visible!important;margin-bottom:32px!important}
 html body #app .zh2-home .zh2-pass::after{left:-21px;right:-21px;bottom:-33px}
 html body #app .zh2-home .zh2-pass+.zh2-section{margin-top:0!important;padding-top:24px!important}
-html body #app .zh2-home .zh2-hcard{flex:0 0 220px;width:220px}
-html body #app .zh2-home .zh2-hcard-main{height:84px!important;padding:12px!important;gap:12px!important;border-radius:14px!important}
-html body #app .zh2-home .zh2-hcard-photo{flex:0 0 56px;width:56px;height:56px;border-radius:12px}
-html body #app .zh2-home .zh2-hcard-text{gap:4px}
-html body #app .zh2-home .zh2-hcard-name{font-size:15px;font-weight:600;line-height:21px;max-height:42px}
-html body #app .zh2-home .zh2-hcard-region{font-size:13px;line-height:18px}
-html body #app .zh2-home .zh2-hcard-more{height:84px!important;border-radius:14px!important}
-html body #app .zh2-home .zh2-care-grid{margin-top:12px!important;gap:8px!important}
-html body #app .zh2-home .zh2-care-grid button{height:44px!important;min-height:44px!important;background:var(--h2-bg)!important;border:1px solid var(--h2-line)!important;border-radius:8px!important;font-size:15px!important}
-html body #app .zh2-home .zh2-duo-item{height:52px!important;min-height:52px!important;padding:0 16px!important;border-radius:12px!important}
-html body #app .zh2-home .zh2-duo-copy strong{font-size:15px!important}
-html body #app .zh2-home .zh2-list{margin-top:4px!important}
-html body #app .zh2-home .zh2-row{height:52px!important;min-height:52px!important;border-bottom:0!important;font-size:16px!important}
+html body #app .zh2-home .zh2-hcard-name{font-weight:600}
+html body #app .zh2-home .zh2-care-grid button{background:var(--h2-bg)!important;border:1px solid var(--h2-line)!important;border-radius:8px!important}
+html body #app .zh2-home .zh2-list{margin-top:2px!important}
+html body #app .zh2-home .zh2-row{border-bottom:0!important}
 @media(min-width:751px){html body #app .zh2-home .zeno-v10-open-section::after{left:0;right:0}html body #app .zh2-home .zh2-pass::after{left:-1px;right:-1px}}
 
 /* 8. 홈 바깥 여백: 위 여백 없이 헤더 56px부터, 아래는 하단 탭(58px)+기기 safe-area 만큼만 비움 */
