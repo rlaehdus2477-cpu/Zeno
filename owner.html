@@ -6135,7 +6135,7 @@ function zenoHomePass(){
  const active=!!(state.zp&&state.zp.pass&&state.zp.pass.active);
  return '<section class="zh-pass-compact" aria-label="ZENO PASS"><button type="button" class="zh-pass-card" data-nav="pass">'
   +'<span class="zh-pass-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg></span>'
-  +'<span class="zh-pass-card-copy"><strong>ZENO PASS '+(active?'이용 중':'시작하기')+'</strong><small>진료비 비교 · 처방식 재고 · 의료비 관리</small></span>'
+  +'<span class="zh-pass-card-copy"><strong>ZENO PASS '+(active?'이용 중':'시작하기')+'</strong><small>진료비 비교 · 맞춤 사료 · 처방식 재고 · 의료비 관리</small></span>'
   +'<span class="zh-pass-card-chevron" aria-hidden="true">›</span></button></section>';
 }
 function home(){
@@ -7983,7 +7983,7 @@ async function start(){
  }finally{zenoStartPending=false}
 }
 render();start();
-const ZENO_OWNER_UI_REVISION='20261130-home-layout-v67';
+const ZENO_OWNER_UI_REVISION='20261130-home-pass4-v68';
 let zenoLastUIVersionCheck=0;
 let zenoUIVersionChecking=false;
 async function zenoCheckOwnerUIRevision(force=false){
