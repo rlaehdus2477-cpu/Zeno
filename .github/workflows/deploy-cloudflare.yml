@@ -396,11 +396,11 @@ jobs:
                 const rect=sel=>{const r=m.querySelector(sel).getBoundingClientRect();return [r.top,r.bottom]};
                 return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
               });
-              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+              await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
               const a=await measure();
               assert.ok(a.max>0,'No scroll range '+width);
-              await page.locator('.zeno-detail-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
-              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+              await page.locator('.zeno-detail-scroll').evaluate(async el=>{/* 사진 로딩 등으로 높이가 바뀌면 끝까지 다시 내림 (최대 2초) */for(let i=0;i<20;i++){el.scrollTop=el.scrollHeight;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(el.scrollTop>0&&Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1){await new Promise(r=>setTimeout(r,100));if(Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1)break}}});
+              await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
               const b=await measure();
               assert.ok(b.scroll>0&&b.outer===0,'Outer modal scroll '+width);
               for(const k of ['head','tabs','body','actions'])assert.ok(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),k+' moved '+width+' '+JSON.stringify([a[k],b[k]]));
