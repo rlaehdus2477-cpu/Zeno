@@ -6294,7 +6294,7 @@ function home(){
  +'<section class="zh2-search-wrap"><form id="home-search-form" class="zh2-search" role="search"><label class="sr-only" for="home-hospital-search">증상, 병원명, 진료과목 검색</label>'
  +zenoNavIcon('search')+'<input id="home-hospital-search" name="homeQuery" type="search" autocomplete="off" placeholder="증상, 병원명, 진료과목을 검색해 보세요" value="'+e(state.query)+'"></form></section>'
  +zenoHomeOperatingRail()
- +'<section class="zh2-section zh2-care" aria-label="진료과목"><div class="zh2-head"><h2>진료과목</h2><button type="button" class="zh2-more" data-action="home-care-open" aria-haspopup="dialog" aria-expanded="'+state.homeCarePickerOpen+'">전체 보기'+chev+'</button></div>'
+ +'<section class="zh2-section zh2-care" aria-label="진료 분야로 찾기"><div class="zh2-head"><h2>진료과목</h2><button type="button" class="zh2-more" data-action="home-care-open" aria-haspopup="dialog" aria-expanded="'+state.homeCarePickerOpen+'">전체 보기'+chev+'</button></div>'
  +'<div class="zh2-care-grid">'+[['내과','내과'],['외과','외과'],['치과·구강','치과'],['안과','안과'],['피부·귀','피부과']].map(([value,label])=>'<button type="button" data-action="specialty" data-value="'+e(value)+'">'+e(label)+'</button>').join('')+'</div></section>'
  +'<section class="zh2-section zh2-duo" aria-label="증상으로 병원 찾기 및 응급 진료">'
  +'<button type="button" class="zh2-duo-item is-symptom" data-nav="symptoms"><span class="zh2-duo-copy"><strong>증상으로 병원 찾기</strong><small>증상에 맞는 진료과목을 안내해요</small></span>'+chev+'</button>'

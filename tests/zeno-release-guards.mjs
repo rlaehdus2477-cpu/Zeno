@@ -86,6 +86,8 @@ const home = functionBody(owner, 'zenoHomeOperatingRail');
 assert.match(home, /const cards=open\.map\(/, 'keep Nov 18 single open-clinic carousel');
 assert.match(home, /더 많은 병원 찾기/, 'keep the original browse-more card');
 assert.match(home, /data-action="show-all-hospitals"/, 'keep the browse-all action');
+// 운영 배포 확인(deploy-cloudflare.yml)이 찾는 홈 문구: 진료과목 영역 이름
+assert.ok(owner.includes('진료 분야로 찾기'), 'keep the specialty section label checked by the production deploy');
 assert.doesNotMatch(home, /const others\s*=|zeno-home-other-heading|data-rail="other"/, 'do not restore the unwanted second carousel');
 assert.doesNotMatch(home, /다른 병원.*곳|zeno-home-open-count/, 'do not restore the unwanted counts');
 assert.match(owner, /function zenoBookingFlow\(/, 'booking must remain in owner');
