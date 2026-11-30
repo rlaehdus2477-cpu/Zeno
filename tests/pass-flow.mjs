@@ -198,7 +198,7 @@ async function sectionNutrition() {
     const r = await api('GET', '/api/pass/nutrition', {token: A});
     expect(r.status === 200 && r.data.pets.length === 2, '조회 실패');
     const gen = r.data.catalog.filter(p => p.kind === '일반식'), rx = r.data.catalog.filter(p => p.kind === '처방식');
-    expect(gen.length >= 30 && rx.length === 33, '사료 수 이상 ' + gen.length + '/' + rx.length);
+    expect(gen.length >= 30 && rx.length === 34, '사료 수 이상 ' + gen.length + '/' + rx.length);
     expect(r.data.generalCatalogStatus === 'ready', '일반 사료 상태가 준비 중');
     const official = /^https:\/\/(www\.royalcanin\.com\/kr\/|www\.hillspet\.co\.kr\/|apac\.acana\.com\/ko-KR\/|apac\.orijenpetfoods\.com\/ko-KR\/|www\.doowonpet\.co\.kr\/orijen\/|healmedix\.com\/|www\.purinapetcare\.co\.kr\/|www\.mongekorea\.co\.kr\/monge(-cat)?\/\?idx=)/;
     expect(r.data.catalog.every(p => official.test(p.url) && p.checked && p.source), '공식 출처·확인일 없는 제품 있음');
@@ -209,7 +209,7 @@ async function sectionNutrition() {
     expect(gen.filter(p => p.brand === '퓨리나 프로플랜').every(p => ['protein', 'fat', 'fiber', 'ash', 'moisture'].every(k => p.analysis[k] === null) && p.energy === null && !p.feeding), '확인 안 된 퓨리나 성분이 들어감');
     expect(brands['뉴트로'] === 'unverified' && brands['퓨어비타'] === 'unverified' && !gen.some(p => ['뉴트로', '퓨어비타'].includes(p.brand)), '미확인 브랜드 제품이 등록됨');
     expect(new Set(r.data.catalog.map(p => p.id)).size === r.data.catalog.length, '중복 제품 id');
-    expect(rx.filter(p => p.brand === '닥터 힐메딕스').length === 11 && rx.filter(p => p.brand === '닥터 힐메딕스').every(p => p.conditions.length && p.analysis && p.feeding), '닥터 힐메딕스 처방식 이상');
+    expect(rx.filter(p => p.brand === '닥터 힐메딕스').length === 12 && rx.filter(p => p.brand === '닥터 힐메딕스').every(p => p.conditions.length && p.analysis && p.feeding), '닥터 힐메딕스 처방식 이상');
     expect(gen.filter(p => p.species === '고양이').length >= 10 && gen.filter(p => p.species === '강아지').length >= 20, '종별 제품 수 이상');
   });
   await check('N2', '아이 정보 저장: 체형·활동량, 처방식 권고는 진단 필요, 남의 아이·잘못된 값 거절', async () => {
