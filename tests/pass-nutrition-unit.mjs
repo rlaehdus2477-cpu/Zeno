@@ -246,7 +246,7 @@ await check('U11', '사료 사진: 등록된 제품만 사진 칸 표시, 사진
   for (const id of Object.keys(photos)) {
     if (!CATALOG.some(p => p.id === id)) throw new Error('없는 제품 사진: ' + id);
     const photo=photos[id];
-    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com','www.purinapetcare.co.kr','pxmshare.colgatepalmolive.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
+    if(photo.url){const url=new URL(photo.url);if(url.protocol!=='https:'||!['marspetcareaprimocdn.petcare.global','apac.orijenpetfoods.com','www.purinapetcare.co.kr','pxmshare.colgatepalmolive.com','apac.acana.com'].includes(url.hostname)||!photo.source)throw new Error('공식 사진 출처 오류: '+id);if(byId(id).photo?.url!==photo.url)throw new Error('사진 매핑 오류: '+id);}
     else if (!fs.existsSync(path.join(ROOT, 'images/feeds', id + '.webp'))) throw new Error('사진 파일 없음: images/feeds/' + id + '.webp');
   }
   const files = fs.readdirSync(path.join(ROOT, 'images/feeds')).filter(f => f.endsWith('.webp')).sort();
