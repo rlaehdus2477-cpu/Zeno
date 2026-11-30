@@ -11,9 +11,9 @@ jobs:
       - name: Extract official page images
         run: |
           UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"
-          for page in ko-KR/ap-ds-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-bountiful-catch-cat.html en-KR/ap-ds-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-adult-small.html ko-KR/ap-ds-aca-adult-small.html; do
+          for page in ko-KR/ap-ds-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-bountiful-catch-cat.html ko-KR/ap-ns-aca-adult-small.html; do
             echo "=== $page $(curl -sS -L -A "$UA" -o p.html -w '%{http_code}' "https://apac.acana.com/$page")"
-            grep -o 'https://apac.acana.com/dw/image/v2/[^"'"'"' ]*sw=450' p.html | sort -u | head -4 | while read u; do
+            grep -o 'https://apac.acana.com/dw/image/v2/[^"]*sw=450' p.html | grep -iv bestfriends | sed 's/ /%20/g; s/&amp;/%26/g' | sort -u | head -3 | while read u; do
               echo "IMG $(curl -sS -A "$UA" -o /dev/null -w '%{http_code} %{content_type}' "$u") $u"
             done
           done
