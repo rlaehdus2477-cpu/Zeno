@@ -121,7 +121,7 @@ for(const width of [360,390,412,768,1024]){
     ends:['.zh2-header-right','.zh2-search','.zeno-v10-open-section .zh2-more','.zh2-care .zh2-more','.zh2-pass','.zh2-row'].map(s=>Math.round(box(q(s)).right)),
     moreWrap:qa('.zh2-more').map(b=>b.getBoundingClientRect().height>30),
     homeOverflow:qa('.zh2-home :is(h2,strong,small,span,button,p)').filter(el=>!el.closest('.zh2-rail')&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().right>innerWidth+.5).map(el=>el.textContent.trim().slice(0,12)),
-    pass:{copy:[...pass.querySelector('.zh2-pass-copy').children].map(el=>el.textContent),sizes:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontSize),weights:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontWeight),labelColor:cs(pass.querySelector('small')).color,border:cs(pass).borderTopWidth,chev:pass.querySelectorAll('svg.zh2-chev').length,wraps:[...pass.querySelector('.zh2-pass-copy').children].some(el=>el.getBoundingClientRect().height>20||cs(el).whiteSpace!=='nowrap'),ell:[...pass.querySelector('.zh2-pass-copy').children].every(el=>cs(el).textOverflow==='ellipsis'),inside:[...pass.querySelector('.zh2-pass-copy').children].every(el=>el.getBoundingClientRect().bottom<=pass.getBoundingClientRect().bottom+.5&&el.getBoundingClientRect().top>=pass.getBoundingClientRect().top-.5),count:qa('.zh2-home [data-nav="pass"]').length,h:box(pass).h,w:box(pass).w,pad:cs(pass).padding,mt:cs(pass).marginTop,display:cs(pass).display,bg:cs(pass).backgroundColor,alt:cs(home).getPropertyValue('--h2-alt').trim()},
+    pass:{copy:[...pass.querySelector('.zh2-pass-copy').children].map(el=>el.textContent),sizes:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontSize),weights:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontWeight),labelColor:cs(pass.querySelector('small')).color,border:cs(pass).borderTopWidth,chev:pass.querySelectorAll('svg.zh2-chev').length,wraps:[...pass.querySelector('.zh2-pass-copy').children].some(el=>el.getBoundingClientRect().height>24||cs(el).whiteSpace!=='nowrap'),ell:[...pass.querySelector('.zh2-pass-copy').children].every(el=>cs(el).textOverflow==='ellipsis'),inside:[...pass.querySelector('.zh2-pass-copy').children].every(el=>el.getBoundingClientRect().bottom<=pass.getBoundingClientRect().bottom+.5&&el.getBoundingClientRect().top>=pass.getBoundingClientRect().top-.5),count:qa('.zh2-home [data-nav="pass"]').length,h:box(pass).h,w:box(pass).w,pad:cs(pass).padding,mt:cs(pass).marginTop,display:cs(pass).display,bg:cs(pass).backgroundColor,alt:cs(home).getPropertyValue('--h2-alt').trim()},
     tenPx:qa('.zh2-home *').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(cs(el).fontSize)<11).map(el=>el.textContent.trim().slice(0,12)),
     footer:(()=>{const f=q('main.content>.footer');if(!f)return null;const nb=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const fr=f.getBoundingClientRect(),nr=nb?nb.getBoundingClientRect():null;const out={gap:Math.round(box(f).top-box(q('.zh2-list')).bottom),fs:cs(f).fontSize,color:cs(f).color,coveredBy:nr?Math.round(fr.bottom-nr.top):0};window.scrollTo({top:0,behavior:'instant'});return out})(),
     emoji:homeText,
@@ -132,7 +132,7 @@ for(const width of [360,390,412,768,1024]){
     brokenImgs:qa('.zh2-home img').filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src),
     nav:qa('.mobilebar button').filter(b=>b.getBoundingClientRect().height>0).map(b=>({text:b.textContent.trim(),current:b.getAttribute('aria-current'),nav:b.dataset.nav,svg:!!b.querySelector('svg'),pb:cs(b.parentElement).paddingBottom})),
     // 굵게(700) 허용: 섹션 제목 18px, 병원명 14px, PASS 제목 15px. 그 밖에 600 초과·18px 초과 금지
-    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.tag==='H2'&&x.w===700&&x.s===18)&&!(x.c==='zh2-hcard-name'&&x.w===700&&x.s===14)&&!(x.tag==='STRONG'&&x.t==='진료비 한눈에 비교'&&x.w===700&&x.s===15)).map(x=>x.t+' '+x.w+'/'+x.s),
+    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.tag==='H2'&&x.w===700&&x.s===18)&&!(x.c==='zh2-hcard-name'&&x.w===700&&x.s===14)&&!(x.tag==='STRONG'&&x.t==='진료비 한눈에 비교'&&x.w===700&&x.s===16)).map(x=>x.t+' '+x.w+'/'+x.s),
     lowContrast:qa('.zh2-home :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(cs(el).color),b=lum(bgOf(el));return {t:el.textContent.trim().slice(0,14),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))
    };
   });
@@ -215,13 +215,13 @@ for(const width of [360,390,412,768,1024]){
   assert.deepEqual(m.titles,[['18px','700'],['18px','700'],['18px','700']],tag+' 섹션 제목 18px 굵게');
   // PASS
   assert.deepEqual(m.pass.copy,['ZENO PASS','진료비 한눈에 비교','의료비 관리 · 맞춤 영양 · 처방식 재고'],tag+' PASS 문구');
-  assert.deepEqual(m.pass.sizes,['11px','15px','12px'],tag+' PASS 글자 11/15/12px');
+  assert.deepEqual(m.pass.sizes,['11px','16px','12px'],tag+' PASS 글자 11/16/12px');
   assert.equal(m.pass.weights[1],'700',tag+' PASS 제목 굵게');
   { const [r,g,b]=rgb255(m.pass.labelColor); assert.ok(b>r+60,tag+' PASS 라벨 파란색'); }
   assert.ok(!/원|시범|최저가|가장 싼|가입|할인/.test(m.pass.copy.join()),tag+' PASS 가격·유도 문구 금지');
   assert.equal(m.pass.count,1,tag+' PASS 단일 입구');
-  assert.deepEqual([m.pass.border,m.pass.chev,m.pass.display],['0px',1,'flex'],tag+' PASS 테두리 없음·오른쪽 화살표');
-  assert.equal(m.pass.bg,scheme==='light'?'rgb(245, 246, 248)':'rgb(31, 35, 40)',tag+' PASS 배경 연회색');
+  assert.deepEqual([m.pass.border,m.pass.chev,m.pass.display],['1px',1,'flex'],tag+' PASS 1px 테두리·오른쪽 화살표');
+  assert.equal(m.pass.bg,scheme==='light'?'rgb(240, 246, 252)':'rgb(26, 34, 48)',tag+' PASS 배경 연한 파랑(기존 PASS 색)');
   assert.ok(!m.pass.wraps&&m.pass.ell&&m.pass.inside,tag+' PASS 줄바꿈 없이 말줄임·배너 안');
   assert.deepEqual(m.tenPx,[],tag+' 11px 미만 글자');
   // 하단 안내 문구
