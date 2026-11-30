@@ -203,7 +203,7 @@ for(const width of [360,390,412,768,1024]){
   assert.ok(/rgba\(0, 0, 0, 0\)|transparent/.test(m.duo[1].bg),tag+' 응급 카드 배경 없음 '+m.duo[1].bg);
   assert.notEqual(m.duo[0].bg,m.duo[1].bg,tag+' 증상·응급 무게 구분');
   // 모서리: 검색창 8px(입력) · 진료과목 칩 알약형 · 배너 12px · 사진 8px
-  assert.deepEqual(m.radii,{search:'8px',chip:'18px',duo:'12px',pass:'12px',photo:'8px'},tag+' 요소별 모서리');
+  assert.deepEqual(m.radii,{search:'8px',chip:'12px',duo:'12px',pass:'12px',photo:'8px'},tag+' 요소별 모서리');
   // 간격: 진료 중 카드~진료과목 24px, 조건별 목록~PASS 16px(마지막 행 안쪽 여백 포함 약 26px)
   assert.equal(m.gaps.railToCare,24,tag+' 카드~진료과목 간격');
   assert.equal(m.gaps.listToPass,16,tag+' 목록~PASS 간격');
