@@ -312,7 +312,7 @@ await check('U14', '퓨리나 프로플랜: 확충 상품 등록, 중복 없음,
   const worker = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
   const COND = JSON.parse(worker.match(/const ZP_CONDITIONS=(\[[^\]]+\])/)[1].replace(/'/g, '"'));
   const allowed = pp.filter(p => p.kind === '처방식' && p.conditions.every(c => !COND.includes(c)));
-  if (!allowed.some(p => p.id === 'purina-ppvd-cat-ur')) throw Error('앱 질환 목록 밖 처방식 확인 대상 누락');
+  if (!allowed.some(p => p.id === 'purina-ppvd-cat-om')) throw Error('앱 질환 목록 밖 처방식 확인 대상 누락');
   const cat = {id:'cat1',name:'노아',species:'고양이',age:'8살',weight:'4kg'}, dog = {id:'dog1',name:'콩',species:'강아지',age:'5살',weight:'6kg'};
   if (ids(renderFor(cat, prof({conditions: ['신장 질환']}), {tab: 'rx'})).length) throw Error('권고 없이 퓨리나 처방식 노출');
   const all = COND.flatMap(c => [cat, dog].flatMap(pet => ids(renderFor(pet, prof({conditions: [c], vetRecommended: true}), {tab: 'rx'})).map(byId).map(p => [pet, c, p])));

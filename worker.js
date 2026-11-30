@@ -708,6 +708,12 @@ const ZP_FEED_CATALOG=[
   analysis:{basis:'asFed',protein:33,fat:18,fiber:4,ash:9,moisture:12},energy:4191,ingredients:null,
   feeding:{unit:'g',cols:[{label:'저체중',bc:'thin'},{label:'정상체중',bc:'ideal'},{label:'과체중',bc:'over'}],rows:[{w:[1,3],v:[[30,60],[25,55],[20,45]]},{w:[3,5],v:[[60,90],[55,75],[45,65]]},{w:[5,7],v:[[90,115],[75,100],[65,80]]},{w:[7,10],v:[[115,150],[100,125],[80,105]]},{w:[10,15],v:[[150,200],[125,170],[105,145]]}]},
   url:ZP_HEALMEDIX+'difeline'},
+ /* 2026-11-30 추가: 공식 반려묘 처방사료 페이지(healmedix.com/catfood)의 고양이 3종 중 하나. 웨이트 컨트롤 필라인은 공식 제품 페이지가 열리지 않아 넣지 않음 */
+ {id:'hm-cat-urinary',brand:'닥터 힐메딕스',name:'유리너리 트랙트 필라인 [D/UT]',species:'고양이',kind:'처방식',form:'건식',checked:'2026-11-30',packages:[1500,3500],
+  conditions:['요로 결석'],ageText:'생후 12개월 이후 (임신·수유·성장기 비권장)',claims:['결석 및 요로계 관리에 도움을 줄 수 있음(제조사 표기)','고지혈증·췌장염, 스트루바이트·옥살산칼슘 외 결석, 요 산성화제 병용 시 권장하지 않음(제조사 표기)'],
+  analysis:{basis:'asFed',protein:34,fat:15,fiber:4,ash:8,moisture:12},energy:3870,ingredients:null,
+  feeding:{unit:'g',cols:[{label:'저체중',bc:'thin'},{label:'정상체중',bc:'ideal'},{label:'과체중',bc:'over'}],rows:[{w:[1,3],v:[[30,65],[25,55],[20,45]]},{w:[3,5],v:[[65,95],[55,80],[45,70]]},{w:[5,7],v:[[95,120],[80,105],[70,85]]},{w:[7,10],v:[[120,155],[105,135],[85,110]]},{w:[10,15],v:[[155,210],[135,180],[110,150]]}]},
+  url:ZP_HEALMEDIX+'dutfeline'},
  {id:'hm-dog-ultra-lowfat-500da',brand:'닥터 힐메딕스',name:'울트라 로우펫 500Da [UL500Da]',species:'강아지',kind:'처방식',form:'건식',checked:ZP_HM_CHECKED,packages:[1500,5000],
   conditions:['식이 알레르기'],ageText:'생후 12개월 이후 (임신·수유·성장기 비권장)',claims:['초저지방 설계&중증 식이성 역반응에 도움을 줄 수 있음(제조사 표기)','다른 사료·간식을 함께 주면 효과가 떨어질 수 있음(제조사 표기)'],
   analysis:{basis:'asFed',protein:20,fat:5,fiber:3.5,ash:9,moisture:11},energy:3319,ingredients:null,
@@ -959,7 +965,7 @@ for(const p of ZP_FEED_CATALOG)if(Array.isArray(p.feeding))p.feeding={unit:'g',c
    제조사 국내 출시 발표(캣 EN·UR·NF·OM·DM, 독 HA 치킨·EN 로우팻 등)로 종을 확인한 제품만 넣었습니다.
    - 성분·급여표·용량·제형 세부는 공식 자료에서 확인하지 못해 비워 둡니다(화면 '미확인'). 제형은 동물병원 확인 안내를 붙입니다.
    - 처방식은 수의사 권고와 진단 질환이 맞을 때만 보호자 화면에 보입니다. 앱 질환 목록(ZP_CONDITIONS)에 없는 관리 목적
-     (요로 결석·비만·관절·피부·신경)은 보호자 추천에 노출되지 않고 병원 재고 등록 목록에만 쓰입니다. */
+     (비만·관절·피부·신경)은 보호자 추천에 노출되지 않고 병원 재고 등록 목록에만 쓰입니다. */
 const ZP_PURINA_PPVD_URL='https://www.purinapetcare.co.kr/ppvd/pro_plan.php';
 const ZP_PURINA_PPVD_SRC='퓨리나 국내 공식몰 처방식 판매처 안내 (제품군·관리 목적만 확인, 성분·급여표 미확인)';
 function zpPPVD(id,species,name,condition,purpose){return {id:'purina-ppvd-'+id,brand:'퓨리나 프로플랜',name:'수의사 처방식 '+name,species,kind:'처방식',form:'건식',checked:'2026-11-30',source:ZP_PURINA_PPVD_SRC,packages:[],conditions:[condition],ageText:'미확인',claims:[purpose+'(제조사 표기)','제형·용량은 공식 자료에서 확인하지 못했어요. 처방한 동물병원에 확인해 주세요.'],analysis:zpNA(),energy:null,ingredients:null,feeding:null,url:ZP_PURINA_PPVD_URL}}
@@ -1305,7 +1311,7 @@ zpRoute('PUT','/api/pass/fee-plan',async({request,env,db,data})=>{
 /* ===== PASS 03 · 반려동물별 맞춤 영양 관리 =====
    사료 정보는 ZP_FEED_CATALOG(제조사 공식 자료)만 씁니다. 판매가는 보호자가 직접 입력한 값만 계산에 씁니다.
    처방식은 수의사 진단·권고를 입력한 아이에게만 정보로 보여 줍니다. */
-const ZP_CONDITIONS=['신장 질환','당뇨병','위장관 질환','식이 알레르기','간 질환'];
+const ZP_CONDITIONS=['신장 질환','당뇨병','위장관 질환','식이 알레르기','간 질환','요로 결석'];
 function zpNutritionClean(p){
  const neutered=['yes','no','unknown'].includes(p?.neutered)?p.neutered:'unknown';
  const conditions=Array.isArray(p?.conditions)?[...new Set(p.conditions.filter(c=>ZP_CONDITIONS.includes(c)))]:[];
