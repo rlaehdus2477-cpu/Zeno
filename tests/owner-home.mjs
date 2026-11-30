@@ -207,7 +207,7 @@ for(const width of [360,390,412,768,1024]){
    assert.deepEqual([m.duo[1].bg,m.duo[1].border,m.duo[1].borderColor],['rgb(255, 255, 255)','1px','rgb(229, 231, 235)'],tag+' 응급 흰 배경 + 연한 테두리');
   }
   // 조건별
-  assert.deepEqual(m.rows.map(r=>r.text),['내 주변 병원 찾기','24시간 진료 병원','예약·접수 방법'],tag+' 조건별 3개');
+  assert.deepEqual(m.rows.map(r=>r.text),['내 주변 병원 찾기','24시간 진료 병원','예약·접수 방법','특수동물 진료 병원'],tag+' 조건별 4개 (특수동물은 홈이 유일한 입구)');
   assert.ok(m.rows.every(r=>Math.round(r.h)===48&&r.svgs===1&&r.chev===1),tag+' 조건별 행 48px·화살표만');
   assert.ok(m.rows.slice(0,-1).every(r=>r.bb==='1px'),tag+' 조건별 구분선');
   assert.ok(!/\d+\s*곳/.test(m.rows.map(r=>r.text).join()),tag+' 병원 수 표시 금지');
@@ -284,6 +284,7 @@ for(const width of [360,390,412,768,1024]){
   ['.zh2-row[data-action="home-nearby"]',s=>s.page==='search'&&s.nearby.calls===1,'내 주변 병원 찾기'],
   ['.zh2-row[data-action="around-clock-shortcut"]',s=>s.page==='search'&&s.filters.join()==='24시','24시간 진료 병원'],
   ['.zh2-row[data-nav="reservation-directory"]',s=>s.page==='reservation-directory','예약·접수 방법'],
+  ['.zh2-row[data-value="특수동물"]',s=>s.page==='search'&&s.specialty==='특수동물','특수동물 진료 병원'],
   ['.zh2-pass',s=>s.page==='pass','PASS 배너']
  ];
  for(const [sel,ok,label] of cases){
