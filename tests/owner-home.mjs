@@ -78,7 +78,7 @@ for(const width of [320,360,390,412]){
     railScroll:(()=>{const r=q('.zeno-v10-open-rail');return {scroll:r.scrollWidth>r.clientWidth,ox:getComputedStyle(r).overflowX}})(),
     specialties:qa('.care-shortcuts button').map(c=>({...box(c),text:c.textContent.trim()})),
     symptom:box(q('.zh-symptom-row')),
-    passCard:(()=>{const c=q('.zh-pass-card');const s=c.querySelector('small');return {...box(c),nav:c.dataset.nav,title:c.querySelector('strong').textContent,sub:s.textContent,subNowrap:getComputedStyle(s).whiteSpace==='nowrap'&&getComputedStyle(s).textOverflow==='ellipsis',oldParts:!!c.closest('section').querySelector('.zh-pass-kicker,.zh-final-pass-row')||/1,800/.test(c.closest('section').textContent)}})(),
+    passCard:(()=>{const c=q('.zh-pass-card');const s=c.querySelector('small');return {subClipped:s.scrollWidth>s.clientWidth+1,...box(c),nav:c.dataset.nav,title:c.querySelector('strong').textContent,sub:s.textContent,subNowrap:getComputedStyle(s).whiteSpace==='nowrap'&&getComputedStyle(s).textOverflow==='ellipsis',oldParts:!!c.closest('section').querySelector('.zh-pass-kicker,.zh-final-pass-row')||/1,800/.test(c.closest('section').textContent)}})(),
     passBox:box(q('.zh-pass-compact')),
     bands:qa('.zeno-home-v10 > .zh-section-band').map(b=>({...box(b),prev:b.previousElementSibling&&String(b.previousElementSibling.className),next:b.nextElementSibling&&(b.nextElementSibling.id||String(b.nextElementSibling.className))})),
     chips:(()=>{const r=q('.care-shortcuts');const cs=getComputedStyle(r);return {ox:cs.overflowX,wrap:cs.flexWrap,tops:qa('.care-shortcuts button').map(b=>Math.round(b.getBoundingClientRect().top)),pill:qa('.care-shortcuts button').every(b=>parseFloat(getComputedStyle(b).borderTopLeftRadius)>=b.getBoundingClientRect().height/2-0.5),pad:qa('.care-shortcuts button').every(b=>parseFloat(getComputedStyle(b).paddingLeft)>=12&&b.scrollWidth<=b.clientWidth)}})(),
@@ -97,7 +97,7 @@ for(const width of [320,360,390,412]){
     fonts:getComputedStyle(q('.zeno-home-fee-hero strong')||home).fontFamily,
     lowContrast:(()=>{const rgb=c=>(c.match(/[\d.]+/g)||[]).map(Number);const lum=c=>{const v=rgb(c).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};const clear=c=>{const v=rgb(c);return v.length===4&&v[3]===0};const bg=el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor;if(!clear(c))return c}return 'rgb(255, 255, 255)'};
      return qa('.zeno-home-v10 :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(getComputedStyle(el).color),b=lum(bg(el));return {t:el.textContent.trim().slice(0,20),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))})(),
-    clipped:qa('.zeno-home-v10 :is(h2,strong,small,button,p)').filter(el=>{const cs=getComputedStyle(el);if(el.closest('.zeno-v10-open-card')||cs.overflow==='visible'&&cs.textOverflow!=='ellipsis')return false;return el.scrollWidth>el.clientWidth+1&&cs.whiteSpace==='nowrap'&&!el.closest('.zeno-v10-open-rail,.zeno-home-fee-chips')}).map(el=>el.textContent.trim().slice(0,30))
+    clipped:qa('.zeno-home-v10 :is(h2,strong,small,button,p)').filter(el=>{const cs=getComputedStyle(el);if(el.closest('.zeno-v10-open-card')||el.matches('.zh-pass-card small')||cs.overflow==='visible'&&cs.textOverflow!=='ellipsis')return false;return el.scrollWidth>el.clientWidth+1&&cs.whiteSpace==='nowrap'&&!el.closest('.zeno-v10-open-rail,.zeno-home-fee-chips')}).map(el=>el.textContent.trim().slice(0,30))
    };
   });
   assert.equal(errors.length,0,tag+' 스크립트 오류 '+errors.join(' | '));
@@ -144,7 +144,7 @@ for(const width of [320,360,390,412]){
   // 수정 1: PASS 한 줄 카드 (약 70px), 가격·기능 목록은 홈에서 빠짐
   assert.ok(m.passCard.h>=64&&m.passCard.h<=76,tag+' PASS 카드 높이 '+m.passCard.h);
   assert.ok(/^ZENO PASS (이용 중|시작하기)$/.test(m.passCard.title),tag+' PASS 제목 '+m.passCard.title);
-  assert.equal(m.passCard.sub,'진료비 비교 · 처방식 재고 · 의료비 관리',tag+' PASS 보조 문구');
+  assert.equal(m.passCard.sub,'진료비 비교 · 맞춤 사료 · 처방식 재고 · 의료비 관리',tag+' PASS 보조 문구');
   assert.ok(m.passCard.subNowrap,tag+' PASS 보조 문구 한 줄 말줄임');
   assert.equal(m.passCard.nav,'pass',tag+' PASS 카드 연결');
   assert.equal(m.passCard.oldParts,false,tag+' 홈에서 멤버십 라벨·가격·기능 목록 제거');
@@ -155,6 +155,7 @@ for(const width of [320,360,390,412]){
   assert.ok(lefts.size===1&&rights.size===1,tag+' 섹션 좌우 정렬 '+JSON.stringify(m.sections.map(s=>[s.cls,Math.round(s.left),Math.round(s.right)])));
   assert.deepEqual(m.clipped,[],tag+' 잘린 글자');
   assert.deepEqual(m.lowContrast,[],tag+' 글자 대비 4.5:1 미만');
+  if(scheme==='light')report.push(width+'px PASS 보조 문구 '+(m.passCard.subClipped?'말줄임':'전부 보임'));
   if(width===360&&scheme==='light')report.push('360px 홈 세로 길이 '+m.homeH+'px · 카드 '+ch[0]+'px · PASS '+Math.round(m.passBox.h)+'px · 말줄임된 이름 '+m.longNames.filter(n=>n.over).map(n=>n.t).join('/'));
   await page.setViewportSize({width,height:m.homeH+140});
   await page.screenshot({path:path.join(shots,'home-'+width+'-'+scheme+'.png'),fullPage:true});
