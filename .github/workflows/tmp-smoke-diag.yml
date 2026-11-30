@@ -1,0 +1,20 @@
+name: TEMP live detail smoke diag (read-only, no deploy)
+on:
+  push:
+    branches: [claude/smoke-diag]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: node .github/diag/live_detail.mjs
