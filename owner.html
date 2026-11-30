@@ -6304,9 +6304,10 @@ function home(){
  const conditions=[
   ['data-action="home-nearby"','내 주변 병원 찾기'],
   ['data-action="around-clock-shortcut"','24시간 진료 병원'],
-  ['data-nav="reservation-directory"','예약·접수 방법']
+  ['data-nav="reservation-directory"','예약·접수 방법'],
+  ['data-action="specialty" data-value="특수동물"','특수동물 진료 병원']
  ];
- // 2026-11-30 홈 최종안: 조건별 목록은 3개. 고양이 친화 인증·특수동물은 병원 찾기 필터와 진료과목 전체 보기에서 그대로 사용 가능
+ // 2026-11-30: 특수동물은 홈 외에 들어갈 곳이 없어 다시 넣음. 고양이 친화 인증은 병원 찾기 필터(더 보기)에 있어 홈에서는 뺀 상태 유지
  return '<div class="zeno-home-v10 zh2-home">'
  +'<header class="zh2-header">'+zenoBrandLogo()
  +'<div class="zh2-header-right"><button type="button" class="zh2-region" data-action="home-area-toggle" aria-haspopup="listbox" aria-expanded="'+state.homeAreaOpen+'" '+(state.homeAreaOpen?'aria-controls="zeno-v10-area-menu"':'')+'>'
