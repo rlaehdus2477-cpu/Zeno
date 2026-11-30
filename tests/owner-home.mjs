@@ -234,7 +234,7 @@ for(const width of [360,390,412,768,1024]){
   assert.equal(m.gaps.searchToRail,24,tag+' 검색창~진료 중 24px');
   assert.equal(m.gaps.railToCare,24,tag+' 카드~진료과목 24px');
   assert.equal(m.gaps.careToDuo,8,tag+' 진료과목~증상·응급 8px');
-  assert.equal(m.gaps.duoToPass,8,tag+' 증상·응급~PASS 8px');
+  assert.equal(m.gaps.duoToPass,16,tag+' 증상·응급~PASS 16px');
   assert.equal(m.gaps.passToCond,24,tag+' PASS~조건별 24px');
   assert.deepEqual(m.gaps.titleToContent,[10,10,10],tag+' 제목(안내)~내용 10px');
   // 좌우 여백 20px(모바일), 모든 요소 시작선·끝선 일치
