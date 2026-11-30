@@ -1,0 +1,740 @@
+[
+ {
+  "id": "rc-dog-diabetic-can",
+  "brand": "로얄캐닌",
+  "name": "독 다이아베틱 캔",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/vet-products/diabetic-special-low-carbohydrate-4015"
+ },
+ {
+  "id": "rc-dog-hepatic-can",
+  "brand": "로얄캐닌",
+  "name": "독 헤파틱 로프 인 캔",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/vet-products/hepatic-4022"
+ },
+ {
+  "id": "hm-dog-renal",
+  "brand": "닥터 힐메딕스",
+  "name": "레날 [D/R]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/renal"
+ },
+ {
+  "id": "hm-dog-hepatic",
+  "brand": "닥터 힐메딕스",
+  "name": "헤파틱 [D/H]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/hepatic"
+ },
+ {
+  "id": "hm-dog-hypo-diabetic",
+  "brand": "닥터 힐메딕스",
+  "name": "하이포 다이아베틱 [H/DI]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/hypodiabetic"
+ },
+ {
+  "id": "hm-dog-intestinal",
+  "brand": "닥터 힐메딕스",
+  "name": "인테스티날 [D/I]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/intestinal"
+ },
+ {
+  "id": "hm-dog-intestinal-lowfat",
+  "brand": "닥터 힐메딕스",
+  "name": "인테스티날 로우펫 [D/L]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/lowfat"
+ },
+ {
+  "id": "hm-cat-intestinal",
+  "brand": "닥터 힐메딕스",
+  "name": "인테스티날 필라인 [D/I]",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://healmedix.com/difeline"
+ },
+ {
+  "id": "hm-dog-ultra-lowfat-500da",
+  "brand": "닥터 힐메딕스",
+  "name": "울트라 로우펫 500Da [UL500Da]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/UL500Da"
+ },
+ {
+  "id": "hm-dog-ultra-500plus",
+  "brand": "닥터 힐메딕스",
+  "name": "하이포알러제닉 울트라 500+ [U/500]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/U500"
+ },
+ {
+  "id": "hm-dog-soft-allergenic",
+  "brand": "닥터 힐메딕스",
+  "name": "소프트 알러제닉 [S/A]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "반습식",
+  "url": "https://healmedix.com/SA"
+ },
+ {
+  "id": "hm-dog-pure-protein",
+  "brand": "닥터 힐메딕스",
+  "name": "하이포알러제닉 퓨어프로틴 [H/A]",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://healmedix.com/HA"
+ },
+ {
+  "id": "hm-dog-intestinal-lowfat-can",
+  "brand": "닥터 힐메딕스",
+  "name": "인테스티날 로우펫 습식캔",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://healmedix.com/lowfatpatetype"
+ },
+ {
+  "id": "rc-dog-mini-indoor-adult",
+  "brand": "로얄캐닌",
+  "name": "미니 인도어 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-indoor-adult-2434"
+ },
+ {
+  "id": "rc-dog-mini-coat-care",
+  "brand": "로얄캐닌",
+  "name": "미니 코트 케어",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-coat-care-1220"
+ },
+ {
+  "id": "rc-dog-mini-digestive-care",
+  "brand": "로얄캐닌",
+  "name": "미니 다이제스티브 케어",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-digestive-care-2447"
+ },
+ {
+  "id": "rc-dog-x-small-adult",
+  "brand": "로얄캐닌",
+  "name": "엑스스몰 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/x-small-adult-1003"
+ },
+ {
+  "id": "rc-dog-mini-adult-pouch",
+  "brand": "로얄캐닌",
+  "name": "미니 어덜트 파우치",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-adult-1096"
+ },
+ {
+  "id": "rc-dog-medium-adult",
+  "brand": "로얄캐닌",
+  "name": "미디엄 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/medium-adult-3004"
+ },
+ {
+  "id": "rc-dog-maxi-adult",
+  "brand": "로얄캐닌",
+  "name": "맥시 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/maxi-adult-3007"
+ },
+ {
+  "id": "rc-dog-pomeranian-adult",
+  "brand": "로얄캐닌",
+  "name": "포메라니안 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/pomeranian-adult-1255"
+ },
+ {
+  "id": "rc-dog-mini-schnauzer-adult",
+  "brand": "로얄캐닌",
+  "name": "미니어처 슈나우저 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/miniature-schnauzer-adult-2220"
+ },
+ {
+  "id": "rc-dog-mini-indoor-puppy",
+  "brand": "로얄캐닌",
+  "name": "미니 인도어 퍼피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/puppy-indoor---mini-2433"
+ },
+ {
+  "id": "hills-dog-adult-small-bites",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 스몰 바이트 치킨&보리",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-small-bites-dry"
+ },
+ {
+  "id": "hills-dog-adult7-small-bites",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 7+ 스몰 바이트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-small-bites-dry"
+ },
+ {
+  "id": "hills-dog-adult11-small-mini",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 11+ 스몰 앤 미니",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-senior-11-small-paws-dry"
+ },
+ {
+  "id": "hills-dog-adult-large",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 라지 브리드 치킨 & 보리",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-large-breed-dry"
+ },
+ {
+  "id": "hills-dog-adult6-large",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 6+ 라지 브리드",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-large-breed-dry"
+ },
+ {
+  "id": "orijen-dog-original",
+  "brand": "오리젠",
+  "name": "오리지널 독",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://apac.orijenpetfoods.com/ko-KR/ap-ori-ns-original.html"
+ },
+ {
+  "id": "orijen-dog-six-fish",
+  "brand": "오리젠",
+  "name": "식스피쉬 독",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-small-breed",
+  "brand": "오리젠",
+  "name": "스몰브리드",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-marine-small",
+  "brand": "오리젠",
+  "name": "마린피쉬 스몰브리드",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-senior",
+  "brand": "오리젠",
+  "name": "시니어 독",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-fit-trim",
+  "brand": "오리젠",
+  "name": "피트앤트림 독",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-puppy",
+  "brand": "오리젠",
+  "name": "퍼피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-puppy-small",
+  "brand": "오리젠",
+  "name": "퍼피 스몰브리드",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-dog-puppy-large",
+  "brand": "오리젠",
+  "name": "퍼피 라지",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-cat-six-fish",
+  "brand": "오리젠",
+  "name": "식스피쉬 캣",
+  "kind": "일반식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-cat-fit-trim",
+  "brand": "오리젠",
+  "name": "피트앤트림 캣",
+  "kind": "일반식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "orijen-cat-kitten",
+  "brand": "오리젠",
+  "name": "키튼",
+  "kind": "일반식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.doowonpet.co.kr/orijen/"
+ },
+ {
+  "id": "acana-dog-adult-small",
+  "brand": "아카나",
+  "name": "어덜트 스몰 브리드 독 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://apac.acana.com/ko-KR/ap-ns-aca-adult-small.html"
+ },
+ {
+  "id": "acana-cat-bountiful-catch",
+  "brand": "아카나",
+  "name": "바운티풀 캐치",
+  "kind": "일반식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://apac.acana.com/ko-KR/ap-ns-aca-bountiful-catch-cat.html"
+ },
+ {
+  "id": "rc-dog-mini-light-weight-care",
+  "brand": "로얄캐닌",
+  "name": "미니 라이트 웨이트 케어",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/small-weight-care-dry-dog-food"
+ },
+ {
+  "id": "rc-dog-light-weight-care-pouch",
+  "brand": "로얄캐닌",
+  "name": "라이트 웨이트 케어 파우치",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/light-weight-care-1178"
+ },
+ {
+  "id": "rc-dog-xsmall-ageing-12plus",
+  "brand": "로얄캐닌",
+  "name": "엑스스몰 에이징 12+",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/x-small-ageing-12%2B-1005"
+ },
+ {
+  "id": "rc-dog-mini-indoor-senior",
+  "brand": "로얄캐닌",
+  "name": "미니 인도어 시니어",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-indoor-senior"
+ },
+ {
+  "id": "rc-dog-maxi-puppy",
+  "brand": "로얄캐닌",
+  "name": "맥시 퍼피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/puppy---maxi-3006"
+ },
+ {
+  "id": "rc-dog-mini-dermacomfort",
+  "brand": "로얄캐닌",
+  "name": "미니 더마컴포트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-dermacomfort-2441"
+ },
+ {
+  "id": "rc-dog-mini-dental-care",
+  "brand": "로얄캐닌",
+  "name": "미니 덴탈 케어",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/mini-dental-care-1221"
+ },
+ {
+  "id": "rc-dog-poodle-adult-8plus",
+  "brand": "로얄캐닌",
+  "name": "푸들 어덜트 8+",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/poodle-adult-8+-2105"
+ },
+ {
+  "id": "rc-dog-dachshund-adult",
+  "brand": "로얄캐닌",
+  "name": "닥스훈트 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/dachshund-adult-3059"
+ },
+ {
+  "id": "rc-dog-poodle-adult",
+  "brand": "로얄캐닌",
+  "name": "푸들 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/poodle-adult-3057"
+ },
+ {
+  "id": "rc-dog-labrador-adult",
+  "brand": "로얄캐닌",
+  "name": "래브라도 리트리버 어덜트",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.royalcanin.com/kr/dogs/products/retail-products/labrador-retriever-adult-2487"
+ },
+ {
+  "id": "hills-dog-adult-light-small-bites",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 라이트 스몰바이트 (치킨, 밀, 보리)",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-light-small-bites-dry"
+ },
+ {
+  "id": "hills-dog-adult-oral-care-small",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 오랄 케어 스몰 & 미니 치킨 & 보리 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-oral-adult-oral-care-small-mini-dry"
+ },
+ {
+  "id": "hills-dog-adult-oral-care",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 오랄 케어 치킨, 현미 & 보리 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/sd-canine-adult-oral-care-dry"
+ },
+ {
+  "id": "hills-dog-adult-sensitive-stomach-skin",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 센서티브 스토막 앤 스킨",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-canine-adult-sensitive-stomach-skin-chicken-dry"
+ },
+ {
+  "id": "hills-dog-adult-sensitive-stomach-skin-small",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 센서티브 스토막&스킨 스몰&미니 치킨 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-sensitive-stomach-skin-small-mini-chicken-dry"
+ },
+ {
+  "id": "hills-dog-adult-perfect-digestion-small-bites",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천 스몰 바이트(치킨, 현미, 통귀리)",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-perfect-digestion-small-bites-dry"
+ },
+ {
+  "id": "hills-dog-adult-perfect-digestion-salmon",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 퍼펙트 다이제스천(연어, 통귀리, 현미)",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-perfect-digestion-salmon-oats-rice-dry"
+ },
+ {
+  "id": "hills-dog-adult-small-paws",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 스몰 앤 미니 치킨 & 현미 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-small-paws-breed-dry"
+ },
+ {
+  "id": "hills-dog-puppy-large",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 퍼피 라지 브리드 치킨 & 현미",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-puppy-large-breed-dry"
+ },
+ {
+  "id": "hills-dog-puppy-small",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 퍼피 스몰&미니 치킨 & 현미 레시피",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-puppy-small-paws-breed-dry"
+ },
+ {
+  "id": "hills-dog-adult7-perfect-digestion-small-bites",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 7+ 퍼펙트 다이제스천 스몰 바이트(치킨, 통귀리, 현미)",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-mature-adult-7-perfect-digestion-small-bites-dry"
+ },
+ {
+  "id": "hills-dog-adult7-small-stew",
+  "brand": "힐스",
+  "name": "사이언스 다이어트 어덜트 7+ 스몰&미니 스튜 (치킨, 야채)",
+  "kind": "일반식",
+  "species": "강아지",
+  "form": "습식",
+  "url": "https://www.hillspet.co.kr/dog-food/science-diet-adult-7-small-paws-savory-stew-chicken-vegetables-tray"
+ },
+ {
+  "id": "purina-cat-liveclear",
+  "brand": "퓨리나 프로플랜",
+  "name": "리브클리어",
+  "kind": "일반식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-cat-en",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 캣 EN 소화기계",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-cat-ur",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 캣 UR 비뇨기계",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-cat-nf-advanced",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 캣 NF 어드밴스드 케어 신장 기능",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-cat-om",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 캣 OM 체중 관리",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-cat-dm",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 캣 DM 혈당 관리",
+  "kind": "처방식",
+  "species": "고양이",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-ha",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 HA 저알러지",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-ha-chicken",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 HA 치킨 저알러지",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-en",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 EN 소화기계",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-en-lowfat",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 EN 로우팻 소화기계",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-dm",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 DM 혈당 관리",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-nf",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 NF 신장 기능",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-jm",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 JM 관절",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-drm",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 DRM 피부",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-om",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 OM 체중 관리",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-ur",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 UR 비뇨기계",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ },
+ {
+  "id": "purina-ppvd-dog-nc",
+  "brand": "퓨리나 프로플랜",
+  "name": "수의사 처방식 독 NC 신경 질환",
+  "kind": "처방식",
+  "species": "강아지",
+  "form": "건식",
+  "url": "https://www.purinapetcare.co.kr/ppvd/pro_plan.php"
+ }
+]
