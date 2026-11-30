@@ -17,7 +17,6 @@ jobs:
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/pass-nutrition-ui.mjs
-      - run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler
       - run: node tests/pet-sex-nutrition.mjs
 
       - name: Upload mobile nutrition preview screenshots
