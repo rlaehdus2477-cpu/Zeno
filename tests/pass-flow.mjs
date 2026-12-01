@@ -41,6 +41,11 @@ function run(cmd, args) {
   const r = spawnSync(cmd, args, {cwd: ROOT, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} 실패\n${r.stdout}\n${r.stderr}`);
 }
+function sql(command) {
+  const r = spawnSync(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--json', '--command', command], {cwd: ROOT, encoding: 'utf8'});
+  if (r.status !== 0) throw new Error('SQL 실패\n' + r.stdout + r.stderr);
+  return JSON.parse(r.stdout)[0]?.results || [];
+}
 let server;
 async function startServer() {
   run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--file=schema.sql']);
@@ -137,12 +142,17 @@ async function sectionRx() {
     const seen = list.data.requests.find(q => q.id === req1);
     expect(seen && seen.ownerName && seen.petName === '테스트냥' && seen.quantity === 2, '병원 화면에 요청이 안 보임');
     expect((await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: NAEUM, body: {action: 'accept', availableQty: 1, visitBy: kstDate(2)}})).status === 403, '다른 병원이 수락함');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: SOO, body: {action: 'accept', availableQty: 2, visitBy: kstDate(3)}})).status === 409, '설정을 켜지 않았는데 따로 빼 두기가 됨');
+    expect((await api('PUT', '/api/hospital/rx/settings', {token: SOO, body: {holdEnabled: true}})).data.holdEnabled === true, '따로 빼 두기 설정 실패');
+    expect((await api('GET', '/api/hospital/rx', {token: SOO})).data.settings.holdEnabled === true, '설정이 병원 화면에 안 보임');
+    expect((await api('GET', '/api/hospital/rx', {token: NAEUM})).data.settings.holdEnabled === false, '다른 병원 설정이 바뀜');
     expect((await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: SOO, body: {action: 'accept', availableQty: 3, visitBy: kstDate(2)}})).status === 400, '요청보다 많은 수량 수락');
     expect((await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: SOO, body: {action: 'accept', availableQty: 2, visitBy: '2020-01-01'}})).status === 400, '지난 날짜 기한 허용');
     const ok = await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: SOO, body: {action: 'accept', availableQty: 2, visitBy: kstDate(3), note: '접수처에서 이름 말씀해 주세요'}});
     expect(ok.status === 200 && ok.data.status === 'accepted', '수락 실패');
     const mine = (await api('GET', '/api/pass/rx', {token: A})).data.requests.find(q => q.id === req1);
     expect(mine?.status === 'accepted' && mine.availableQty === 2 && mine.visitBy === kstDate(3) && mine.hospitalNote, '보호자 화면에 수락 내용 미반영');
+    expect(mine.held === true, '따로 빼 둔 표시 없음');
     expect(!(await api('GET', '/api/pass/rx', {token: B})).data.requests.length, '다른 보호자에게 요청이 보임');
     expect((await api('POST', `/api/pass/rx-requests/${req1}/cancel`, {token: B, body: {}})).status === 403, '다른 보호자가 취소함');
     const picked = await api('PATCH', `/api/hospital/rx/requests/${req1}`, {token: SOO, body: {action: 'picked_up'}});
@@ -150,12 +160,88 @@ async function sectionRx() {
   });
   await check('R5', '거절은 사유 필수, 보호자 취소 반영', async () => {
     const mk = async () => (await api('POST', '/api/pass/rx-requests', {token: A, body: {hospitalId: 'soo', productId: 'rc-cat-renal-select-dry', petName: '테스트냥', quantity: 1, prescribed: true}})).data.id;
-    const r2 = await mk(), r3 = await mk();
+    // 같은 제품의 답변 대기 문의는 1건만 허용하므로, 거절 처리 후 다음 문의를 만듭니다.
+    const r2 = await mk();
     expect((await api('PATCH', `/api/hospital/rx/requests/${r2}`, {token: SOO, body: {action: 'reject'}})).status === 400, '사유 없이 거절됨');
     expect((await api('PATCH', `/api/hospital/rx/requests/${r2}`, {token: SOO, body: {action: 'reject', note: '다음 주 입고 예정'}})).data.status === 'rejected', '거절 실패');
+    const r3 = await mk();
+    expect(r3 !== r2, '거절 후 새 문의가 만들어지지 않음');
     expect((await api('POST', `/api/pass/rx-requests/${r3}/cancel`, {token: A, body: {}})).data.status === 'cancelled', '취소 실패');
     const hosp = (await api('GET', '/api/hospital/rx', {token: SOO})).data.requests;
     expect(hosp.find(q => q.id === r3)?.status === 'cancelled', '병원 화면에 취소 미반영');
+  });
+  await check('R5b', '한 번 누름 답변: 있음·적음·없음, 재고 상태 자동 반영, 필요 날짜', async () => {
+    const mk = async extra => api('POST', '/api/pass/rx-requests', {token: A, body: {hospitalId: 'soo', productId: 'rc-cat-renal-select-dry', petName: '테스트냥', quantity: 1, prescribed: true, ...extra}});
+    expect((await mk({neededBy: '2020-01-01'})).status === 400, '지난 필요 날짜 허용');
+    const q1 = await mk({neededBy: kstDate(2)});
+    expect(q1.status === 201 && q1.data.neededBy === kstDate(2), '필요 날짜 저장 실패');
+    const seen = (await api('GET', '/api/hospital/rx', {token: SOO})).data.requests.find(q => q.id === q1.data.id);
+    expect(seen?.neededBy === kstDate(2), '병원 화면에 필요 날짜 미표시');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q1.data.id}`, {token: SOO, body: {action: 'answer', answer: 'maybe'}})).status === 400, '잘못된 답변 허용');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q1.data.id}`, {token: NAEUM, body: {action: 'answer', answer: 'in'}})).status === 403, '다른 병원이 답함');
+    const low = await api('PATCH', `/api/hospital/rx/requests/${q1.data.id}`, {token: SOO, body: {action: 'answer', answer: 'low'}});
+    expect(low.status === 200 && low.data.answer === 'low' && low.data.answeredAt && low.data.held === false, '적음 답변 실패 ' + JSON.stringify(low.data));
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q1.data.id}`, {token: SOO, body: {action: 'answer', answer: 'in'}})).status === 409, '이미 답한 문의에 다시 답함');
+    const st = (await api('GET', '/api/pass/rx-stock', {token: A})).data.items.find(x => x.hospitalId === 'soo' && x.productId === 'rc-cat-renal-select-dry');
+    expect(st?.status === 'low', '답변이 재고 상태에 반영되지 않음');
+    const mine = (await api('GET', '/api/pass/rx', {token: A})).data.requests.find(q => q.id === q1.data.id);
+    expect(mine?.answer === 'low', '보호자 화면에 답변 미반영');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q1.data.id}`, {token: SOO, body: {action: 'picked_up'}})).status === 409, '빼 두지 않은 문의가 수령 완료됨');
+    const q2 = (await mk({})).data.id;
+    const out = await api('PATCH', `/api/hospital/rx/requests/${q2}`, {token: SOO, body: {action: 'answer', answer: 'out'}});
+    expect(out.status === 200 && out.data.status === 'rejected' && out.data.answer === 'out', '없음 답변 실패');
+    expect((await mk({})).status === 409, '재고 없음 답변 뒤에도 문의가 열림');
+    await api('PUT', '/api/hospital/rx/stock', {token: SOO, body: {productId: 'rc-cat-renal-select-dry', status: 'in'}});
+  });
+  await check('R5c', '중복 문의 방지·동시 답변·재시도·확보 구분·취소 규칙', async () => {
+    const body = {hospitalId: 'soo', productId: 'rc-cat-renal-select-dry', petName: '동시냥', quantity: 1, prescribed: true};
+    const [a1, a2] = await Promise.all([api('POST', '/api/pass/rx-requests', {token: A, body}), api('POST', '/api/pass/rx-requests', {token: A, body})]);
+    const codes = [a1.status, a2.status].sort();
+    expect(codes[0] === 200 && codes[1] === 201, '동시 중복 문의 결과 ' + codes);
+    const id = (a1.status === 201 ? a1 : a2).data.id;
+    expect((a1.status === 200 ? a1 : a2).data.id === id && (a1.status === 200 ? a1 : a2).data.duplicate === true, '중복 문의가 기존 문의를 돌려주지 않음');
+    const pend = (await api('GET', '/api/pass/rx', {token: A})).data.requests.filter(q => q.status === 'pending' && q.productId === body.productId);
+    expect(pend.length === 1, '답변 대기 문의가 중복 생성됨 ' + pend.length);
+    const [h1, h2] = await Promise.all([
+      api('PATCH', `/api/hospital/rx/requests/${id}`, {token: SOO, body: {action: 'answer', answer: 'in'}}),
+      api('PATCH', `/api/hospital/rx/requests/${id}`, {token: SOO, body: {action: 'answer', answer: 'out'}})]);
+    const win = h1.status === 200 ? h1 : h2, lose = h1.status === 200 ? h2 : h1;
+    expect(win.status === 200 && lose.status === 409, '동시 답변 결과 ' + h1.status + '/' + h2.status);
+    const st = (await api('GET', '/api/hospital/rx', {token: SOO})).data.stock.find(x => x.productId === body.productId);
+    expect(st.status === win.data.answer, '재고 상태가 이긴 답변과 다름 ' + st.status + ' vs ' + win.data.answer);
+    const again = await api('PATCH', `/api/hospital/rx/requests/${id}`, {token: SOO, body: {action: 'answer', answer: win.data.answer}});
+    expect(again.status === 200 && again.data.answer === win.data.answer, '같은 답변 재시도가 실패함');
+    expect(win.data.held === false && (win.data.status !== 'accepted' || win.data.availableQty == null), '있음 답변이 확보로 처리됨');
+    expect((await api('POST', `/api/pass/rx-requests/${id}/cancel`, {token: A, body: {}})).status === 409, '답변 끝난 문의가 취소됨');
+    await api('PUT', '/api/hospital/rx/stock', {token: SOO, body: {productId: body.productId, status: 'in'}});
+    const q = (await api('POST', '/api/pass/rx-requests', {token: A, body})).data.id;
+    expect((await api('PUT', '/api/hospital/rx/settings', {token: SOO, body: {holdEnabled: false}})).data.holdEnabled === false, '설정 끄기 실패');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q}`, {token: SOO, body: {action: 'accept', availableQty: 1, visitBy: kstDate(1)}})).status === 409, '설정 끈 병원에서 확보가 됨');
+    const c1 = await api('POST', `/api/pass/rx-requests/${q}/cancel`, {token: A, body: {}});
+    const c2 = await api('POST', `/api/pass/rx-requests/${q}/cancel`, {token: A, body: {}});
+    expect(c1.data.status === 'cancelled' && c2.status === 200 && c2.data.status === 'cancelled', '취소 재시도 실패');
+    expect((await api('PATCH', `/api/hospital/rx/requests/${q}`, {token: SOO, body: {action: 'answer', answer: 'in'}})).status === 409, '취소된 문의에 답함');
+    expect((await api('POST', '/api/pass/rx-requests', {token: A, body: {...body, productId: 'rc-cat-diabetic-dry'}})).status === 404, '취급하지 않는 처방식 문의됨');
+  });
+  await check('R5d', '3시간 지난 미응답 문의도 답변 가능, 7일 지난 재고는 보호자에게 문의 필요', async () => {
+    const body = {hospitalId: 'soo', productId: 'rc-cat-renal-select-dry', petName: '늦은냥', quantity: 1, prescribed: true};
+    const id = (await api('POST', '/api/pass/rx-requests', {token: A, body})).data.id;
+    const old = new Date(Date.now() - 4 * 3600e3).toISOString();
+    sql(`UPDATE rx_requests SET created_at='${old}' WHERE id='${id}'`);
+    const mine = (await api('GET', '/api/pass/rx', {token: A})).data.requests.find(q => q.id === id);
+    expect(mine.status === 'pending' && Date.now() - new Date(mine.createdAt).getTime() >= 3 * 3600e3, '3시간 경과 문의 준비 실패');
+    const ans = await api('PATCH', `/api/hospital/rx/requests/${id}`, {token: SOO, body: {action: 'answer', answer: 'in'}});
+    expect(ans.status === 200 && ans.data.answer === 'in', '3시간 지난 문의에 답할 수 없음');
+    sql(`UPDATE rx_stock SET status='out', checked_at='${new Date(Date.now() - 8 * 86400e3).toISOString()}' WHERE hospital_id='soo' AND product_id='rc-cat-renal-select-dry'`);
+    const own = (await api('GET', '/api/pass/rx-stock', {token: A})).data.items.find(x => x.hospitalId === 'soo' && x.productId === body.productId);
+    expect(own.status === 'ask' && own.stale === true, '7일 지난 재고가 문의 필요로 바뀌지 않음 ' + JSON.stringify(own));
+    const hs = (await api('GET', '/api/hospital/rx', {token: SOO})).data.stock.find(x => x.productId === body.productId);
+    expect(hs.status === 'out' && hs.stale === true, '병원 저장값이 바뀌었거나 오래됨 표시 없음');
+    const again = await api('POST', '/api/pass/rx-requests', {token: A, body});
+    expect(again.status === 201, '오래된 품절 정보 때문에 문의가 막힘');
+    await api('PATCH', `/api/hospital/rx/requests/${again.data.id}`, {token: SOO, body: {action: 'answer', answer: 'in'}});
+    const fresh = (await api('GET', '/api/pass/rx-stock', {token: A})).data.items.find(x => x.hospitalId === 'soo' && x.productId === body.productId);
+    expect(fresh.status === 'in' && fresh.stale === false, '새 답변 후에도 오래된 정보로 표시');
   });
   await check('R6', '입고 알림: 품절 제품만 신청, 품절 → 재고 있음 변경 시 알림 표시', async () => {
     expect((await api('POST', '/api/pass/rx-alerts', {token: A, body: {hospitalId: 'soo', productId: 'rc-cat-renal-select-dry'}})).status === 409, '재고 있는 제품에 알림 신청됨');

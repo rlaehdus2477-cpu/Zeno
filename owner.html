@@ -6296,7 +6296,7 @@ function zenoSymptomPage(){
   +zenoSymptomPanel()+'</div></div>';
 }
 const ZP_FEATURES=[
- {key:'rx',no:'01',title:'처방식 재고 확인',desc:'재고 상태와 확인 시각, 희망 수량 확보 요청, 입고 알림'},
+ {key:'rx',no:'01',title:'처방식 재고 확인',desc:'재고 상태와 확인 시각, 재고 문의, 입고 알림'},
  {key:'fees',no:'02',title:'진료비 통합 비교',desc:'같은 항목끼리 비교하고 합산·연간 예상 비용 계산'},
  {key:'nutrition',no:'03',title:'맞춤 사료 찾기',desc:'제조사 공식 자료 기준 사료 탐색과 급여 비용 비교'},
  {key:'receipts',no:'04',title:'영수증·의료비 관리',desc:'영수증 사진 등록, 아이별 의료비 분류와 통계'}
@@ -8693,7 +8693,10 @@ document.addEventListener('submit',async ev=>{
 ZENO_TAB_ICONS.pass='<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 17v2" /><path d="M13 11v2" />';
 /* PASS 01 · 제휴병원 처방식 재고 확인 (보호자) */
 const ZP_RX_LABEL={in:['재고 있음','ok'],low:['재고 적음','warn'],ask:['문의 필요','mute'],out:['품절','bad']};
-const ZP_RX_REQ_LABEL={pending:['병원 확인 대기','mute'],accepted:['확보됨','ok'],rejected:['확보 어려움','bad'],cancelled:['취소함','mute'],picked_up:['수령 완료','ok']};
+const ZP_RX_REQ_LABEL={pending:['병원 답변 대기','mute'],accepted:['따로 빼 둠','ok'],rejected:['확보 어려움','bad'],cancelled:['취소함','mute'],picked_up:['수령 완료','ok']};
+/* 2026-12-01: 병원은 있음/적음/없음 한 번만 누르고, 안내 문구는 여기서 자동으로 만듭니다. */
+const ZP_RX_ANSWER={in:['재고 있음','ok','병원에 재고가 있어요. 방문 전에 전화로 한 번 더 확인하면 더 확실해요.'],low:['재고 적음','warn','재고가 얼마 남지 않았어요. 방문 전에 전화로 확인해 주세요.'],out:['재고 없음','bad','지금은 재고가 없어요. 입고 일정은 병원에 전화로 문의해 주세요.']};
+const ZP_RX_NO_REPLY_MS=3*3600e3;
 const ZP_PARTNERS=['soo','naeum','pub045'];
 function zpRx(){const z=zpState();if(!z.rx)z.rx={loaded:false,error:'',stock:[],requests:[],alerts:[],hospital:'all',form:null,busy:false};return z.rx}
 async function zpRxLoad(){
@@ -8724,10 +8727,11 @@ function zpRxForm(item){
   +'<input type="hidden" name="hospitalId" value="'+e(item.hospitalId)+'"><input type="hidden" name="productId" value="'+e(item.productId)+'">'
   +petField
   +'<div class="zp-field"><label for="zp-rx-qty">희망 수량</label><input id="zp-rx-qty" name="quantity" type="number" inputmode="numeric" min="1" max="20" value="1" required></div>'
+  +'<div class="zp-field"><label for="zp-rx-need">필요한 날짜 (선택)</label><input id="zp-rx-need" name="neededBy" type="date" min="'+new Date(Date.now()+9*3600e3).toISOString().slice(0,10)+'"></div>'
   +'<div class="zp-field"><label for="zp-rx-note">병원에 남길 말 (선택)</label><input id="zp-rx-note" name="note" maxlength="200" placeholder="예: 토요일 오전 방문 예정"></div>'
   +'<label class="zp-check"><input type="checkbox" name="prescribed" value="1" required><span>수의사에게 처방받은 제품이에요.</span></label>'
-  +'<p class="zp-help">병원이 수락하면 확보 수량과 방문 기한을 알려 드려요. 결제는 방문할 때 병원에서 합니다.</p>'
-  +'<div class="zp-btn-row"><button type="button" class="zp-btn secondary" data-zp="rx-form-close">닫기</button><button type="submit" class="zp-btn"'+(zpRx().busy?' disabled':'')+'>확보 요청 보내기</button></div></form>';
+  +'<p class="zp-help">병원이 재고 있음·적음·없음으로 답해 드려요. 재고 답변은 따로 빼 두기(확보)가 아니며 구매 가능을 보장하지 않아요. 3시간이 지나도 답이 없으면 병원 진료 시간에 전화로 확인해 주세요. 결제는 방문할 때 병원에서 합니다.</p>'
+  +'<div class="zp-btn-row"><button type="button" class="zp-btn secondary" data-zp="rx-form-close">닫기</button><button type="submit" class="zp-btn"'+(zpRx().busy?' disabled':'')+'>재고 문의 보내기</button></div></form>';
 }
 function zpRxItem(item){
  const r=zpRx(),[label,tone]=ZP_RX_LABEL[item.status]||['확인 필요','mute'];
@@ -8736,7 +8740,7 @@ function zpRxItem(item){
  const age=zpRxAge(item.checkedAt);
  let action='';
  if(item.status==='out')action=alert?'<button type="button" class="zp-btn small secondary" data-zp="rx-alert-off" data-h="'+e(item.hospitalId)+'" data-p="'+e(item.productId)+'">입고 알림 해제</button>':'<button type="button" class="zp-btn small secondary" data-zp="rx-alert" data-h="'+e(item.hospitalId)+'" data-p="'+e(item.productId)+'">입고 알림 신청</button>';
- else if(!open)action='<button type="button" class="zp-btn small secondary" data-zp="rx-form" data-h="'+e(item.hospitalId)+'" data-p="'+e(item.productId)+'">확보 요청</button>';
+ else if(!open)action='<button type="button" class="zp-btn small secondary" data-zp="rx-form" data-h="'+e(item.hospitalId)+'" data-p="'+e(item.productId)+'">재고 문의</button>';
  return '<div class="zp-item"><div class="zp-item-top"><strong>'+e(item.productName)+'</strong><span class="zp-tag '+tone+'">'+label+'</span></div>'
   +'<small>'+e([item.form,'병원 확인 '+zpDate(item.checkedAt)].filter(Boolean).join(' · '))+'</small>'
   +(age?'<small class="zp-error">'+e(age)+'</small>':'')
@@ -8746,22 +8750,27 @@ function zpRxItem(item){
 }
 function zpRxRequestsMarkup(){
  const r=zpRx();
- if(!r.requests.length)return '<div class="zp-box"><p class="zp-empty">보낸 확보 요청이 없어요.</p></div>';
+ if(!r.requests.length)return '<div class="zp-box"><p class="zp-empty">보낸 재고 문의가 없어요.</p></div>';
  return '<div class="zp-box">'+r.requests.map(q=>{
-  const [label,tone]=ZP_RX_REQ_LABEL[q.status]||['확인 필요','mute'];
+  const answered=!q.held&&q.answer&&ZP_RX_ANSWER[q.answer]&&['accepted','rejected'].includes(q.status);
+  const [label,tone]=answered?ZP_RX_ANSWER[q.answer]:(ZP_RX_REQ_LABEL[q.status]||['확인 필요','mute']);
   const h=hospitalById(q.hospitalId);
+  const tel=h?.phone?'<a class="zp-btn small secondary" href="tel:'+e(String(h.phone).replace(/[^0-9]/g,''))+'">전화</a>':'';
+  const noReply=q.status==='pending'&&Date.now()-new Date(q.createdAt).getTime()>=ZP_RX_NO_REPLY_MS;
   let detail='';
-  if(q.status==='accepted')detail='<p>'+e(q.availableQty+'개 확보 · '+q.visitBy+'까지 방문 · 결제는 병원에서 현장 결제')+'</p>';
+  if(answered)detail='<p>'+e((q.answeredAt?zpDate(q.answeredAt)+' 답변 기준 · ':'')+ZP_RX_ANSWER[q.answer][2])+'</p>';
+  else if(q.status==='accepted'&&q.held)detail='<p>'+e(q.availableQty+'개 따로 빼 둠 · '+q.visitBy+'까지 방문 · 결제는 병원에서 현장 결제')+'</p>';
+  else if(noReply)detail='<p class="zp-error">아직 병원 답이 없어요. 병원 진료 시간에 전화로 확인해 주세요. 그 사이 병원이 답하면 여기에 표시돼요.</p>';
   if(q.hospitalNote)detail+='<p>병원 안내: '+e(q.hospitalNote)+'</p>';
-  const cancel=['pending','accepted'].includes(q.status)?'<div class="zp-btn-row inline"><button type="button" class="zp-btn small secondary" data-zp="rx-cancel" data-id="'+e(q.id)+'">요청 취소</button>'+(h?.phone?'<a class="zp-btn small secondary" href="tel:'+e(String(h.phone).replace(/[^0-9]/g,''))+'">전화</a>':'')+'</div>':'';
-  return '<div class="zp-item"><div class="zp-item-top"><strong>'+e(q.productName)+'</strong><span class="zp-tag '+tone+'">'+label+'</span></div><small>'+e((h?.name||'병원')+' · '+q.petName+' · '+q.quantity+'개 요청 · '+zpDate(q.createdAt))+'</small>'+detail+cancel+'</div>';
+  const actions=(q.status==='pending'||(q.status==='accepted'&&q.held))?'<div class="zp-btn-row inline"><button type="button" class="zp-btn small secondary" data-zp="rx-cancel" data-id="'+e(q.id)+'">문의 취소</button>'+tel+'</div>':(answered&&q.answer!=='in'&&tel?'<div class="zp-btn-row inline">'+tel+'</div>':'');
+  return '<div class="zp-item"><div class="zp-item-top"><strong>'+e(q.productName)+'</strong><span class="zp-tag '+tone+'">'+label+'</span></div><small>'+e([(h?.name||'병원'),q.petName,q.quantity+'개',q.neededBy?q.neededBy.slice(5).replace('-','.')+' 필요':'',zpDate(q.createdAt)].filter(Boolean).join(' · '))+'</small>'+detail+actions+'</div>';
  }).join('')+'</div>';
 }
 ZP_VIEWS.rx={
  load:zpRxLoad,
  render(){
   const r=zpRx();
-  let body=zpBack()+'<h1 class="zp-title">제휴병원 처방식 재고 확인</h1><p class="zp-lead">제휴 병원이 직접 입력한 재고 상태예요. 정확한 수량은 관리하지 않으니 방문 전 전화로 확인해 주세요.</p>';
+  let body=zpBack()+'<h1 class="zp-title">제휴병원 처방식 재고 확인</h1><p class="zp-lead">제휴 병원이 답한 시점의 재고 상태예요. 실시간 재고나 구매 가능을 보장하지 않으니 방문 전 전화로 확인해 주세요. 마지막 확인 후 7일이 지나면 \'문의 필요\'로 바뀌어요.</p>';
   const notified=r.alerts.filter(a=>a.status==='notified');
   if(notified.length)body+='<section class="zp-gate"><strong>입고 알림</strong>'+notified.map(a=>'<p>'+e((hospitalById(a.hospitalId)?.name||'병원')+' · '+a.productName+' 재고가 들어왔어요 ('+zpDate(a.notifiedAt)+')')+'</p>').join('')+'</section>';
   const gate=zpGate('처방식 재고 확인');
@@ -8777,7 +8786,7 @@ ZP_VIEWS.rx={
    }).join('');
    body+=chips+groups;
   }
-  if(state.ownerToken)body+='<section class="zp-section"><div class="zp-section-head"><h2>내 확보 요청</h2><span>'+zpRx().requests.length+'건</span></div>'+zpRxRequestsMarkup()+'</section>';
+  if(state.ownerToken)body+='<section class="zp-section"><div class="zp-section-head"><h2>내 재고 문의</h2><span>'+zpRx().requests.length+'건</span></div>'+zpRxRequestsMarkup()+'</section>';
   return body+'<p class="zp-disclaimer">처방식은 수의사의 진료와 처방에 따라 급여해 주세요. 제노는 판매나 결제를 하지 않으며 병원에 수수료를 받지 않습니다.</p>';
  },
  async click(a,el){
@@ -8791,7 +8800,7 @@ ZP_VIEWS.rx={
    await zpRxLoad();return;
   }
   if(a==='rx-cancel'){
-   if(!confirm('확보 요청을 취소할까요?'))return;
+   if(!confirm('재고 문의를 취소할까요?'))return;
    try{await api('POST','/api/pass/rx-requests/'+encodeURIComponent(el.dataset.id)+'/cancel',{});toast('요청을 취소했어요.')}
    catch(err){toast(err.message)}
    await zpRxLoad();
@@ -8802,8 +8811,8 @@ ZP_VIEWS.rx={
   const r=zpRx(),d=Object.fromEntries(new FormData(f).entries());
   r.busy=true;
   try{
-   await api('POST','/api/pass/rx-requests',{hospitalId:d.hospitalId,productId:d.productId,petName:d.petName,quantity:Number(d.quantity),note:d.note||'',prescribed:d.prescribed==='1'});
-   r.form=null;toast('확보 요청을 보냈어요. 병원이 확인하면 이 화면에 표시돼요.');
+   const res=await api('POST','/api/pass/rx-requests',{hospitalId:d.hospitalId,productId:d.productId,petName:d.petName,quantity:Number(d.quantity),neededBy:d.neededBy||'',note:d.note||'',prescribed:d.prescribed==='1'});
+   r.form=null;toast(res&&res.duplicate?'이미 보낸 문의가 답을 기다리고 있어요.':'재고 문의를 보냈어요. 병원이 답하면 이 화면에 표시돼요.');
   }catch(err){toast(err.message)}
   r.busy=false;await zpRxLoad();
  }
