@@ -3912,7 +3912,7 @@ html body #app .zh2-home #zeno-home-ads:not(:empty){margin-top:24px}
 html body #app .zh2-home{--h2-divider:#f2f4f6}
 html[data-theme="dark"] body #app .zh2-home,html.dark body #app .zh2-home{--h2-divider:#0b0c0e}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home{--h2-divider:#0b0c0e}}
-html body #app .zh2-home .zh2-head h2{font-size:18px!important;font-weight:600!important;letter-spacing:-.4px!important}
+html body #app .zh2-home .zh2-head h2{font-size:16px!important;font-weight:600!important;letter-spacing:-.3px!important} /* 2026-12-01 섹션 제목 한 단계 축소(18→16px) */
 html body #app .zh2-home .zh2-more{font-size:13px!important}
 html body #app .zh2-home .zeno-v10-open-section{position:relative;padding-bottom:24px!important}
 html body #app .zh2-home .zeno-v10-open-section::after,html body #app .zh2-home .zh2-pass::after{content:'';position:absolute;left:-20px;right:-20px;bottom:0;height:8px;background:var(--h2-divider);pointer-events:none}
@@ -3920,7 +3920,7 @@ html body #app .zh2-home .zh2-section.zh2-care{margin-top:0!important;padding-to
 html body #app .zh2-home .zh2-pass{position:relative!important;overflow:visible!important;margin-bottom:32px!important}
 html body #app .zh2-home .zh2-pass::after{left:-21px;right:-21px;bottom:-33px}
 html body #app .zh2-home .zh2-pass+.zh2-section{margin-top:0!important;padding-top:24px!important}
-html body #app .zh2-home .zh2-hcard-name{font-weight:600}
+html body #app .zh2-home .zh2-hcard-name{font-weight:600;display:block!important;-webkit-line-clamp:unset!important;line-clamp:none!important;max-height:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all!important;overflow-wrap:normal!important} /* 2026-12-01 병원명 한 줄 + 말줄임(단어 중간 줄바꿈 제거) */
 html body #app .zh2-home .zh2-care-grid button{background:var(--h2-bg)!important;border:1px solid var(--h2-line)!important;border-radius:8px!important}
 html body #app .zh2-home .zh2-list{margin-top:2px!important}
 html body #app .zh2-home .zh2-row{border-bottom:0!important}
