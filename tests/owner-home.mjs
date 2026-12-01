@@ -87,7 +87,7 @@ for(const width of [360,390,412,768,1024]){
      overflowY:[nm,rg].some(x=>x.getBoundingClientRect().bottom>main.getBoundingClientRect().bottom||x.getBoundingClientRect().top<main.getBoundingClientRect().top),
      nameLines:Math.round(nm.getBoundingClientRect().height/lh),nameClipped:nm.scrollHeight>nm.clientHeight+1,
      parts:[...main.children].map(x=>x.className.split(' ')[0]),textParts:[...main.querySelector('.zh2-hcard-text').children].map(x=>x.className.split(' ')[0]),
-     name:nm.textContent,nameBreak:cs(nm).wordBreak,nameWeight:cs(nm).fontWeight,
+     name:nm.textContent,nameBreak:cs(nm).wordBreak,nameEllipsis:cs(nm).textOverflow==='ellipsis'&&cs(nm).whiteSpace==='nowrap',nameWeight:cs(nm).fontWeight,
      fav:!!c.querySelector('[data-action="favorite"]'),badge:!!c.querySelector('.zh2-hcard-status'),img:im?(im.complete&&im.naturalWidth>0):null,imgFit:im&&cs(im).objectFit,photoCls:ph.className,photoBg:cs(ph).backgroundColor,photoBorder:cs(ph).borderTopWidth,
      text:c.textContent,photo:box(ph),nameSize:cs(nm).fontSize,photoButtons:c.querySelectorAll('.zh2-hcard-photo button,.zh2-hcard-photo svg').length,
      border:cs(main).borderTopWidth,pad:cs(main).paddingTop,bg:cs(main).backgroundColor,shadow:cs(main).boxShadow,photoRadius:cs(ph).borderTopLeftRadius}});
@@ -173,8 +173,8 @@ for(const width of [360,390,412,768,1024]){
     if(c.photoCls.includes('is-logo')){assert.equal(c.imgFit,'contain',t+' 로고 contain');assert.equal(c.photoBorder,'1px',t+' 로고 테두리');}
     else assert.equal(c.imgFit,'cover',t+' 사진 cover');
    }
-   assert.deepEqual([c.nameSize,c.nameWeight,c.nameBreak],['14px','600','break-all'],t+' 병원명 14px/600·break-all');
-   assert.ok(c.nameLines<=2,t+' 병원명 최대 2줄');
+   assert.deepEqual([c.nameSize,c.nameWeight,c.nameBreak],['14px','600','keep-all'],t+' 병원명 14px/600·keep-all');
+   assert.ok(c.nameLines===1&&c.nameEllipsis,t+' 병원명 한 줄 + 말줄임 (2026-12-01)');
    assert.equal(c.regionSize,'12px',t+' 둘째 줄 12px');
    assert.ok(c.info&&c.region.endsWith(c.info),t+' 둘째 줄 끝이 운영 정보');
    assert.ok(/^(24시간|\d{2}:\d{2}까지|진료 중|병원 입력 · .+)$/.test(c.info),t+' 운영 정보 형식 '+c.info);
@@ -184,10 +184,10 @@ for(const width of [360,390,412,768,1024]){
    assert.ok(!/응급 (문의 )?가능|응급 수용|km|m 거리/.test(c.text),t+' 카드에 응급 수용·거리 표시 금지 '+c.text);
    assert.equal(c.photoButtons,0,t+' 홈 카드 사진 위 넘김 화살표 없음');
   }
-  // 긴 이름: 390px 이하에서도 두 줄 안에 모두 보임 (말줄임 없이)
+  // 긴 이름: 단어 중간에서 줄바꿈하지 않고 한 줄 + 말줄임 (2026-12-01)
   for(const id of ['naeum','pub045']){
    const c=m.cards.find(x=>x.id===id);
-   if(c){assert.ok(!c.nameClipped&&c.nameLines<=2,tag+' '+c.name+' 두 줄 안에 모두 보임 (줄 '+c.nameLines+')');longNames.add(width+'px '+c.name+': '+c.nameLines+'줄, 잘림 없음');}
+   if(c){assert.ok(c.nameLines===1&&c.nameEllipsis,tag+' '+c.name+' 한 줄 말줄임 (줄 '+c.nameLines+')');longNames.add(width+'px '+c.name+': 한 줄, 말줄임');}
   }
   if(width<700)assert.ok(m.cards.some(c=>c.left<innerW&&c.right>innerW),tag+' 다음 카드 일부 노출');
   // 진료과목
@@ -214,7 +214,7 @@ for(const width of [360,390,412,768,1024]){
   assert.ok(m.rows.every(r=>Math.round(r.h)===48&&r.svgs===1&&r.chev===1&&r.bb==='0px'),tag+' 조건별 행 48px·구분선 없음·화살표만');
   assert.ok(!/\d+\s*곳/.test(m.rows.map(r=>r.text).join()),tag+' 병원 수 표시 금지');
   // 제목 규격
-  assert.deepEqual(m.titles,[['18px','600'],['18px','600'],['18px','600']],tag+' 섹션 제목 18px/600');
+  assert.deepEqual(m.titles,[['16px','600'],['16px','600'],['16px','600']],tag+' 섹션 제목 16px/600 (2026-12-01)');
   // PASS
   assert.deepEqual(m.pass.copy,['ZENO PASS','진료비 한눈에 비교','의료비 관리 · 맞춤 영양 · 처방식 재고'],tag+' PASS 문구');
   assert.deepEqual(m.pass.sizes,['11px','16px','12px'],tag+' PASS 글자 11/16/12px');
