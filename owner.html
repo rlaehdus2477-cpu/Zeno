@@ -8221,7 +8221,7 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-plan p{font-size:14px;line-height:1.55;color:#4f6880;margin-top:4px}
 .zp-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .zp-plan-head strong{font-size:18px;font-weight:700}
-.zp-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:#eef4fb;color:#3d5f80;font-size:12px;font-weight:600}
+.zp-tag{display:inline-flex;align-items:center;flex-shrink:0;white-space:nowrap;height:24px;padding:0 8px;border-radius:6px;background:#eef4fb;color:#3d5f80;font-size:12px;font-weight:600}
 .zp-tag.ok{background:#e9f7ef;color:#1d7a46}
 .zp-tag.warn{background:#fff4e5;color:#9a5b00}
 .zp-tag.bad{background:#fdecee;color:#b23545}
@@ -8266,19 +8266,21 @@ setInterval(()=>{if(document.hidden||state.ownerToken||!state.serverReady)return
 .zp-gate p{font-size:14px;line-height:1.55;color:#4f6880;margin-bottom:12px}
 .zp-section{margin-top:24px}
 .zp-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-.zp-section-head h2{margin:0}
+.zp-section-head h2{margin:0;min-width:0}
+.zp-section-head>a,.zp-section-head>span{flex-shrink:0;white-space:nowrap}
 .zp-section-head span{font-size:13px;color:#6b7f94}
 .zp-box{background:#fff;border:1px solid #e5ebf1;border-radius:12px}
 .zp-item{padding:14px 16px;border-bottom:1px solid #edf1f5}
 .zp-item:last-child{border-bottom:0}
 .zp-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.zp-item-top strong{font-size:15px;font-weight:600;line-height:1.45}
+.zp-item-top strong{min-width:0;word-break:keep-all;font-size:15px;font-weight:600;line-height:1.45}
 .zp-item small{display:block;font-size:13px;color:#6b7f94;line-height:1.5;margin-top:2px}
 .zp-item p{font-size:14px;line-height:1.55;color:#4f6880;margin-top:4px}
 .zp-item .zp-btn-row{margin-top:10px}
 .zp-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.zp-chips.zp-rx-chips{padding-right:24px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .zp-chips::-webkit-scrollbar{display:none}
-.zp-chip{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid #d6e2ee;border-radius:18px;background:#fff;color:#3d5f80;font-size:13px;font-weight:600;cursor:pointer}
+.zp-chip{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:0 12px;border:1px solid #d6e2ee;border-radius:18px;background:#fff;color:#3d5f80;font-size:13px;font-weight:600;cursor:pointer}
 .zp-chip[aria-pressed="true"]{background:#142e4c;border-color:#142e4c;color:#fff}
 .zp-form{display:flex;flex-direction:column;gap:12px}
 .zp-field{display:flex;flex-direction:column;gap:4px}
@@ -8753,7 +8755,7 @@ ZP_VIEWS.rx={
   else if(!r.loaded)body+='<p class="zp-muted" role="status">재고 정보를 불러오고 있어요.</p>';
   else if(r.error)body+='<p class="zp-error">'+e(r.error)+'</p>';
   else{
-   const chips='<div class="zp-chips" role="group" aria-label="병원 선택">'+[['all','전체']].concat(ZP_PARTNERS.map(id=>[id,hospitalById(id)?.name||id])).map(([id,n])=>'<button type="button" class="zp-chip" data-zp="rx-hospital" data-value="'+e(id)+'" aria-pressed="'+(r.hospital===id)+'">'+e(n)+'</button>').join('')+'</div>';
+   const chips='<div class="zp-chips zp-rx-chips" role="group" aria-label="병원 선택">'+[['all','전체']].concat(ZP_PARTNERS.map(id=>[id,hospitalById(id)?.name||id])).map(([id,n])=>'<button type="button" class="zp-chip" data-zp="rx-hospital" data-value="'+e(id)+'" aria-pressed="'+(r.hospital===id)+'">'+e(n)+'</button>').join('')+'</div>';
    const groups=ZP_PARTNERS.filter(id=>r.hospital==='all'||r.hospital===id).map(id=>{
     const items=r.stock.filter(x=>x.hospitalId===id),h=hospitalById(id);
     return '<section class="zp-section"><div class="zp-section-head"><h2>'+e(h?.name||id)+'</h2>'+(h?.phone?'<a class="zp-help" href="tel:'+e(String(h.phone).replace(/[^0-9]/g,''))+'">전화 '+e(h.phone)+'</a>':'')+'</div>'
