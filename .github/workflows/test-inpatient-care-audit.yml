@@ -1,8 +1,6 @@
 name: Test ZENO inpatient care audit
 
 on:
-  push:
-    branches: [feat/comprehensive-inpatient-night-care-audit]
   pull_request:
     paths:
       - 'owner.html'
