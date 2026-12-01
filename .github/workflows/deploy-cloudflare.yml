@@ -365,6 +365,7 @@ jobs:
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import {chromium} from 'playwright';
+          import {verifyEmergencyDirectory} from './tests/emergency-directory-ui.mjs';
           const base='https://zeno.rlaehdus2477.workers.dev';
           const expected=fs.readFileSync('worker.js','utf8').match(/const OWNER_UI_REVISION\s*=\s*'([^']+)'/)?.[1];
           assert.ok(expected);
@@ -375,6 +376,7 @@ jobs:
             await page.goto(base+'/owner?ui='+encodeURIComponent(expected),{waitUntil:'domcontentloaded',timeout:45000});
             await page.waitForFunction(()=>typeof state==='object'&&typeof zenoCareDetail==='function'&&typeof HOSPITALS!=='undefined');
             assert.equal(await page.evaluate(()=>ZENO_OWNER_UI_REVISION),expected,'Production revision mismatch');
+            await verifyEmergencyDirectory(page);
             await page.evaluate(async()=>{await zenoLoadPublicHospitalCare();});
             const open=async(id,tab='services')=>{
               await page.evaluate(({id,tab})=>{state.modal={type:'details',id};state.detailTab=tab;render();},{id,tab});

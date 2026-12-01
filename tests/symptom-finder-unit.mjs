@@ -18,6 +18,7 @@ const H = [
 ];
 const ctx = {
   state: {page: 'symptoms', specialty: ''}, HOSPITALS: H, EXOTIC: [['토끼'], ['햄스터']],
+  hospitalById: id => H.find(h => h.id === id),
   e: s => String(s ?? ''), topbar: t => '<h1>' + t + '</h1>', render() {}, navTo() {}, openModal() {},
   document: {addEventListener() {}},
   zenoSpecialtyOrigin: h => h.origin[ctx.state.specialty] || '',
@@ -29,7 +30,8 @@ const ctx = {
   zenoBookEligible: () => true, zenoMemorialGet: () => null, zenoSymptomPage: null, console,
 };
 vm.createContext(ctx);
-vm.runInContext(m[1] + ';globalThis.T={ZS_FIELDS,ZS_FLAGS,ZS_COMMON_FLAGS,ZS_SYMPTOMS,ZS_GROUPS,ZS_SHORT_LABELS,zs,zsFlagList,zsLevel,zsFields,zsRank,zsUrgentList,zsStepFlags,zsEmergencyHospitals,zsEmergencyKind,zsEmergencyBlock,zsFlagCard,zsExoticSymptoms};', ctx);
+const directory = owner.slice(owner.indexOf('const ZENO_EMERGENCY_DIRECTORY='), owner.indexOf('function defaultStore()'));
+vm.runInContext(directory + '\n' + m[1] + ';globalThis.T={ZS_FIELDS,ZS_FLAGS,ZS_COMMON_FLAGS,ZS_SYMPTOMS,ZS_GROUPS,ZS_SHORT_LABELS,zs,zsFlagList,zsLevel,zsFields,zsRank,zsUrgentList,zsStepFlags,zenoEmergencyHospitals,zsEmergencyBlock,zsFlagCard,zsExoticSymptoms};', ctx);
 const T = ctx.T;
 const reset = o => { ctx.state.zs = {who: '', species: '', exotic: '', symptoms: [], flags: [], q: '', openOnly: false, catRoom: true, more: false, ...o}; };
 
@@ -139,18 +141,19 @@ check('S11', '혈변·토혈·흑색변: 서로 다른 증상, 소화기(내과)
   ok(!T.ZS_FLAGS.bloodVomit, '토혈·혈변 묶음 신호 제거');
 });
 
-check('S12', '응급 결과: 24시간 응급 > 24시간 운영 순, 두 표기를 같게 다루지 않음, 일반 정렬에 응급 안내만 병원은 진료 중 아님', () => {
+check('S12', '응급 결과: 병원 ID 3곳과 전화번호, 일반 진료시간 독립 검증', () => {
   const keep = [...ctx.HOSPITALS];
   ctx.HOSPITALS.length = 0;
   ctx.HOSPITALS.push(
     {id: 'x', name: '운영병원', phone: '043-111-0000', is24: true, origin: {내과: 'public'}, open: false, km: 1, tier: 3},
     {id: 'y', name: '응급병원', phone: '043-222-0000', emergency24: true, origin: {내과: 'public'}, open: false, km: 5, tier: 3},
-    {id: 'z', name: '주간병원', phone: '043-333-0000', origin: {내과: 'public'}, open: false, km: 2, tier: 3});
-  eq(T.zsEmergencyHospitals().map(h => h.id), ['y', 'x'], '응급 목록 순서');
-  ok(T.zsEmergencyKind({emergency24: true}) !== T.zsEmergencyKind({is24: true}), '표기 구분');
+    ...['pub007','pub016','pub038'].map((id,i)=>({id,name:id,phone:'043-333-000'+i,origin:{},open:false})));
+  eq(T.zenoEmergencyHospitals().map(h => h.id), ['pub016','pub038','pub007'], '운영시간과 무관한 응급 목록');
   reset({species: '강아지', flags: ['breath']});
   const html = T.zsEmergencyBlock('now');
-  ok(html.includes('zs-emergency-warning') && html.includes('zs-emergency-results') && html.includes('tel:0432220000') && html.includes('응급 접수 여부 전화 확인'), '경고·목록 분리와 전화');
+  ok(html.includes('zs-emergency-warning') && html.includes('zs-emergency-results') && html.includes('응급 접수 여부 전화 확인'), '경고·목록 분리와 전화');
+  eq([...html.matchAll(/href="tel:([0-9]+)"/g)].map(m=>m[1]), ['0433330001','0433330002','0433330000'], '표시된 전화번호 3개');
+  ok(!html.includes('수용 가능')&&!html.includes('운영병원')&&!html.includes('응급병원'), '시간표만 있는 병원 및 임의 수용 표시 제외');
   reset({species: '강아지', symptoms: ['vomit']});
   const r = T.zsRank();
   ok(!r.find(x => x.h.id === 'x').status.open && !r.find(x => x.h.id === 'y').status.open, '운영 또는 응급 안내만으로 외래 진료 중 처리 안 함');
