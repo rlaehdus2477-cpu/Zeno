@@ -76,7 +76,7 @@ function functionBody(source, name) {
   return source.slice(start, next);
 }
 const defaultSearch = Function('HOSPITALS','state','zenoWaitingQuery','zenoActiveFilters',
-  functionBody(owner,'zenoPartnerFirst')+'\n'+functionBody(owner,'filteredHospitals')+'\nreturn filteredHospitals();'
+  functionBody(owner,'zenoPartnerFirst')+'\n'+functionBody(owner,'zenoEmergencySearchActive')+'\n'+functionBody(owner,'filteredHospitals')+'\nreturn filteredHospitals();'
 );
 const listed = defaultSearch(Object.freeze([...a]), {query:''}, () => ({text:''}), () => []);
 assert.deepEqual(listed.map(h => h.id), [...a.filter(h => h.linked), ...a.filter(h => !h.linked)].map(h => h.id),

@@ -149,7 +149,8 @@ async function main() {
       await owner.evaluate(() => { state.page = 'search'; state.query = ''; render(); });
       await owner.locator('.zeno-filter-more summary').click();
       const chips = await owner.locator('.zeno-filter-care .filter').allTextContents();
-      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['입원 가능', '야간 수의사 상주', '24시간 입원 관리', '고양이 분리 입원실', '중환자실(ICU)', '야간 테크니션 상주', '24시간 응급진료', '야간 응급 진료', '중환자 집중 관리', '특수동물 독립 입원실', '온도 관리', '습도 관리', 'UVB 설비']), '필터 칩 ' + chips);
+      expect(JSON.stringify(chips.map(x => x.trim())) === JSON.stringify(['입원 가능', '야간 수의사 상주', '24시간 입원 관리', '고양이 분리 입원실', '중환자실(ICU)', '야간 테크니션 상주', '중환자 집중 관리', '특수동물 독립 입원실', '온도 관리', '습도 관리', 'UVB 설비']), '필터 칩 ' + chips);
+      expect(await owner.locator('.zeno-filter-extras [data-value="응급진료"]').isVisible(), '응급진료 필터');
       await owner.locator('.zeno-filter-care .filter', {hasText: '입원 가능'}).click();
       const ids1 = await owner.evaluate(() => filteredHospitals().map(h => h.id).sort());
       expect(JSON.stringify(ids1) === JSON.stringify(['cj24','naeum','pub006','pub007','pub016','pub027','pub028','pub034','pub038','pub056','soo','tnd']), '입원 가능 결과 ' + ids1);
