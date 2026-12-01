@@ -86,8 +86,10 @@ assert.match(owner,/data-action="recover-legacy-pets"/,'Older device profiles mu
 
 const memStart=owner.indexOf('function zenoMemorialKey(){');
 const memEnd=owner.indexOf('/* ZENO pet portrait upload',memStart);
-assert.ok(memStart>0&&memEnd>memStart,'Guest memorial storage code missing');
+assert.ok(memStart>0&&memEnd>memStart,'Guest memorial read helper missing');
 vm.runInContext(owner.slice(memStart,memEnd),context);
-vm.runInContext("zenoMemorialSet({petIds:['guest-pet'],notes:[]})",context);
-assert.deepEqual(JSON.parse(store.get('zeno-memorial-guest-v1')).petIds,['guest-pet']);
-console.log('PASS guest My Pets local persistence, account isolation, memorial and JS syntax');
+// 2026-12-01: 추모관 기능은 제거했지만 기존 기기 저장 기록은 삭제하지 않고 읽기만 유지합니다.
+store.set('zeno-memorial-guest-v1',JSON.stringify({petIds:['guest-pet'],notes:[]}));
+assert.equal(JSON.stringify(vm.runInContext('zenoMemorialGet()',context).petIds),JSON.stringify(['guest-pet']));
+assert.ok(!/data-action="activate-memorial"|data-action="memorial-note"|id="memopen"|\['pets','추모관'\]/.test(owner),'Memorial entry points must stay removed');
+console.log('PASS guest My Pets local persistence, account isolation, memorial removal and JS syntax');
