@@ -230,7 +230,10 @@ CREATE TABLE IF NOT EXISTS rx_requests (
   visit_by TEXT NOT NULL DEFAULT '',
   hospital_note TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  answer TEXT NOT NULL DEFAULT '',
+  needed_by TEXT NOT NULL DEFAULT '',
+  answered_at TEXT
 );
 CREATE INDEX IF NOT EXISTS rx_requests_owner ON rx_requests(owner_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS rx_requests_hospital ON rx_requests(hospital_id,created_at DESC);
@@ -245,6 +248,12 @@ CREATE TABLE IF NOT EXISTS rx_alerts (
   PRIMARY KEY(owner_id,hospital_id,product_id)
 );
 CREATE INDEX IF NOT EXISTS rx_alerts_product ON rx_alerts(hospital_id,product_id,status);
+-- 2026-12-01 병원별 '따로 빼 두기' 사용 여부 (기본 끔)
+CREATE TABLE IF NOT EXISTS rx_settings (
+  hospital_id TEXT PRIMARY KEY,
+  hold_enabled INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
 -- PASS 02 공개 진료비 통합 비교: 비교 설정은 pass_prefs(kind='fee-plan')에 저장 (가격 자료는 공개 가격표만 사용)
 -- PASS 03 맞춤 영양 관리: 아이별 정보·입력 가격은 pass_prefs(kind='nutrition')에 저장, 사료 자료는 worker.js의 ZP_FEED_CATALOG(제조사 공식 페이지 확인값)
 

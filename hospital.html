@@ -1725,17 +1725,32 @@ setInterval(()=>zenoCheckHospitalUIRevision(),180000);
 .zh-btn.secondary{background:#fff;color:#1f4f86;border-color:#d0dbe7}
 .zh-btn.danger{background:#c2404f;border-color:#c2404f}
 .zh-btn.small{min-height:36px;font-size:13px;padding:0 10px}
+/* 2026-12-01 한 번 누름 답변 */
+.zh-answer{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.zh-answer button{min-height:44px;border:1px solid #d0dbe7;border-radius:8px;background:#fff;color:#1f2d3a;font-size:15px;font-weight:600;cursor:pointer}
+.zh-answer button:hover{border-color:#1f6fd1;color:#1f4f86}
+.zh-answer button:disabled{opacity:.5;cursor:default}
+.zh-more{margin-top:8px}
+.zh-more summary{font-size:13px;color:#5b6b7b;cursor:pointer;padding:4px 0}
+.zh-setting{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px}
+.zh-setting strong{font-size:15px;font-weight:600}
+.zh-setting small{display:block;font-size:13px;color:#6b7785;margin-top:2px;line-height:1.5}
+.zh-switch{flex:0 0 auto;min-width:64px}
 </style><script id="zeno-pass-module">
 /* ===== ZENO PASS 01 · 처방식 재고 (동물병원용, 2026-11-26) =====
    병원이 재고 상태(있음/적음/문의 필요/품절)와 확인 시각만 관리합니다. 정확한 수량·전자차트 연동은 하지 않습니다.
    결제는 보호자가 방문할 때 병원에서 현장 결제합니다. 제노는 판매 수수료를 받지 않습니다. */
 const ZH_RX_STATUS=[['in','재고 있음'],['low','재고 적음'],['ask','문의 필요'],['out','품절']];
-const ZH_RX_REQ={pending:'확인 대기',accepted:'확보 완료',rejected:'거절',cancelled:'보호자 취소',picked_up:'수령 완료'};
-function zhRx(){if(!state.zhRx)state.zhRx={loaded:false,error:'',catalog:[],stock:[],requests:[],waiting:{},custom:false,acceptId:null,rejectId:null};return state.zhRx}
+const ZH_RX_REQ={pending:'답변 대기',accepted:'따로 빼 둠',rejected:'거절',cancelled:'보호자 취소',picked_up:'수령 완료'};
+const ZH_RX_ANSWER={in:'재고 있음',low:'재고 적음',out:'재고 없음'};
+/* 2026-12-01: 병원은 있음/적음/없음 한 번만 누릅니다. 보호자 안내 문구는 앱이 자동으로 만듭니다. */
+function zhReqLabel(q){if(q.answer&&!q.held&&ZH_RX_ANSWER[q.answer]&&['accepted','rejected'].includes(q.status))return ZH_RX_ANSWER[q.answer];return ZH_RX_REQ[q.status]||q.status}
+function zhKDate(d){return d?d.slice(5).replace('-','.'):''}
+function zhRx(){if(!state.zhRx)state.zhRx={loaded:false,error:'',catalog:[],stock:[],requests:[],waiting:{},settings:{holdEnabled:false},custom:false,acceptId:null,rejectId:null,busyId:null};return state.zhRx}
 async function zhRxLoad(draw=true){
  const r=zhRx();
  if(!state.hospitalToken)return;
- try{const x=await api('GET','/api/hospital/rx');r.catalog=x.catalog||[];r.stock=x.stock||[];r.requests=x.requests||[];r.waiting=x.waitingAlerts||{};r.error=''}
+ try{const x=await api('GET','/api/hospital/rx');r.catalog=x.catalog||[];r.stock=x.stock||[];r.requests=x.requests||[];r.waiting=x.waitingAlerts||{};r.settings=x.settings||{holdEnabled:false};r.error=''}
  catch(err){r.error=err.message}
  r.loaded=true;
  if(draw&&state.hTab==='rx'){
@@ -1748,39 +1763,45 @@ function zhWhen(iso){if(!iso)return '';const d=new Date(new Date(iso).getTime()+
 function zhPlusDays(n){return new Date(Date.now()+9*3600e3+n*86400e3).toISOString().slice(0,10)}
 function zpHospitalRxSection(){
  const r=zhRx();
- const head='<header class="hi-inbox-heading hi-tab-heading"><h2>처방식 재고</h2></header>';
+ const head='<header class="hi-inbox-heading hi-tab-heading"><h2>처방식 재고 문의</h2></header>';
  if(!r.loaded)return head+'<div class="zh-rx"><p class="zh-muted">처방식 재고를 불러오고 있습니다.</p></div>';
  if(r.error)return head+'<div class="zh-rx"><p class="zh-error">'+e(r.error)+'</p><button type="button" class="zh-btn secondary" data-zh="rx-reload">다시 불러오기</button></div>';
- const pending=r.requests.filter(q=>q.status==='pending'),accepted=r.requests.filter(q=>q.status==='accepted'),done=r.requests.filter(q=>!['pending','accepted'].includes(q.status)).slice(0,20);
+ const held=q=>q.status==='accepted'&&q.held;
+ const pending=r.requests.filter(q=>q.status==='pending'),holding=r.requests.filter(held),done=r.requests.filter(q=>q.status!=='pending'&&!held(q)).slice(0,20);
  const reqRow=q=>{
   let actions='';
+  const busy=r.busyId===q.id?' disabled':'';
   if(q.status==='pending'){
-   if(r.acceptId===q.id)actions='<form class="zh-form" data-zh-form="rx-accept" data-id="'+e(q.id)+'"><div class="zh-row"><label>확보 가능 수량<input name="availableQty" type="number" min="1" max="'+q.quantity+'" value="'+q.quantity+'" required></label><label>방문 기한<input name="visitBy" type="date" min="'+zhPlusDays(0)+'" value="'+zhPlusDays(3)+'" required></label></div><label>보호자 안내 (선택)<input name="note" maxlength="200" placeholder="예: 접수처에서 이름 말씀해 주세요"></label><div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-close">닫기</button><button type="submit" class="zh-btn">수락</button></div></form>';
-   else if(r.rejectId===q.id)actions='<form class="zh-form" data-zh-form="rx-reject" data-id="'+e(q.id)+'"><label>거절 사유 (보호자에게 표시)<input name="note" maxlength="200" required placeholder="예: 다음 주 입고 예정입니다"></label><div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-close">닫기</button><button type="submit" class="zh-btn danger">거절</button></div></form>';
-   else actions='<div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-reject-open" data-id="'+e(q.id)+'">거절</button><button type="button" class="zh-btn" data-zh="rx-accept-open" data-id="'+e(q.id)+'">수락</button></div>';
-  }else if(q.status==='accepted')actions='<div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-picked" data-id="'+e(q.id)+'">수령 완료</button></div>';
-  const info=q.status==='accepted'?'<p>'+e(q.availableQty+'개 확보 · '+q.visitBy+'까지 방문 · 현장 결제')+'</p>':'';
-  return '<div class="zh-item"><div class="zh-item-top"><strong>'+e(q.productName)+'</strong><span class="zh-tag '+(q.status==='pending'?'warn':q.status==='accepted'?'ok':'mute')+'">'+e(ZH_RX_REQ[q.status]||q.status)+'</span></div>'
-   +'<small>'+e((q.ownerName||'보호자')+' · '+q.petName+' · '+q.quantity+'개 요청 · '+zhWhen(q.createdAt))+'</small>'
+   if(r.acceptId===q.id)actions='<form class="zh-form" data-zh-form="rx-accept" data-id="'+e(q.id)+'"><div class="zh-row"><label>빼 둔 수량<input name="availableQty" type="number" min="1" max="'+q.quantity+'" value="'+q.quantity+'" required></label><label>방문 기한<input name="visitBy" type="date" min="'+zhPlusDays(0)+'" value="'+(q.neededBy&&q.neededBy>=zhPlusDays(0)?q.neededBy:zhPlusDays(3))+'" required></label></div><div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-close">닫기</button><button type="submit" class="zh-btn">빼 두기</button></div></form>';
+   else actions='<div class="zh-answer" role="group" aria-label="재고 답변">'+Object.entries(ZH_RX_ANSWER).map(([v,l])=>'<button type="button" data-zh="rx-answer" data-id="'+e(q.id)+'" data-value="'+v+'"'+busy+'>'+l.replace('재고 ','')+'</button>').join('')+'</div>'
+    +(r.settings.holdEnabled?'<button type="button" class="zh-link" data-zh="rx-accept-open" data-id="'+e(q.id)+'">있음 · 따로 빼 두기</button>':'');
+  }else if(held(q))actions='<div class="zh-actions"><button type="button" class="zh-btn secondary" data-zh="rx-picked" data-id="'+e(q.id)+'">수령 완료</button></div>';
+  const info=held(q)?'<p>'+e(q.availableQty+'개 빼 둠 · '+zhKDate(q.visitBy)+'까지 방문 · 현장 결제')+'</p>':'';
+  const tone=q.status==='pending'||(!q.held&&q.answer==='low')?'warn':(q.answer==='out'||q.status==='rejected')?'mute':['accepted','picked_up'].includes(q.status)?'ok':'mute';
+  return '<div class="zh-item"><div class="zh-item-top"><strong>'+e(q.productName)+'</strong><span class="zh-tag '+tone+'">'+e(zhReqLabel(q))+'</span></div>'
+   +'<small>'+e([(q.ownerName||'보호자'),q.petName,q.quantity+'개',q.neededBy?zhKDate(q.neededBy)+' 필요':'',zhWhen(q.createdAt)].filter(Boolean).join(' · '))+'</small>'
    +(q.ownerNote?'<p>보호자 메모: '+e(q.ownerNote)+'</p>':'')+info+(q.hospitalNote&&q.status!=='pending'?'<p>병원 안내: '+e(q.hospitalNote)+'</p>':'')+actions+'</div>';
  };
  const stockRow=s=>'<div class="zh-item"><div class="zh-item-top"><strong>'+e(s.productName)+'</strong><button type="button" class="zh-link" data-zh="rx-remove" data-p="'+e(s.productId)+'">삭제</button></div>'
-  +'<small>'+e([s.form,'확인 '+zhWhen(s.checkedAt)].filter(Boolean).join(' · '))+(r.waiting[s.productId]?' · 입고 알림 대기 '+r.waiting[s.productId]+'명':'')+'</small>'
+  +'<small>'+e([s.form,(ZH_RX_STATUS.find(x=>x[0]===s.status)||[,''])[1],s.checkedAt?'최근 답변·확인 '+zhWhen(s.checkedAt):''].filter(Boolean).join(' · '))+(r.waiting[s.productId]?' · 입고 알림 대기 '+r.waiting[s.productId]+'명':'')+'</small>'
+  +'<details class="zh-more"><summary>재고 상태 직접 바꾸기 (선택)</summary>'
   +'<div class="zh-seg" role="group" aria-label="'+e(s.productName)+' 재고 상태">'+ZH_RX_STATUS.map(([v,l])=>'<button type="button" data-zh="rx-status" data-p="'+e(s.productId)+'" data-value="'+v+'" aria-pressed="'+(s.status===v)+'">'+l+'</button>').join('')+'</div>'
-  +'<button type="button" class="zh-link" data-zh="rx-confirm" data-p="'+e(s.productId)+'">지금 상태 그대로 확인함</button></div>';
+  +'<button type="button" class="zh-link" data-zh="rx-confirm" data-p="'+e(s.productId)+'">지금 상태 그대로 확인함</button></details></div>';
  const used=new Set(r.stock.map(s=>s.productId));
  const options=r.catalog.filter(p=>!used.has(p.id)).map(p=>'<option value="'+e(p.id)+'">'+e(p.brand+' '+p.name+' ('+p.species+' · '+p.form+')')+'</option>').join('');
- const add='<form class="zh-form zh-add" data-zh-form="rx-add"><h3>처방식 추가</h3>'
-  +(r.custom?'<label>제품명<input name="productName" maxlength="60" required placeholder="병원에서 보유한 처방식 제품명"></label>':'<label>제품 선택<select name="productId" required>'+(options||'<option value="">추가할 수 있는 목록 제품이 없습니다</option>')+'</select></label>')
+ const add='<form class="zh-form zh-add" data-zh-form="rx-add"><h3>취급 처방식 추가</h3>'
+  +(r.custom?'<label>제품명<input name="productName" maxlength="60" required placeholder="병원에서 취급하는 처방식 제품명"></label>':'<label>제품 선택<select name="productId" required>'+(options||'<option value="">추가할 수 있는 목록 제품이 없습니다</option>')+'</select></label>')
   +'<button type="button" class="zh-link" data-zh="rx-custom">'+(r.custom?'목록에서 선택':'목록에 없는 제품 직접 입력')+'</button>'
-  +'<label>현재 재고 상태<select name="status">'+ZH_RX_STATUS.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select></label>'
   +'<button type="submit" class="zh-btn">추가</button></form>';
+ const setting='<div class="zh-box"><div class="zh-setting"><div><strong>따로 빼 두기</strong><small>켜면 "있음"과 함께 수량·방문 기한을 정해 보관할 수 있습니다. 기본은 꺼져 있습니다.</small></div>'
+  +'<button type="button" class="zh-btn '+(r.settings.holdEnabled?'':'secondary ')+'small zh-switch" data-zh="rx-hold" aria-pressed="'+!!r.settings.holdEnabled+'">'+(r.settings.holdEnabled?'켜짐':'꺼짐')+'</button></div></div>';
  return head+'<div class="zh-rx">'
-  +'<p class="zh-lead">보호자에게는 재고 상태와 마지막 확인 시각만 보입니다. 정확한 수량은 입력하지 않으며, 결제는 방문 시 병원에서 받습니다.</p>'
-  +'<section class="zh-section"><div class="zh-section-head"><h3>확보 요청</h3><span>확인 대기 '+pending.length+'건</span></div><div class="zh-box">'+((pending.length||accepted.length)?pending.concat(accepted).map(reqRow).join(''):'<p class="zh-muted zh-pad">처리할 확보 요청이 없습니다.</p>')+'</div></section>'
-  +'<section class="zh-section"><div class="zh-section-head"><h3>등록한 처방식 '+r.stock.length+'개</h3>'+(r.stock.length?'<button type="button" class="zh-btn secondary small" data-zh="rx-confirm-all">전체 확인함</button>':'')+'</div><div class="zh-box">'+(r.stock.length?r.stock.map(stockRow).join(''):'<p class="zh-muted zh-pad">등록한 처방식이 없습니다. 아래에서 추가해 주세요.</p>')+'</div></section>'
+  +'<p class="zh-lead">있음·적음·없음 중 하나만 누르면 안내 문구가 자동으로 전달되고 재고 상태도 함께 바뀝니다. 답하지 못한 문의는 3시간 뒤 보호자에게 전화 안내가 표시됩니다.</p>'
+  +'<section class="zh-section"><div class="zh-section-head"><h3>재고 문의</h3><span>답변 대기 '+pending.length+'건</span></div><div class="zh-box">'+((pending.length||holding.length)?pending.concat(holding).map(reqRow).join(''):'<p class="zh-muted zh-pad">답할 재고 문의가 없습니다.</p>')+'</div></section>'
+  +'<section class="zh-section"><div class="zh-section-head"><h3>취급 처방식 '+r.stock.length+'개</h3></div><p class="zh-lead" style="margin-bottom:8px">처음 한 번만 등록해 두면, 등록한 제품에 대해서만 문의가 옵니다.</p><div class="zh-box">'+(r.stock.length?r.stock.map(stockRow).join(''):'<p class="zh-muted zh-pad">등록한 처방식이 없습니다. 아래에서 추가해 주세요.</p>')+'</div></section>'
   +'<section class="zh-section">'+add+'</section>'
-  +(done.length?'<section class="zh-section"><div class="zh-section-head"><h3>지난 요청</h3></div><div class="zh-box">'+done.map(reqRow).join('')+'</div></section>':'')
+  +'<section class="zh-section"><div class="zh-section-head"><h3>선택 기능</h3></div>'+setting+'</section>'
+  +(done.length?'<section class="zh-section"><div class="zh-section-head"><h3>지난 문의</h3></div><div class="zh-box">'+done.map(reqRow).join('')+'</div></section>':'')
   +'</div>';
 }
 function hiQuestionsLink(){return '<p class="zh-lead" style="margin:0 0 12px"><button type="button" class="zh-link" data-action="h-tab" data-value="questions">이전 진료 전 질문 보기</button> · 새 진료 전 질문은 받지 않습니다.</p>'}
@@ -1799,6 +1820,8 @@ document.addEventListener('click',async ev=>{
  if(a==='rx-confirm'){await call('POST','/api/hospital/rx/stock/confirm',{productId:el.dataset.p},'확인 시각을 갱신했습니다.');return}
  if(a==='rx-confirm-all'){await call('POST','/api/hospital/rx/stock/confirm',{},'전체 확인 시각을 갱신했습니다.');return}
  if(a==='rx-remove'){if(!confirm('이 처방식을 목록에서 삭제할까요?'))return;await call('POST','/api/hospital/rx/stock/remove',{productId:el.dataset.p},'삭제했습니다.');return}
+ if(a==='rx-answer'){if(r.busyId)return;r.busyId=el.dataset.id;render();await call('PATCH','/api/hospital/rx/requests/'+encodeURIComponent(el.dataset.id),{action:'answer',answer:el.dataset.value},ZH_RX_ANSWER[el.dataset.value]+'으로 답했습니다.');r.busyId=null;render();return}
+ if(a==='rx-hold'){await call('PUT','/api/hospital/rx/settings',{holdEnabled:!r.settings.holdEnabled},r.settings.holdEnabled?'따로 빼 두기를 껐습니다.':'따로 빼 두기를 켰습니다.');return}
  if(a==='rx-picked'){await call('PATCH','/api/hospital/rx/requests/'+encodeURIComponent(el.dataset.id),{action:'picked_up'},'수령 완료로 바꿨습니다.');return}
 });
 document.addEventListener('submit',async ev=>{
@@ -1806,8 +1829,8 @@ document.addEventListener('submit',async ev=>{
  ev.preventDefault();
  const d=Object.fromEntries(new FormData(f).entries()),r=zhRx(),kind=f.dataset.zhForm;
  try{
-  if(kind==='rx-add'){await api('PUT','/api/hospital/rx/stock',r.custom?{productName:d.productName,status:d.status}:{productId:d.productId,status:d.status});r.custom=false;toast('처방식을 추가했습니다.')}
-  if(kind==='rx-accept'){await api('PATCH','/api/hospital/rx/requests/'+encodeURIComponent(f.dataset.id),{action:'accept',availableQty:Number(d.availableQty),visitBy:d.visitBy,note:d.note||''});r.acceptId=null;toast('요청을 수락했습니다.')}
+  if(kind==='rx-add'){await api('PUT','/api/hospital/rx/stock',r.custom?{productName:d.productName,status:'ask'}:{productId:d.productId,status:'ask'});r.custom=false;toast('처방식을 추가했습니다.')}
+  if(kind==='rx-accept'){await api('PATCH','/api/hospital/rx/requests/'+encodeURIComponent(f.dataset.id),{action:'accept',availableQty:Number(d.availableQty),visitBy:d.visitBy,note:d.note||''});r.acceptId=null;toast('따로 빼 두었습니다.')}
   if(kind==='rx-reject'){await api('PATCH','/api/hospital/rx/requests/'+encodeURIComponent(f.dataset.id),{action:'reject',note:d.note||''});r.rejectId=null;toast('요청을 거절했습니다.')}
  }catch(err){toast(err.message);return}
  await zhRxLoad();
