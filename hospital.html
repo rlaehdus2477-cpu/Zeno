@@ -1784,6 +1784,7 @@ function zpHospitalRxSection(){
  };
  const stockRow=s=>'<div class="zh-item"><div class="zh-item-top"><strong>'+e(s.productName)+'</strong><button type="button" class="zh-link" data-zh="rx-remove" data-p="'+e(s.productId)+'">삭제</button></div>'
   +'<small>'+e([s.form,(ZH_RX_STATUS.find(x=>x[0]===s.status)||[,''])[1],s.checkedAt?'최근 답변·확인 '+zhWhen(s.checkedAt):''].filter(Boolean).join(' · '))+(r.waiting[s.productId]?' · 입고 알림 대기 '+r.waiting[s.productId]+'명':'')+'</small>'
+  +(s.stale&&s.status!=='ask'?'<small>마지막 확인 후 7일이 지나 보호자에게는 \'문의 필요\'로 보입니다.</small>':'')
   +'<details class="zh-more"><summary>재고 상태 직접 바꾸기 (선택)</summary>'
   +'<div class="zh-seg" role="group" aria-label="'+e(s.productName)+' 재고 상태">'+ZH_RX_STATUS.map(([v,l])=>'<button type="button" data-zh="rx-status" data-p="'+e(s.productId)+'" data-value="'+v+'" aria-pressed="'+(s.status===v)+'">'+l+'</button>').join('')+'</div>'
   +'<button type="button" class="zh-link" data-zh="rx-confirm" data-p="'+e(s.productId)+'">지금 상태 그대로 확인함</button></details></div>';
