@@ -220,14 +220,17 @@ for(const width of [320,360,390,412]){
    // 병원별 버튼 구성 (전화·길찾기·제휴만 예약)
    assert.deepEqual(c.buttons.map(b=>b.label),expectedButtons(h),who+' 버튼 구성');
    assert.deepEqual(c.book,online(h)?[h.id]:[],who+' ZENO 예약 버튼');
-   if(h.linked&&!online(h)){
-    // 제휴 표시는 유지하고, 예약 정책은 한 줄로만 (카드 높이를 늘리지 않음)
+   // 제휴(linked) 병원은 온라인 예약 여부와 관계없이 모두 '제휴' 표시 (2026-12-01)
+   if(h.linked){
     assert.deepEqual(c.partner.map(x=>x.text),['제휴'],who+' 제휴 표시');
     assert.ok(c.partner[0].contrast>=4.5,who+' 제휴 표시 대비 '+c.partner[0].contrast);
+   }else assert.deepEqual(c.partner,[],who+' 비제휴 병원 제휴 표시');
+   if(h.linked&&!online(h)){
+    // 예약 정책은 한 줄로만 (카드 높이를 늘리지 않음)
     assert.deepEqual(c.chips.map(x=>x.label),policyLabels(h),who+' 예약 정책 라벨');
     assert.equal(c.resvLines,1,who+' 예약 정책 줄바꿈');
     assert.ok(!c.text.includes('ZENO 예약'),who+' ZENO 예약 문구 노출');
-   }else assert.deepEqual(c.partner,[],who+' 제휴 표시 중복');
+   }
    const widths=c.buttons.map(b=>b.width);
    const diff=Math.max(...widths)-Math.min(...widths);maxDiff=Math.max(maxDiff,diff);
    assert.ok(diff<=1,who+' 버튼 너비 차이 '+widths.map(w=>w.toFixed(2)).join('/'));
