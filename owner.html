@@ -1863,6 +1863,69 @@ html:has(.zeno-more-v3),html:has(.zeno-more-v3) body,html body #app .app:has(>ma
 @media(max-width:750px){
  html body #app main.content:has(>.zeno-more-v3){padding-left:20px!important;padding-right:20px!important}
 }
+</style><style id="zeno-lost-v2-20261203">
+/* 2026-12-03 잃어버린 아이 찾기 v2: 범위는 .zeno-lost-v2(이 화면)만 — 다른 화면·전역 스타일 영향 없음.
+   여백 4px 단위: 좌우 16 · 섹션 간격 24 · 사진·정보 간격 12 · 헤더 56 · 제목 19/600 · 품종 16/600 · 보조 13 · 출처 12 */
+html:has(.zeno-lost-v2),html:has(.zeno-lost-v2) body,html body #app .app:has(>main.content>.zeno-lost-v2),html body #app:has(main.content>.zeno-lost-v2),html body #app main.content:has(>.zeno-lost-v2){background:#fff!important}
+.zeno-lost-v2{--zl-text:#191f28;--zl-sub:#4e5968;--zl-mute:#8b95a1;--zl-line:#f2f4f6;--zl-blue:#1b64da;--zl-blue-bg:#edf5ff;display:flex;flex-direction:column;color:var(--zl-text);word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.zeno-lost-v2 h1,.zeno-lost-v2 h2{margin:0;letter-spacing:-.2px;text-align:left}
+/* 헤더: 뒤로가기 + 제목 한 줄, 높이 56 */
+.zeno-lost-v2 .zl-head{display:flex;align-items:center;gap:4px;min-height:56px;margin:0 0 4px -10px;padding:0}
+.zeno-lost-v2 .zl-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:22px;background:transparent;color:var(--zl-text);cursor:pointer}
+.zeno-lost-v2 .zl-back:active{background:#f2f4f6}
+.zeno-lost-v2 .zl-head h1{font-size:19px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+/* 섹션 */
+.zeno-lost-v2 .zl-sec{margin:0;padding:0}
+.zeno-lost-v2 .zl-sec+.zl-sec{margin-top:24px}
+.zeno-lost-v2 .zl-sec h2{font-size:17px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+.zeno-lost-v2 .zl-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zeno-lost-v2 .zl-region{flex:0 0 auto;font-size:13px;font-weight:500;line-height:1.4;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;font-size:13px;line-height:1.45;color:var(--zl-mute)}
+.zeno-lost-v2 .zeno-lost-count{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--zl-mute)}
+.zeno-lost-v2 .zeno-lost-count b{font-weight:600;color:var(--zl-text)}
+.zeno-lost-v2 .zl-note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--zl-sub)}
+/* 동물 슬라이드: 카드 배경 없이 사진 + 정보, 다음 동물이 살짝 보여 옆으로 넘길 수 있음을 알림 */
+.zeno-lost-v2 .zeno-lost-pets{display:flex;gap:16px;margin:0 -16px;padding:0 16px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.zeno-lost-v2 .zeno-lost-pets::-webkit-scrollbar{display:none}
+.zeno-lost-v2 .zeno-lost-pet{flex:0 0 calc(100% - 32px);min-width:0;display:flex;align-items:flex-start;gap:12px;margin:0;padding:0;background:transparent;scroll-snap-align:start;scroll-snap-stop:always}
+.zeno-lost-v2 .zeno-lost-pet img,.zeno-lost-v2 .zeno-lost-pet-nophoto{flex:0 0 112px;width:112px;height:112px;object-fit:cover;border-radius:10px;background:#f2f4f6}
+.zeno-lost-v2 .zeno-lost-pet-nophoto{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--zl-mute)}
+.zeno-lost-v2 .zl-pet-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.zeno-lost-v2 .zl-pet-copy strong{display:block;margin:0 0 2px;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+.zeno-lost-v2 .zl-pet-sub{display:block;font-size:13px;line-height:1.45;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-pet-place{display:block;font-size:12.5px;line-height:1.45;color:var(--zl-mute)}
+.zeno-lost-v2 .zl-skeleton{display:flex;gap:12px;margin:12px 0 0}
+.zeno-lost-v2 .zl-skel-photo{flex:0 0 112px;height:112px;border-radius:10px;background:#f2f4f6}
+.zeno-lost-v2 .zl-skel-lines{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.zeno-lost-v2 .zl-skel-lines i{display:block;height:14px;width:70%;border-radius:4px;background:#f2f4f6}
+.zeno-lost-v2 .zl-skel-lines i+i{width:45%}
+/* 전체 보기: 연한 블루 배경 + 블루 글자, 높이 44 */
+.zeno-lost-v2 .zl-all{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:44px;margin:16px 0 0;padding:0 16px;border:0;border-radius:10px;background:var(--zl-blue-bg);color:var(--zl-blue);font-size:15px;font-weight:600;line-height:1;text-decoration:none;box-shadow:none}
+.zeno-lost-v2 .zl-all:active{background:#e2eeff}
+/* 실종·분실 도움: 목록형 두 행, 얇은 구분선 */
+.zeno-lost-v2 .zl-help h2{margin-bottom:4px}
+.zeno-lost-v2 .zl-list{display:flex;flex-direction:column}
+.zeno-lost-v2 .zl-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;color:inherit;text-decoration:none}
+.zeno-lost-v2 .zl-row+.zl-row{border-top:1px solid var(--zl-line)}
+.zeno-lost-v2 .zl-row:active{background:#f9fafb}
+.zeno-lost-v2 .zl-row-icon{flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-row-copy{flex:1 1 auto;min-width:0;display:block}
+.zeno-lost-v2 .zl-row-copy strong{display:block;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+.zeno-lost-v2 .zl-row-copy span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-chevron{flex:0 0 18px;color:#b0b8c1}
+/* 하단 안내 · 출처 */
+.zeno-lost-v2 .zl-guide{margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--zl-line)}
+.zeno-lost-v2 .zl-guide h2{font-size:13px;font-weight:600;line-height:1.4;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-guide ul{margin:8px 0 0;padding:0;list-style:none}
+.zeno-lost-v2 .zl-guide li{position:relative;margin:0;padding:0 0 0 12px;font-size:13px;line-height:1.55;color:var(--zl-sub)}
+.zeno-lost-v2 .zl-guide li+li{margin-top:4px}
+.zeno-lost-v2 .zl-guide li::before{content:"";position:absolute;left:2px;top:.72em;width:3px;height:3px;border-radius:50%;background:var(--zl-mute)}
+.zeno-lost-v2 .zl-source{margin:20px 0 8px;padding:0}
+.zeno-lost-v2 .zl-source p{margin:0;font-size:12px;line-height:1.5;color:var(--zl-mute)}
+.zeno-lost-v2 a:focus-visible,.zeno-lost-v2 button:focus-visible{outline:2px solid #3182f6;outline-offset:2px;border-radius:6px}
+@media(max-width:750px){
+ html body #app main.content:has(>.zeno-lost-v2){padding-left:16px!important;padding-right:16px!important;padding-top:max(4px,env(safe-area-inset-top))!important}
+}
 </style><style id="zeno-service-guide-release">
 /* CHANGED */
 .zeno-service-guide{margin:24px 0;padding:12px 16px;border:1px solid #cbd3dc;border-radius:12px;color:#172b40;background:#fff}
@@ -7713,7 +7776,7 @@ const ZENO_LOST_PET=Object.freeze({
 });
 let zenoLostFromMore=false;
 /* 2026-12-02: 청주 보호 동물 사진 — 서버가 공공데이터를 중계(제노 저장 없음). 불러오지 못하면 기존 안내만 보입니다. */
-const zenoLostPets={status:'idle',items:[],loadedAt:0,triedAt:0};
+const zenoLostPets={status:'idle',items:[],loadedAt:0,triedAt:0,checkedAt:''};
 async function zenoLoadLostPets(){
  if(zenoLostPets.status==='loading')return;
  if(zenoLostPets.status==='ok'&&Date.now()-zenoLostPets.loadedAt<600000)return;
@@ -7721,30 +7784,30 @@ async function zenoLoadLostPets(){
  try{
   const r=await fetch('/api/public/lost-pets',{headers:{accept:'application/json'}});
   const x=r.ok?await r.json():null;
-  if(x&&x.ok){zenoLostPets.items=Array.isArray(x.items)?x.items:[];zenoLostPets.status='ok';zenoLostPets.loadedAt=Date.now()}
+  if(x&&x.ok){zenoLostPets.items=Array.isArray(x.items)?x.items:[];zenoLostPets.checkedAt=typeof x.checkedAt==='string'?x.checkedAt:'';zenoLostPets.status='ok';zenoLostPets.loadedAt=Date.now()}
   else zenoLostPets.status=x&&x.reason==='not-configured'?'off':'error';
  }catch{zenoLostPets.status='error'}
  if(state.page==='lost-pet')render();
 }
 function zenoLostPetPhotos(){
+ /* 2026-12-03 v2: 보호 중인 동물 — 가로형(사진 + 정보), 다음 동물이 살짝 보이도록 해 옆으로 넘길 수 있음을 표시. 데이터는 기존 공공데이터 응답 그대로 */
  const L=zenoLostPets;
- if(L.status==='idle'||L.status==='off')return '';
- if(L.status==='loading')return '<p class="zeno-lost-photos-note">보호 중인 동물 사진을 불러오는 중이에요.</p>';
- if(L.status==='error')return '<p class="zeno-lost-photos-note">사진을 불러오지 못했어요. 아래 버튼에서 확인해 주세요.</p>';
- if(!L.items.length)return '<p class="zeno-lost-photos-note">최근 60일 동안 청주에서 공고된 보호 동물이 없어요.</p>';
+ if(L.status==='off')return '<p class="zl-note">보호 중인 동물은 아래 전체 보기에서 확인할 수 있어요.</p>';
+ if(L.status==='idle'||L.status==='loading')return '<div class="zl-skeleton" aria-busy="true" aria-label="보호 중인 동물을 불러오는 중"><span class="zl-skel-photo"></span><span class="zl-skel-lines"><i></i><i></i><i></i></span></div>';
+ if(L.status==='error')return '<p class="zl-note">사진을 불러오지 못했어요. 아래 전체 보기에서 확인해 주세요.</p>';
+ if(!L.items.length)return '<p class="zl-note">최근 60일 동안 청주에서 공고된 보호 동물이 없어요.</p>';
  const n=L.items.length;
  const card=(a,i)=>{
   const title=[a.species,a.kind].filter(Boolean).join(' · ')||'보호 동물';
   return '<li class="zeno-lost-pet" aria-label="'+(i+1)+' / '+n+'">'
    +(a.photo?'<img src="'+e(a.photo)+'"'+(Array.isArray(a.photos)&&a.photos.length>1?' data-alt="'+e(a.photos.slice(1).join(' '))+'"':'')+' alt="'+e(title+' 사진')+'" referrerpolicy="no-referrer" loading="'+(i<2?'eager':'lazy')+'" decoding="async">':'<span class="zeno-lost-pet-nophoto">사진 없음</span>')
-   +'<span class="zeno-lost-pet-copy"><strong>'+e(title)+'</strong>'
-   +(a.sex||a.age?'<small>'+e([a.sex,a.age].filter(Boolean).join(' · '))+'</small>':'')
-   +(a.foundAt?'<small>발견 '+e(a.foundAt)+'</small>':'')
-   +(a.place?'<small class="zeno-lost-pet-place">'+e(a.place)+'</small>':'')
+   +'<span class="zl-pet-copy"><strong>'+e(title)+'</strong>'
+   +(a.sex||a.age?'<span class="zl-pet-sub">'+e([a.sex,a.age].filter(Boolean).join(' · '))+'</span>':'')
+   +(a.foundAt?'<span class="zl-pet-sub">발견 '+e(a.foundAt)+'</span>':'')
+   +(a.place?'<span class="zl-pet-place">'+e(a.place)+'</span>':'')
    +'</span></li>';
  };
- /* 2026-12-02: 보조 기능 — 한 마리씩 넘겨 보는 배너형 */
- return '<div class="zeno-lost-photos-head"><span>최근 발견 순</span><span class="zeno-lost-count" aria-live="polite"><b>1</b> / '+n+'</span></div>'
+ return '<div class="zl-meta"><span>최근 발견 순 · 총 '+n+'마리</span><span class="zeno-lost-count" aria-live="polite"><b>1</b> / '+n+'</span></div>'
   +'<ul class="zeno-lost-pets" aria-label="청주 보호 동물 '+n+'마리, 옆으로 넘겨 보기">'+L.items.map(card).join('')+'</ul>';
 }
 function zenoLostPetPage(){
@@ -7752,19 +7815,29 @@ function zenoLostPetPage(){
  const P=zenoLostPets;
  if(P.status==='idle'||(P.status!=='loading'&&Date.now()-P.triedAt>600000))setTimeout(zenoLoadLostPets,0);
  const L=ZENO_LOST_PET;
- const step=(n,title,desc,action)=>'<section class="zeno-more-account-card zeno-lost-step" aria-label="'+e(title)+'">'
-  +'<div class="zeno-more-account-copy"><strong>'+n+'. '+e(title)+'</strong><p>'+e(desc)+'</p></div>'+action+'</section>';
  const ext='target="_blank" rel="noopener noreferrer"';
- return '<div class="zeno-more-page zeno-lost-page">'
-  +'<button type="button" class="zeno-lost-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">‹ 더 보기</button>'
-  +topbar(L.title,'')
-  +step(1,'보호 중인 동물 확인','국가동물보호정보시스템에서 충청북도 → 청주시를 선택하면 보호 중인 동물을 볼 수 있어요.',
-   zenoLostPetPhotos()+'<a class="zeno-more-recovery-btn zeno-lost-btn" href="'+e(L.shelterListUrl)+'" '+ext+'>보호 중인 동물 보기</a>')
-  +step(2,'청주시 반려동물보호센터 문의','비슷한 아이가 있다면 방문 전에 전화로 먼저 확인해 주세요.',
-   '<a class="zeno-more-recovery-btn zeno-lost-btn is-secondary" href="tel:'+e(L.centerTel)+'">전화하기 '+e(L.centerTelLabel)+'</a>')
-  +step(3,'분실 신고',"국가동물보호정보시스템의 '반려동물 분실·구조'에서 분실 신고를 할 수 있어요. 동물등록이 된 아이라면 잃어버린 날부터 10일 이내에 변경신고가 필요해요.",
-   '<a class="zeno-more-recovery-btn zeno-lost-btn is-secondary" href="'+e(L.reportUrl)+'" '+ext+'>분실 신고하기</a>')
-  +'<p class="zeno-lost-source">공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></div>';
+ const svg=(d,w)=>'<svg viewBox="0 0 24 24" width="'+(w||22)+'" height="'+(w||22)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+ const chevron=svg('<path d="m9 5 7 7-7 7"/>',18).replace('<svg','<svg class="zl-chevron"');
+ const row=(attr,icon,title,sub)=>'<a class="zl-row" '+attr+'><span class="zl-row-icon">'+svg(icon)+'</span><span class="zl-row-copy"><strong>'+e(title)+'</strong><span>'+e(sub)+'</span></span>'+chevron+'</a>';
+ const icPhone='<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
+ const icReport='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/>';
+ const updated=(()=>{const d=new Date(P.checkedAt||'');if(P.status!=='ok'||isNaN(d))return '';const k=new Date(d.getTime()+9*3600e3).toISOString();return ' · '+k.slice(5,7)+'.'+k.slice(8,10)+' '+k.slice(11,16)+' 갱신'})();
+ return '<div class="zeno-lost-page zeno-lost-v2">'
+  +'<header class="zl-head"><button type="button" class="zl-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">'+svg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+e(L.title)+'</h1></header>'
+  +'<section class="zl-sec zl-animals" aria-labelledby="zl-animals-title"><div class="zl-sec-head"><h2 id="zl-animals-title">보호 중인 동물</h2><span class="zl-region">청주시</span></div>'
+  +zenoLostPetPhotos()
+  +'<a class="zl-all zeno-lost-btn" href="'+e(L.shelterListUrl)+'" '+ext+'>보호 중인 동물 전체 보기</a></section>'
+  +'<section class="zl-sec zl-help" aria-labelledby="zl-help-title"><h2 id="zl-help-title">실종·분실 도움</h2><div class="zl-list">'
+  +row('href="tel:'+e(L.centerTel)+'" aria-label="동물보호센터 문의, 청주시 '+e(L.centerTelLabel)+' 전화 걸기"',icPhone,'동물보호센터 문의','청주시 · '+L.centerTelLabel)
+  +row('href="'+e(L.reportUrl)+'" '+ext+' aria-label="반려동물 분실 신고, 국가동물보호정보시스템 새 창으로 열기"',icReport,'반려동물 분실 신고','국가동물보호정보시스템')
+  +'</div></section>'
+  +'<section class="zl-guide" aria-labelledby="zl-guide-title"><h2 id="zl-guide-title">알아 두세요</h2><ul>'
+  +'<li>비슷한 아이가 있다면 방문 전에 전화로 먼저 확인해 주세요.</li>'
+  +'<li>동물등록이 된 아이라면 잃어버린 날부터 10일 이내에 변경신고가 필요해요.</li>'
+  +"<li>분실 신고는 국가동물보호정보시스템의 '반려동물 분실·구조'에서 할 수 있어요.</li>"
+  +'<li>전체 보기에서 충청북도 → 청주시를 선택하면 보호 중인 동물을 모두 볼 수 있어요.</li>'
+  +'</ul></section>'
+  +'<footer class="zl-source"><p>정보 제공: 국가동물보호정보시스템'+updated+'</p><p>공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></footer></div>';
 }
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-action="lost-pet-open"],[data-action="lost-pet-back"]');
@@ -7774,8 +7847,11 @@ document.addEventListener('click',ev=>{
  zenoLostFromMore=false;navTo('more');
 });
 document.addEventListener('scroll',ev=>{const ul=ev.target;if(!(ul instanceof Element)||!ul.classList.contains('zeno-lost-pets'))return;
- const b=ul.closest('.zeno-lost-step')?.querySelector('.zeno-lost-count b');if(!b||!ul.clientWidth)return;
- const i=String(Math.min(ul.children.length,Math.round(ul.scrollLeft/ul.clientWidth)+1));if(b.textContent!==i)b.textContent=i;},true);
+ const b=ul.closest('.zeno-lost-page')?.querySelector('.zeno-lost-count b');if(!b||!ul.clientWidth)return;
+ /* 2026-12-03 v2: 카드 폭(다음 동물이 살짝 보임) 기준으로 순서 계산, 끝까지 넘기면 마지막 번호 */
+ const c=ul.children,step=c.length>1?c[1].offsetLeft-c[0].offsetLeft:ul.clientWidth;
+ const end=ul.scrollLeft>=ul.scrollWidth-ul.clientWidth-2;
+ const i=String(end?c.length:Math.min(c.length,Math.round(ul.scrollLeft/(step||ul.clientWidth))+1));if(b.textContent!==i)b.textContent=i;},true);
 document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof HTMLImageElement)||!img.closest('.zeno-lost-pet'))return;
  const alt=(img.dataset.alt||'').split(' ').filter(Boolean);
  if(alt.length){img.dataset.alt=alt.slice(1).join(' ');img.src=alt[0];return}
