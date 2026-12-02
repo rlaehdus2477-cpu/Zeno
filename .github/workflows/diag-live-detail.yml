@@ -54,24 +54,21 @@ jobs:
                 return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
               });
               await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-              const snap=()=>page.evaluate(()=>{const s=document.querySelector('.zeno-hospital-detail .zeno-detail-scroll');const out=[...document.querySelectorAll('.zeno-care-section .zeno-care-row,.zeno-care-section p')].map(r=>r.innerText.replace(/\s+/g,' ')+'='+Math.round(r.getBoundingClientRect().height));const walk=(el,d)=>{for(const c of el.children){if(c.hidden)continue;out.push(' '.repeat(d)+c.tagName+'.'+String(c.className).slice(0,40)+'='+Math.round(c.getBoundingClientRect().height));if(d<2)walk(c,d+1)}};walk(s,0);return out});
-              
-              await page.evaluate(()=>{window.__renders=0;const o=window.render;if(o&&!o.__w){window.render=function(){window.__renders++;return o.apply(this,arguments)};window.render.__w=1}});
-              const snapA=await snap();
               const a=await measure();
               assert.ok(a.max>0,'No scroll range '+width);
-              await page.locator('.zeno-detail-scroll').evaluate(async el=>{/* 사진 로딩 등으로 높이가 바뀌면 끝까지 다시 내림 (최대 2초) */for(let i=0;i<20;i++){el.scrollTop=el.scrollHeight;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(el.scrollTop>0&&Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1){await new Promise(r=>setTimeout(r,100));if(Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1)break}}});
-              await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-              const b=await measure();
-              const snapB=await snap();const rc=await page.evaluate(()=>window.__renders);
-              const diff=snapB.filter((x,i)=>x!==snapA[i]);console.log('SNAPDIFF '+width+' renders='+rc+' '+JSON.stringify({diff,lenA:snapA.length,lenB:snapB.length,oldOf:snapA.filter((x,i)=>x!==snapB[i])}));
+              /* 2026-12-02: 앱이 25~60초마다 열린 화면을 다시 그리므로(백그라운드 갱신), 그 사이 높이·스크롤 위치가 바뀌면 다시 끝까지 내린 뒤 측정합니다. 판정 기준은 그대로입니다. */
+              let b;
+              for(let attempt=0;attempt<4;attempt++){
+                await page.locator('.zeno-detail-scroll').evaluate(async el=>{/* 사진 로딩 등으로 높이가 바뀌면 끝까지 다시 내림 (최대 2초) */for(let i=0;i<20;i++){el.scrollTop=el.scrollHeight;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(el.scrollTop>0&&Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1){await new Promise(r=>setTimeout(r,100));if(Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1)break}}});
+                await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+                b=await measure();
+                if(Math.abs(b.scroll-b.max)<=1)break;
+              }
               assert.ok(b.scroll>0&&b.outer===0,'Outer modal scroll '+width);
               for(const k of ['head','tabs','body','actions'])assert.ok(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),k+' moved '+width+' '+JSON.stringify([a[k],b[k]]));
               assert.ok(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'Overlap '+width);
               const last=await page.locator('.zeno-care-call').boundingBox();
-              const dbg=await page.evaluate(()=>{const m=document.querySelector('.zeno-hospital-detail'),s=m.querySelector('.zeno-detail-scroll'),c=m.querySelector('.zeno-care-call'),act=m.querySelector('.zeno-detail-actions');const r=x=>{const q=x.getBoundingClientRect();return [Math.round(q.top),Math.round(q.bottom),Math.round(q.height)]};const after=[];let n=c;while(n&&n!==s){let sib=n.nextElementSibling;while(sib){after.push(sib.tagName+'.'+sib.className+':'+r(sib).join('/'));sib=sib.nextElementSibling}n=n.parentElement}return {vw:innerWidth,vh:innerHeight,scrollTop:s.scrollTop,scrollH:s.scrollHeight,clientH:s.clientHeight,scrollBox:r(s),care:r(c),actions:r(act),actPos:getComputedStyle(act).position,modal:r(m),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).slice(0,8),after:after.slice(0,12)}});
-              console.log('DIAG '+width+' '+JSON.stringify({a,b,last,dbg}));
-              await page.screenshot({path:'screenshots/live-detail/diag-'+width+'.png'});
+              assert.ok(last&&last.y+last.height<=b.actions[0]+1,'Last row hidden '+width);
               await page.screenshot({path:'screenshots/live-detail/naeum-'+width+'.png'});
               await page.locator('[data-value="hours"][data-action="detail-tab"]').click();
               assert.ok(await page.locator('#zeno-detail-hours').isVisible());
