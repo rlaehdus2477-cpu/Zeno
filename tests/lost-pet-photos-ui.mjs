@@ -38,9 +38,11 @@ for(const scenario of ['ok','off','error','empty']){
   assert.equal(await page.locator('.zeno-lost-pet').count(),8,'한 줄에 모두');
   const strip=await page.$eval('.zeno-lost-pets',el=>({sw:el.scrollWidth,cw:el.clientWidth,h:el.getBoundingClientRect().height,tops:new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top))).size}));
   assert.ok(strip.sw>strip.cw,'옆으로 넘겨 보기');assert.equal(strip.tops,1,'한 줄');assert.ok(strip.h<240,'높이 '+strip.h);
-  assert.match(await step1.innerText(),/최근 발견 순 · 8마리/);
+  assert.match(await step1.innerText(),/최근 발견 순/);
   await page.screenshot({path:`${shots}/lost-photos-360.png`});
-  await page.$eval('.zeno-lost-pets',el=>el.scrollBy({left:250}));
+  assert.equal(await page.locator('.zeno-lost-count').innerText(),'1 / 8');
+  await page.$eval('.zeno-lost-pets',el=>el.scrollTo({left:el.clientWidth*3}));
+  await page.waitForFunction(()=>document.querySelector('.zeno-lost-count b').textContent==='4');
   // 화면에 들어온 뒤 불러오는 사진: 깨진 사진은 '사진 없음'으로 바뀜
   await page.waitForFunction(()=>document.querySelectorAll('.zeno-lost-pet .zeno-lost-pet-nophoto').length===1,null,{timeout:10000});
   await page.screenshot({path:`${shots}/lost-photos-360-scrolled.png`,clip:{x:0,y:0,width:360,height:780}});
