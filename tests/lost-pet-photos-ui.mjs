@@ -11,7 +11,7 @@ const html=fs.readFileSync(fileURLToPath(new URL('../owner.html',import.meta.url
 // 테스트용 그림: 저장소에 있는 사료 사진을 동물 사진 자리에 사용 (실제 동물 사진 아님)
 const img=fs.readFileSync(fileURLToPath(new URL('../images/feeds/acana-cat-bountiful-catch.webp',import.meta.url)));
 const shots=process.env.SCREENSHOT_DIR||'screenshots';fs.mkdirSync(shots,{recursive:true});
-const items=Array.from({length:8},(_,i)=>({id:'4434000'+i,photo:i===3?'/api/public/lost-pets/photo?u=broken':'/api/public/lost-pets/photo?u=ok'+i,species:i%2?'고양이':'개',kind:i%2?'코리안 숏헤어':'믹스견',sex:i%2?'암컷':'수컷',age:'2024(년생)',foundAt:'2026.11.'+(29-i),place:'청주시 흥덕구 복대동',noticeEnd:'2026.12.10',care:'청주시반려동물보호센터'}));
+const items=Array.from({length:8},(_,i)=>({id:'4434000'+i,photo:i===3||i===1?'/api/public/lost-pets/photo?u=broken':'/api/public/lost-pets/photo?u=ok'+i,photos:i===1?['/api/public/lost-pets/photo?u=broken','/api/public/lost-pets/photo?u=broken2','/api/public/lost-pets/photo?u=ok1']:undefined,species:i%2?'고양이':'개',kind:i%2?'코리안 숏헤어':'믹스견',sex:i%2?'암컷':'수컷',age:'2024(년생)',foundAt:'2026.11.'+(29-i),place:'청주시 흥덕구 복대동',noticeEnd:'2026.12.10',care:'청주시반려동물보호센터'}));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
 for(const scenario of ['ok','off','error','empty']){
  const context=await browser.newContext({viewport:{width:360,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true});
@@ -23,7 +23,7 @@ for(const scenario of ['ok','off','error','empty']){
    const body=scenario==='ok'?{ok:true,items}:scenario==='empty'?{ok:true,items:[]}:scenario==='off'?{ok:false,reason:'not-configured',items:[]}:{ok:false,reason:'upstream',items:[]};
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   }
-  if(u.pathname==='/api/public/lost-pets/photo')return u.searchParams.get('u')==='broken'?route.fulfill({status:404,body:''}):route.fulfill({status:200,contentType:'image/webp',body:img});
+  if(u.pathname==='/api/public/lost-pets/photo')return /^broken/.test(u.searchParams.get('u'))?route.fulfill({status:404,body:''}):route.fulfill({status:200,contentType:'image/webp',body:img});
   return route.fulfill({status:503,contentType:'application/json',body:'{}'});
  });
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -41,6 +41,8 @@ for(const scenario of ['ok','off','error','empty']){
   assert.match(await step1.innerText(),/최근 발견 순/);
   await page.screenshot({path:`${shots}/lost-photos-360.png`});
   assert.equal(await page.locator('.zeno-lost-count').innerText(),'1 / 8');
+  // 2번째: 앞 주소 두 개가 실패해도 다음 주소로 사진이 나옴
+  await page.waitForFunction(()=>{const i=document.querySelectorAll('.zeno-lost-pet')[1].querySelector('img');return i&&i.complete&&i.naturalWidth>0&&i.src.endsWith('ok1')});
   await page.$eval('.zeno-lost-pets',el=>el.scrollTo({left:el.clientWidth*3}));
   await page.waitForFunction(()=>document.querySelector('.zeno-lost-count b').textContent==='4');
   // 화면에 들어온 뒤 불러오는 사진: 깨진 사진은 '사진 없음'으로 바뀜

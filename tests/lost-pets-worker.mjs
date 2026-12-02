@@ -37,7 +37,8 @@ r=await (await get('/api/public/lost-pets',{ANIMAL_API_KEY:KEY})).json();
 assert.equal(r.ok,true);
 assert.deepEqual(r.items.map(x=>x.id),['443400202600002','443400202600001'],'청주 + 보호/공고 중, 최신 발견 순');
 const dog=r.items[1];
-assert.equal(dog.photo,'/api/public/lost-pets/photo?u='+encodeURIComponent(sample[0].popfile1));
+assert.equal(dog.photo,'https://www.animal.go.kr/files/shelter/2026/11/a.jpg','기기에서 https로 직접');
+assert.deepEqual(dog.photos,['https://www.animal.go.kr/files/shelter/2026/11/a.jpg','https://openapi.animal.go.kr/openapi/service/rest/fileDownloadSrvc/files/shelter/2026/11/a.jpg','/api/public/lost-pets/photo?u='+encodeURIComponent(sample[0].popfile1)],'대체 순서');
 assert.equal(dog.sex,'수컷');assert.equal(dog.foundAt,'2026.11.28');assert.equal(dog.species,'개');assert.equal(dog.kind,'믹스견');
 assert.equal(r.items[0].photo,'','허용되지 않은 사진 호스트는 버림');
 const up=calls.find(u=>u.pathname.endsWith('/abandonmentPublic_v2'));
@@ -56,7 +57,7 @@ for(mode of ['err','code']){
 // 정상 결과 기억: 다시 불러도 외부 호출 늘지 않음
 {const before=calls.length;await get('/api/public/lost-pets',{ANIMAL_API_KEY:KEY});assert.equal(calls.length,before,'10분 메모 사용');}
 // 4) 사진 중계: 허용 호스트만
-let p=await get(dog.photo,{});
+let p=await get(dog.photos[2],{});
 assert.equal(p.status,200);assert.equal(p.headers.get('content-type'),'image/jpeg');
 // 형식이 octet-stream이어도 확장자로 판정, http 거절 시 https 재시도, 이미지가 아닌 응답은 거절
 const ph=n=>get('/api/public/lost-pets/photo?u='+encodeURIComponent('http://openapi.animal.go.kr/files/shelter/'+n),{});
