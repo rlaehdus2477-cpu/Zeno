@@ -1775,6 +1775,40 @@ html.dark .zeno-home-v10 .zeno-v10-brand-logo,html[data-theme="dark"] .zeno-home
 .zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-card{padding:12px 14px!important}
 .zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-message{font-size:13.5px!important;line-height:1.5!important;margin:0 0 4px!important}
 .zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-detail{font-size:12px!important;line-height:1.5!important}
+/* 2026-12-03 더 보기 정리: 주요 서비스 위 · 설정/안내는 하단 텍스트 링크 (여백 16 · 그룹 간격 12 · 카드 안 12 · 제목 15 · 설명 13) */
+.zeno-more-v2{display:flex;flex-direction:column;gap:12px}
+.zeno-more-v2>.top.zeno-owner-top{margin-bottom:0!important}
+.zeno-more-v2 .zeno-more-list{border:1px solid #e2e8f0!important;border-radius:12px!important;box-shadow:none!important;overflow:hidden}
+.zeno-more-page.zeno-more-v2 .zeno-more-item{min-height:48px!important;padding:12px!important;font-size:15px!important;font-weight:600!important;color:#1e293b!important}
+.zeno-more-v2 .zeno-more-group{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+.zeno-more-v2 .zeno-more-group-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.zeno-more-v2 .zeno-more-group-row+.zeno-more-group-row{border-top:1px solid #eef2f6}
+.zeno-more-v2 .zeno-more-group-copy{flex:1 1 auto;min-width:0;display:block}
+.zeno-more-v2 .zeno-more-group-copy strong{display:block;font-size:15px;font-weight:600;line-height:1.4;color:#1e293b}
+.zeno-more-v2 .zeno-more-group-copy span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#64748b;word-break:keep-all}
+.zeno-more-v2 .zeno-more-giving{margin:0;padding:0 2px;font-size:13px;line-height:1.5;color:#64748b;word-break:keep-all}
+.zeno-more-v2 .zeno-more-giving strong{font-weight:600;color:#475569}
+.zeno-more-v2 .zeno-more-links{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 0;padding:0}
+.zeno-more-v2 .zeno-more-link{position:relative;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 10px;border:0;background:transparent;box-shadow:none;font:inherit;font-size:12.5px;font-weight:500;line-height:1.3;color:#6b7280;cursor:pointer}
+.zeno-more-v2 .zeno-more-link:first-child{padding-left:2px}
+.zeno-more-v2 .zeno-more-link+.zeno-more-link::before{content:"";position:absolute;left:0;top:50%;width:1px;height:11px;margin-top:-5.5px;background:#d1d5db}
+.zeno-more-v2 .zeno-etiquette-intro{margin:0;font-size:13px;line-height:1.5;color:#64748b;word-break:keep-all}
+.zeno-more-v2 .zeno-etiquette-list{margin:0;padding:0 12px;list-style:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;counter-reset:zeno-etq}
+.zeno-more-v2 .zeno-etiquette-list li{counter-increment:zeno-etq;display:flex;gap:10px;align-items:baseline;padding:12px 0;font-size:15px;line-height:1.45;color:#1e293b;word-break:keep-all}
+.zeno-more-v2 .zeno-etiquette-list li+li{border-top:1px solid #eef2f6}
+.zeno-more-v2 .zeno-etiquette-list li::before{content:counter(zeno-etq);flex:0 0 auto;min-width:12px;font-size:13px;font-weight:600;color:#94a3b8;font-variant-numeric:tabular-nums}
+.zeno-more-v2.zeno-etiquette-page .zeno-lost-back{align-self:flex-start;margin:0}
+.zeno-more-v2 .zeno-more-link:focus-visible{outline:2px solid #2563eb;outline-offset:-2px;border-radius:4px}
+@media(max-width:750px){
+ main.content:has(>.zeno-more-v2),.content:has(.zeno-more-v2){padding-left:16px!important;padding-right:16px!important}
+}
+.modal .zeno-more-sheet-text{margin:0;font-size:14px;line-height:1.65;color:#45576c;word-break:keep-all}
+.modal .zeno-more-sheet{display:flex;flex-direction:column}
+.modal .zeno-more-sheet-row{display:flex;align-items:center;min-height:52px;width:100%;padding:12px 2px;border:0;border-top:1px solid #eef2f6;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1e293b}
+.modal .zeno-more-sheet-row:first-child{border-top:0}
+.modal .zeno-more-sheet-row strong{display:block;font-size:15px;font-weight:600;line-height:1.4}
+.modal .zeno-more-sheet-row small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#64748b}
+.modal .zeno-more-sheet-row.is-quiet strong{font-weight:500;color:#64748b}
 </style><style id="zeno-service-guide-release">
 /* CHANGED */
 .zeno-service-guide{margin:24px 0;padding:12px 16px;border:1px solid #cbd3dc;border-radius:12px;color:#172b40;background:#fff}
@@ -4675,7 +4709,7 @@ async function loadHospital(draw=true){if(!state.hospitalToken)return;try{const 
 async function loadAdmin(draw=true){if(!state.adminToken)return;try{state.adminStats=await api('GET','/api/admin/stats',null,true);if(draw)render()}catch(err){toast(err.message);state.adminToken='';sessionStorage.removeItem('zeno-admin-token');if(draw)render()}}
 
 let zenoSearchScrollY=0,zenoNewSearch=false;
-const ZENO_PUBLIC_PAGES=['home','search','reservation-directory','emergency','prices','more','symptoms','community','pass','lost-pet','pets'];
+const ZENO_PUBLIC_PAGES=['home','search','reservation-directory','emergency','prices','more','symptoms','community','pass','lost-pet','etiquette','pets'];
 const zenoCanViewPage=p=>APP_MODE!=='owner'||!!state.ownerToken||ZENO_PUBLIC_PAGES.includes(p)||(ZENO_PREVIEW_MODE&&p==='bookings');
 function navTo(p,fromHistory=false){
  if(APP_MODE==='hospital'&&p!=='hospital')return;
@@ -4760,7 +4794,7 @@ function nav(){
  const menu=APP_MODE==='hospital'?
  [['bookings','예약 관리'],['emergency','진료 상태'],['qa','문의 답변'],['more','병원 정보']]:
  [['home','홈'],['search','병원 찾기'],['community','보호자 커뮤니티'],['emergency','응급 진료'],['pets','내 아이'],['bookings','내 예약'],['pass','ZENO PASS'],/* CHANGED: unreleased points navigation hidden. */['prices','진료비 비교'],['more','더 보기']];
- const ownerSection=state.page==='reservation-directory'?'search':state.page==='lost-pet'?'more':state.page;
+ const ownerSection=state.page==='reservation-directory'?'search':(state.page==='lost-pet'||state.page==='etiquette')?'more':state.page;
  const item=(m,mobile=false)=>APP_MODE==='hospital'?
  '<button class="'+(mobile?'':'navlink ')+(state.hTab===m[0]?'active':'')+'" data-action="h-tab" data-value="'+e(m[0])+'"><span class="ico">'+zenoNavIcon(m[0])+'</span><b>'+e(m[1])+'</b></button>':
  '<button class="'+(mobile?'':'navlink ')+(ownerSection===m[0]?'active':'')+'" data-nav="'+e(m[0])+'"'+(ownerSection===m[0]?' aria-current="page"':'')+'><span class="ico">'+zenoTabIcon(m[0])+'</span><b>'+e(mobile&&m[0]==='community'?'커뮤니티':m[1])+'</b></button>';
@@ -7489,10 +7523,10 @@ function pricesPage(){
 }
 // UX 2026-11-08 [3][4]: remove duplicate bottom-tab entries, use line-list navigation. (2026-12-01: 추모관 메뉴 제거)
 /* ZENO More: user-facing copy remains one UTF-8 source of truth. */
+/* 2026-12-03: 'ZENO 소개' 카드 → 한 줄 안내로 축소 (요청) */
 const ZENO_MORE_COPY=Object.freeze({
- title:'ZENO 소개',
- headline:'ZENO의 성장이 보호소 아이들의 건강한 내일로 이어집니다.',
- description:'유료 서비스 시작 후 매출의 3%를 보호소 동물 건강검진에 지원할 계획입니다.'
+ title:'보호소 건강검진 지원',
+ description:'유료 서비스 시작 후 매출의 3%를 보호소 동물 건강검진에 지원할 계획이에요.'
 });
 /* 2026-12-02: 잃어버린 아이 찾기 — 외부 공식 경로 연결만. 제노는 실종 글·연락처를 저장하지 않습니다. */
 const ZENO_LOST_PET=Object.freeze({
@@ -7573,6 +7607,32 @@ document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof H
  const alt=(img.dataset.alt||'').split(' ').filter(Boolean);
  if(alt.length){img.dataset.alt=alt.slice(1).join(' ');img.src=alt[0];return}
  const t=document.createElement('span');t.className='zeno-lost-pet-nophoto';t.textContent='사진 없음';img.replaceWith(t);},true);
+/* 2026-12-03: 동물병원 방문 에티켓 — 도연 지정 항목 5개 그대로 (임의 추가 없음) */
+const ZENO_ETIQUETTE=Object.freeze({
+ title:'동물병원 방문 에티켓',
+ summary:'모두가 안전하고 편안한 진료 환경을 만들어요.',
+ items:Object.freeze(['이동장 사용 및 안전한 이동','대기실 내 반려동물 간 접촉 방지','고양이의 소음 및 스트레스 최소화','보호자의 반려동물 통제와 배려','병원별 대기실 이용 수칙 준수'])
+});
+function zenoEtiquettePage(){
+ const T=ZENO_ETIQUETTE;
+ return '<div class="zeno-more-page zeno-more-v2 zeno-etiquette-page">'
+  +'<button type="button" class="zeno-lost-back" data-action="etiquette-back" aria-label="더 보기로 돌아가기">‹ 더 보기</button>'
+  +topbar(T.title,'')
+  +'<p class="zeno-etiquette-intro">'+e(T.summary)+'</p>'
+  +'<ol class="zeno-etiquette-list">'+T.items.map(t=>'<li>'+e(t)+'</li>').join('')+'</ol></div>';
+}
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-action="etiquette-open"],[data-action="etiquette-back"]');
+ if(!el)return;
+ /* 더 보기에서 연 기록인지는 그 history 항목에 표시해 둠 → 다른 탭·뒤로·앞으로를 거쳐도 앱 내 뒤로가 엉뚱한 화면으로 가지 않음 */
+ if(el.dataset.action==='etiquette-open'){
+  const fromMore=state.page==='more';navTo('etiquette');
+  if(fromMore&&history.state?.zenoPage==='etiquette')history.replaceState({...history.state,zenoFromMore:true},'',location.href);
+  return;
+ }
+ if(history.state?.zenoPage==='etiquette'&&history.state.zenoFromMore){history.back();return}
+ navTo('more');
+});
 function morePage(){
  const items=[
   ['pass','ZENO PASS'],
@@ -7581,25 +7641,17 @@ function morePage(){
  ];
  const chevron='<svg class="zeno-more-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
  const menu='<nav class="zeno-more-list" aria-label="더 보기 메뉴">'+items.map(([route,label])=>'<button type="button" class="zeno-more-item" data-nav="'+route+'"><span>'+e(label)+'</span>'+chevron+'</button>').join('')+'</nav>';
- const account=ZENO_PREVIEW_MODE&&!state.ownerToken?'':'<section class="zeno-account-section zeno-more-account" aria-labelledby="zeno-more-account-title"><h2 id="zeno-more-account-title">계정</h2>'
-  +'<div class="zeno-more-account-card">'
-  +(state.ownerToken?
-   '<div class="zeno-more-account-primary"><div class="zeno-more-account-copy"><strong>복구 코드</strong><p>다른 기기에서 계정을 되찾을 때 사용해요.</p></div><button type="button" class="zeno-more-recovery-btn" data-action="recovery-setup">복구 코드 발급</button></div>'
-   +'<div class="zeno-more-account-footer"><button type="button" class="zeno-more-logout-link" data-action="owner-logout">로그아웃</button></div>'
-   :'<div class="zeno-more-account-primary"><div class="zeno-more-account-copy"><strong>계정에 로그인하세요</strong><p>내 아이 기록과 예약 내역을 확인할 수 있어요.</p></div><button type="button" class="zeno-more-recovery-btn" data-nav="login">로그인</button></div>')
-  +'</div></section>';
- const about='<section class="zeno-giving-section zeno-more-about" aria-labelledby="zeno-about-title">'
-  +'<h2 id="zeno-about-title">'+e(ZENO_MORE_COPY.title)+'</h2>'
-  +'<div class="zeno-giving-card"><p class="zeno-giving-message" data-zeno-copy="headline">'+e(ZENO_MORE_COPY.headline)+'</p>'
-  +'<p class="zeno-giving-detail" data-zeno-copy="description">'+e(ZENO_MORE_COPY.description)+'</p>'
-  +'</div></section>';
- /* 2026-12-02: 잃어버린 아이 찾기 — 'ZENO 소개' 카드와 같은 카드 스타일 재사용 */
- const lostPet='<section class="zeno-giving-section zeno-more-about zeno-lost-entry" aria-label="'+e(ZENO_LOST_PET.title)+'">'
-  +'<button type="button" class="zeno-giving-card zeno-lost-entry-card" data-action="lost-pet-open"><span class="zeno-lost-entry-copy">'
-  +'<span class="zeno-giving-message">'+e(ZENO_LOST_PET.title)+'</span>'
-  +'<span class="zeno-giving-detail">'+e(ZENO_LOST_PET.summary)+'</span></span>'+chevron+'</button></section>';
- return '<div class="zeno-more-page">'+topbar('더 보기','')+menu+account+about+lostPet+'<details class="zeno-service-guide"><summary>서비스 안내</summary><p>병원 공개정보와 병원이 등록한 진료과·상태를 바탕으로 안내합니다. 앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다. 응급 증상은 병원에 직접 전화해 주세요.</p></details></div>'; /* CHANGED */
+ /* 2026-12-03 더 보기 정리: 주요 서비스는 위, 계정·서비스 안내는 하단 텍스트 링크. 기능(복구 코드·로그아웃·로그인·서비스 안내 문구)은 그대로이고 위치만 옮김 */
+ const guide=[['lost-pet-open',ZENO_LOST_PET.title,ZENO_LOST_PET.summary],['etiquette-open',ZENO_ETIQUETTE.title,ZENO_ETIQUETTE.summary]];
+ const group='<section class="zeno-more-group" aria-label="생활 안내">'+guide.map(([action,title,desc])=>'<button type="button" class="zeno-more-group-row" data-action="'+action+'"><span class="zeno-more-group-copy"><strong>'+e(title)+'</strong><span>'+e(desc)+'</span></span>'+chevron+'</button>').join('')+'</section>';
+ const giving='<p class="zeno-more-giving"><strong>'+e(ZENO_MORE_COPY.title)+'</strong> '+e(ZENO_MORE_COPY.description)+'</p>';
+ const accountLink=state.ownerToken?'<button type="button" class="zeno-more-link" data-action="more-sheet" data-value="account">계정 관리</button>'
+  :ZENO_PREVIEW_MODE?'':'<button type="button" class="zeno-more-link" data-nav="login">로그인</button>';
+ const links='<nav class="zeno-more-links" aria-label="서비스 안내 및 계정"><button type="button" class="zeno-more-link" data-action="more-sheet" data-value="service">서비스 안내</button>'+accountLink+'</nav>';
+ return '<div class="zeno-more-page zeno-more-v2">'+topbar('더 보기','')+menu+group+giving+links+'</div>';
 }
+/* 2026-12-03: 하단 링크에서 여는 '서비스 안내'·'계정 관리' 문구 (기존 '더 보기' 화면 문구 그대로) */
+const ZENO_SERVICE_GUIDE_TEXT='병원 공개정보와 병원이 등록한 진료과·상태를 바탕으로 안내합니다. 앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다. 응급 증상은 병원에 직접 전화해 주세요.';
 // UX 2026-11-08 [7]: unified footer copy.
 /* CHANGED */
 function footer(){return '<div class="footer">병원 사정에 따라 정보가 변경될 수 있어요.</div>'}
@@ -7664,6 +7716,15 @@ if(m.type==='recovery-code'){
  +'<div class="zeno-recovery-actions"><button class="btn" type="button" data-action="copy-recovery-code">코드 복사</button><button class="btn secondary" type="button" data-action="close-modal">보관했어요</button></div>'
  +'<p class="zeno-recovery-footnote">복구 코드는 한 번만 사용할 수 있습니다. 새로 발급하면 기존 코드는 무효가 됩니다.</p>';
 }
+/* 2026-12-03: '더 보기' 하단 링크 — 서비스 안내, 계정 관리(복구 코드 발급·로그아웃: 기존 동작 그대로 호출) */
+if(m.type==='more-service'){title='서비스 안내';body='<p class="zeno-more-sheet-text">'+e(ZENO_SERVICE_GUIDE_TEXT)+'</p>'}
+if(m.type==='more-account'){
+ title='계정 관리';
+ body=state.ownerToken
+  ?'<div class="zeno-more-sheet"><button type="button" class="zeno-more-sheet-row" data-action="recovery-setup"><span><strong>복구 코드 발급</strong><small>다른 기기에서 계정을 되찾을 때 사용해요.</small></span></button>'
+   +'<button type="button" class="zeno-more-sheet-row is-quiet" data-action="owner-logout"><span><strong>로그아웃</strong></span></button></div>'
+  :'<div class="zeno-more-sheet"><button type="button" class="zeno-more-sheet-row" data-nav="login"><span><strong>로그인</strong><small>내 아이 기록과 예약 내역을 확인할 수 있어요.</small></span></button></div>';
+}
 if(m.type==='recovery-setup'){
  title='복구 코드 발급';
  body='<p class="desc">현재 비밀번호를 입력하면 새 복구 코드를 발급합니다. 이전 코드는 즉시 사용할 수 없게 됩니다.</p>'
@@ -7714,7 +7775,7 @@ function authScreen(){
 /* 2026-12-02: 백그라운드 새로 그리기(비로그인 60초 refresh 등) 때 열려 있는 병원 상세의 본문 스크롤·탭 바 위치를 유지.
    같은 상세 모달(state.modal 동일 객체)일 때만 복원하므로 새 병원 열기·탭 전환(scrollTop=0)은 기존과 같음. */
 let zenoRenderedModal=null;
-function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='lost-pet'?zenoLostPetPage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
+function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='lost-pet'?zenoLostPetPage():state.page==='etiquette'?zenoEtiquettePage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
 
 /* Adjust the booking sheet to the Android keyboard's visual viewport, without altering other dialogs. */
 function zenoKeepBookingFieldVisible(dialog,input){
@@ -7844,6 +7905,8 @@ if(a==='close-modal'){zenoCloseModal();return}if(a==='modal-backdrop'){if(ev.tar
 if(a==='auth-mode'){state.authMode=val;state.authError='';if(val!=='login')state.authNotice='';render();return}
 if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('recovery-setup');return}
 if(a==='copy-recovery-code'){const code=state.recoveryCode;if(!code)return;try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요. 안전하게 보관해 주세요.')}catch(err){const input=document.getElementById('zeno-recovery-code-value');if(input){input.focus();input.select();toast('복구 코드를 선택했습니다. 길게 눌러 복사해 주세요.')}}return}
+if(a==='more-sheet'){openModal(val==='account'?'more-account':'more-service');return}
+if(a==='owner-logout'&&state.modal?.type==='more-account')state.modal=null;/* 2026-12-03: 계정 관리 창에서 로그아웃하면 창도 닫힘 */
 if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();return}
 if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}
 if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
