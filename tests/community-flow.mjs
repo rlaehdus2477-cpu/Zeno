@@ -52,12 +52,12 @@ function run(cmd, args) {
 function localSql(sql) {
   return JSON.parse(run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--config', path.join(PERSIST, 'wrangler.test.toml'), '--local', '--persist-to', PERSIST, '--json', '--command', sql]))[0].results;
 }
-// 사진 기능까지 검사하도록 로컬 전용 R2 바인딩을 더한 임시 설정으로 실행합니다 (운영 wrangler.toml은 건드리지 않음).
+// 기본은 운영과 같은 설정(사진을 D1에 저장)으로 실행합니다. ZC_STORAGE=r2 이면 로컬 전용 R2를 붙여 R2 저장 경로를 검사합니다 (운영 wrangler.toml은 건드리지 않음).
 function testConfig() {
   let toml = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')
     .replace(/^main = "worker.js"$/m, `main = ${JSON.stringify(path.join(ROOT, 'worker.js'))}`)
     .replace(/^directory = "\.\/images\/feeds"$/m, `directory = ${JSON.stringify(path.join(ROOT, 'images', 'feeds'))}`);
-  if (!/binding = "COMMUNITY_MEDIA"/.test(toml.replace(/^#.*$/gm, ''))) toml += '\n[[r2_buckets]]\nbinding = "COMMUNITY_MEDIA"\nbucket_name = "zeno-community-media-test"\n';
+  if (process.env.ZC_STORAGE === 'r2' && !/binding = "COMMUNITY_MEDIA"/.test(toml.replace(/^#.*$/gm, ''))) toml += '\n[[r2_buckets]]\nbinding = "COMMUNITY_MEDIA"\nbucket_name = "zeno-community-media-test"\n';
   const file = path.join(PERSIST, 'wrangler.test.toml');
   fs.writeFileSync(file, toml);
   return file;
@@ -297,11 +297,15 @@ async function main() {
     expect((await send(C, 'cat', '나간 뒤 전송')).status === 403, '나간 뒤 전송 허용');
     expect((await api('GET', '/api/community/rooms/cat/messages', {token: B})).data.messages.some(x => x.body === '재전송 확인'), '나간 사용자 메시지가 사라짐');
   });
-  await check(17, '기존 핵심 API 영향 없음 (병원 목록 상태·로그인 정보)', async () => {
+  await check(17, '기존 핵심 API 영향 없음, 메시지·사진이 D1에 저장됨', async () => {
     expect((await api('GET', '/api/public/hospital-status')).status === 200, '병원 상태 API 오류');
     expect((await api('GET', '/api/auth/me', {token: A})).status === 200, '로그인 정보 API 오류');
     const rows = localSql("SELECT COUNT(*) n FROM community_messages WHERE room_id='cat'");
     expect(rows[0].n > 0, 'D1 저장 확인 실패');
+    if (process.env.ZC_STORAGE !== 'r2') {
+      const media = localSql("SELECT COUNT(*) n, MAX(bytes) b FROM community_media")[0];
+      expect(media.n >= 2 && media.b > 0 && media.b <= 1000000, '사진이 D1에 저장되지 않음: ' + JSON.stringify(media));
+    }
   });
   try { sock?.ws.close(); } catch {}
   const failed = results.filter(r => !r.ok);

@@ -340,3 +340,4 @@ CREATE INDEX IF NOT EXISTS community_images_owner ON community_images(owner_id,c
 CREATE TABLE IF NOT EXISTS community_blocks (owner_id TEXT NOT NULL,blocked_owner_id TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(owner_id,blocked_owner_id));
 CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY,message_seq INTEGER NOT NULL,room_id TEXT NOT NULL,reporter_id TEXT NOT NULL,reported_owner_id TEXT NOT NULL,reason TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','hidden','dismissed')),created_at TEXT NOT NULL,handled_at TEXT,UNIQUE(message_seq,reporter_id));
 CREATE INDEX IF NOT EXISTS community_reports_status ON community_reports(status,created_at);
+CREATE TABLE IF NOT EXISTS community_media (key TEXT PRIMARY KEY,data BLOB NOT NULL,bytes INTEGER NOT NULL,created_at TEXT NOT NULL);
