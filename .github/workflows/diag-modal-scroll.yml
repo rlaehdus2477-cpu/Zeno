@@ -16,16 +16,17 @@ jobs:
       - run: |
           node --input-type=module <<'NODE'
           import {chromium} from 'playwright';
+          import {verifyEmergencyDirectory} from './tests/emergency-directory-ui.mjs';
           const base='https://zeno.rlaehdus2477.workers.dev';
           const browser=await chromium.launch({headless:true});console.log('STEP launched');
           const info=()=>{const m=document.querySelector('.zeno-hospital-detail'),s=m.querySelector('.zeno-detail-scroll'),cs=getComputedStyle(m),ss=getComputedStyle(s);
             const kids=[...m.children].map(c=>{const r=c.getBoundingClientRect();return c.className.slice(0,40)+':'+Math.round(r.top)+'-'+Math.round(r.bottom)+' pos='+getComputedStyle(c).position});
             return {vw:innerWidth,vh:innerHeight,outer:m.scrollTop,mSH:m.scrollHeight,mCH:m.clientHeight,mH:cs.height,mMax:cs.maxHeight,mOv:cs.overflowY,inner:s.scrollTop,sSH:s.scrollHeight,sCH:s.clientHeight,sOv:ss.overflowY,sFlex:ss.flex,active:document.activeElement?.className?.slice(0,40),kids}};
-          for(const fresh of [false,true]){
+          for(const fresh of [false,false]){
             const page=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true,locale:'ko-KR',serviceWorkers:'block'});
             await page.goto(base+'/owner?ui=diag'+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
             await page.waitForFunction(()=>typeof state==='object'&&typeof zenoCareDetail==='function'&&typeof HOSPITALS!=='undefined');
-            console.log('STEP loaded');console.log('rev',await page.evaluate(()=>ZENO_OWNER_UI_REVISION));
+            console.log('STEP loaded');console.log('rev',await page.evaluate(()=>ZENO_OWNER_UI_REVISION));if(!fresh){await verifyEmergencyDirectory(page);console.log('STEP emergency done',JSON.stringify(await page.evaluate(()=>({page:state.page,modal:state.modal&&state.modal.type,sy:scrollY,bodyOv:getComputedStyle(document.body).overflow,htmlOv:getComputedStyle(document.documentElement).overflow}))));}
             await page.evaluate(async()=>{await Promise.race([zenoLoadPublicHospitalCare(),new Promise(r=>setTimeout(r,15000))]);});console.log('STEP care');
             for(const width of fresh?[412]:[320,360,390,412]){
               await page.setViewportSize({width,height:800});
