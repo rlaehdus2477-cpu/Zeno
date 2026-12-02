@@ -1809,6 +1809,41 @@ html.dark .zeno-home-v10 .zeno-v10-brand-logo,html[data-theme="dark"] .zeno-home
 .modal .zeno-more-sheet-row strong{display:block;font-size:15px;font-weight:600;line-height:1.4}
 .modal .zeno-more-sheet-row small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#64748b}
 .modal .zeno-more-sheet-row.is-quiet strong{font-weight:500;color:#64748b}
+</style><style id="zeno-more-v3-20261203">
+/* 2026-12-03 더 보기 v3: 토스형 텍스트 메뉴. 범위는 .zeno-more-v3(더 보기 첫 화면)만 — 다른 탭·에티켓·잃어버린 아이 찾기 화면은 영향 없음.
+   여백 4px 단위: 좌우 20 · 행 상하 12 · 블록 16 · 제목 22/600 · 메뉴 16/600 · 설명 13 · 링크 13 · 안내 12 */
+html:has(.zeno-more-v3),html:has(.zeno-more-v3) body,html body #app .app:has(>main.content>.zeno-more-v3),html body #app:has(main.content>.zeno-more-v3),html body #app main.content:has(>.zeno-more-v3){background:#fff!important}
+.zeno-more-v3{--zm-text:#191f28;--zm-sub:#4e5968;--zm-mute:#8b95a1;--zm-line:#f2f4f6;--zm-pass:#edf5ff;--zm-pass-press:#e2eeff;display:flex;flex-direction:column;color:var(--zm-text);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+.zeno-more-v3 .zm-head{display:flex;align-items:center;min-height:56px;margin:0;padding:8px 0;border:0;box-shadow:none;background:transparent}
+.zeno-more-v3 .zm-head h1{margin:0;font-size:22px;font-weight:600;line-height:1.36;letter-spacing:-.3px;color:var(--zm-text);text-align:left}
+.zeno-more-v3 button{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.zeno-more-v3 .zm-copy{flex:1 1 auto;min-width:0;display:block}
+.zeno-more-v3 .zm-copy strong{display:block;font-size:16px;font-weight:600;line-height:1.4;letter-spacing:-.2px;color:var(--zm-text)}
+.zeno-more-v3 .zm-copy>span{display:block;margin-top:2px;font-size:13px;font-weight:400;line-height:1.45;color:var(--zm-sub);text-wrap:balance}
+.zeno-more-v3 .zm-chevron{flex:0 0 20px;width:20px;height:20px;color:#b0b8c1}
+/* ZENO PASS: 연한 블루 독립 영역 (배너 아님 · 테두리·그림자 없음) */
+.zeno-more-v3 .zm-pass{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:8px 0 12px;padding:16px;border:0;border-radius:12px;background:var(--zm-pass);box-shadow:none}
+.zeno-more-v3 .zm-pass .zm-copy strong{color:#1b64da}
+.zeno-more-v3 .zm-pass .zm-chevron{color:#7ea6e6}
+.zeno-more-v3 .zm-pass:active{background:var(--zm-pass-press)}
+/* 메뉴: 카드 없이 흰 배경, 그룹 사이에만 1px 구분선 */
+.zeno-more-v3 .zm-group{display:flex;flex-direction:column;padding:4px 0;margin:0;border:0;background:transparent}
+.zeno-more-v3 .zm-group+.zm-group,.zeno-more-v3 .zm-giving,.zeno-more-v3 .zm-foot{border-top:1px solid var(--zm-line)}
+.zeno-more-v3 .zm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.zeno-more-v3 .zm-row:active{background:#f9fafb}
+/* 보호소 건강검진 지원: 제목·설명 분리, 강조 배경 없음 */
+.zeno-more-v3 .zm-giving{margin:0;padding:16px 0}
+.zeno-more-v3 .zm-giving h2{margin:0;font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.2px;color:#333d4b}
+.zeno-more-v3 .zm-giving p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--zm-sub);text-wrap:balance}
+/* 하단 안내: 작은 회색 텍스트 링크 + 병원 정보 변경 안내, 모두 좌측 정렬 */
+.zeno-more-v3 .zm-foot{margin:0;padding:4px 0 16px;text-align:left}
+.zeno-more-v3 .zm-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;margin:0;padding:0}
+.zeno-more-v3 .zm-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:13px;font-weight:500;line-height:1.3;color:var(--zm-mute);white-space:nowrap}
+.zeno-more-v3 .zm-note{margin:0;font-size:12px;line-height:1.5;color:var(--zm-mute);text-align:left}
+.zeno-more-v3 button:focus-visible{outline:2px solid #3182f6;outline-offset:2px;border-radius:6px}
+@media(max-width:750px){
+ html body #app main.content:has(>.zeno-more-v3){padding-left:20px!important;padding-right:20px!important}
+}
 </style><style id="zeno-service-guide-release">
 /* CHANGED */
 .zeno-service-guide{margin:24px 0;padding:12px 16px;border:1px solid #cbd3dc;border-radius:12px;color:#172b40;background:#fff}
@@ -7753,27 +7788,34 @@ document.addEventListener('click',ev=>{
  navTo('more');
 });
 function morePage(){
- const items=[
-  ['pass','ZENO PASS'],
-  ['bookings','내 예약']
-  /* CHANGED: points nav hidden until billing is actually enabled. */
- ];
- const chevron='<svg class="zeno-more-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
- const menu='<nav class="zeno-more-list" aria-label="더 보기 메뉴">'+items.map(([route,label])=>'<button type="button" class="zeno-more-item" data-nav="'+route+'"><span>'+e(label)+'</span>'+chevron+'</button>').join('')+'</nav>';
- /* 2026-12-03 더 보기 정리: 주요 서비스는 위, 계정·서비스 안내는 하단 텍스트 링크. 기능(복구 코드·로그아웃·로그인·서비스 안내 문구)은 그대로이고 위치만 옮김 */
- const guide=[['lost-pet-open',ZENO_LOST_PET.title,ZENO_LOST_PET.summary],['etiquette-open',ZENO_ETIQUETTE.title,ZENO_ETIQUETTE.summary]];
- const group='<section class="zeno-more-group" aria-label="생활 안내">'+guide.map(([action,title,desc])=>'<button type="button" class="zeno-more-group-row" data-action="'+action+'"><span class="zeno-more-group-copy"><strong>'+e(title)+'</strong><span>'+e(desc)+'</span></span>'+chevron+'</button>').join('')+'</section>';
- const giving='<p class="zeno-more-giving"><strong>'+e(ZENO_MORE_COPY.title)+'</strong> '+e(ZENO_MORE_COPY.description)+'</p>';
- const accountLink=state.ownerToken?'<button type="button" class="zeno-more-link" data-action="more-sheet" data-value="account">계정 관리</button>'
-  :ZENO_PREVIEW_MODE?'':'<button type="button" class="zeno-more-link" data-nav="login">로그인</button>';
- const links='<nav class="zeno-more-links" aria-label="서비스 안내 및 계정"><button type="button" class="zeno-more-link" data-action="more-sheet" data-value="service">서비스 안내</button>'+accountLink+'</nav>';
- return '<div class="zeno-more-page zeno-more-v2">'+topbar('더 보기','')+menu+group+giving+links+'</div>';
+ /* 2026-12-03 더 보기 v3 (토스형 텍스트 메뉴): 이동 경로(data-nav·data-action)·문구·로그인/계정 분기는 그대로, 마크업과 스타일만 교체 */
+ const chevron='<svg class="zm-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+ const row=(attr,title,desc)=>'<button type="button" class="zm-row" '+attr+'><span class="zm-copy"><strong>'+e(title)+'</strong>'+(desc?'<span>'+e(desc)+'</span>':'')+'</span>'+chevron+'</button>';
+ /* ZENO PASS: 문구는 PASS 화면의 기존 안내(월 1,800원 · 시범 운영 기간 무료) 그대로 */
+ const pass='<button type="button" class="zm-pass" data-nav="pass"><span class="zm-copy"><strong>ZENO PASS</strong><span>'+e(ZENO_MORE_PASS_DESC)+'</span></span>'+chevron+'</button>';
+ /* CHANGED: points nav hidden until billing is actually enabled. */
+ const mine='<nav class="zm-group" aria-label="내 예약">'+row('data-nav="bookings"','내 예약',ZENO_MORE_BOOKINGS_DESC)+'</nav>';
+ const guide='<nav class="zm-group" aria-label="생활 안내">'+row('data-action="lost-pet-open"',ZENO_LOST_PET.title,ZENO_LOST_PET.summary)+row('data-action="etiquette-open"',ZENO_ETIQUETTE.title,ZENO_ETIQUETTE.summary)+'</nav>';
+ const giving='<section class="zm-giving" aria-label="'+e(ZENO_MORE_COPY.title)+'"><h2>'+e(ZENO_MORE_COPY.title)+'</h2><p>'+e(ZENO_MORE_COPY.description)+'</p></section>';
+ const accountLink=state.ownerToken?'<button type="button" class="zm-link" data-action="more-sheet" data-value="account">계정 관리</button>'
+  :ZENO_PREVIEW_MODE?'':'<button type="button" class="zm-link" data-nav="login">로그인</button>';
+ /* 이용약관·개인정보 처리방침: 기존 공개 문서 경로가 없어 화면 안 안내(more-sheet)로 엶 */
+ const links='<nav class="zm-links" aria-label="서비스 안내 및 계정"><button type="button" class="zm-link" data-action="more-sheet" data-value="service">서비스 안내</button>'+accountLink
+  +'<button type="button" class="zm-link" data-action="more-sheet" data-value="terms">이용약관</button><button type="button" class="zm-link" data-action="more-sheet" data-value="privacy">개인정보 처리방침</button></nav>';
+ const foot='<footer class="zm-foot">'+links+'<p class="zm-note">'+e(ZENO_INFO_CHANGE_TEXT)+'</p></footer>';
+ return '<div class="zeno-more-page zeno-more-v3"><header class="zm-head"><h1>더 보기</h1></header>'+pass+mine+guide+giving+foot+'</div>';
 }
+const ZENO_MORE_PASS_DESC='월 1,800원 · 시범 운영 기간 무료';
+const ZENO_MORE_BOOKINGS_DESC='예약 요청과 병원 확인 상태를 볼 수 있어요.';
+const ZENO_TERMS_PENDING_TEXT='이용약관은 정식 서비스 시작 전에 이곳에 게시할 예정이에요.';
+const ZENO_PRIVACY_PENDING_TEXT='개인정보 처리방침은 정식 서비스 시작 전에 이곳에 게시할 예정이에요.';
+const ZENO_INFO_CHANGE_TEXT='병원 사정에 따라 정보가 변경될 수 있어요.';
 /* 2026-12-03: 하단 링크에서 여는 '서비스 안내'·'계정 관리' 문구 (기존 '더 보기' 화면 문구 그대로) */
 const ZENO_SERVICE_GUIDE_TEXT='병원 공개정보와 병원이 등록한 진료과·상태를 바탕으로 안내합니다. 앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다. 응급 증상은 병원에 직접 전화해 주세요.';
 // UX 2026-11-08 [7]: unified footer copy.
 /* CHANGED */
-function footer(){return '<div class="footer">병원 사정에 따라 정보가 변경될 수 있어요.</div>'}
+/* 2026-12-03: 더 보기는 같은 문구를 화면 하단 안내 영역(zm-note)에 넣으므로 공통 푸터를 생략 */
+function footer(){return state.page==='more'?'':'<div class="footer">'+e(ZENO_INFO_CHANGE_TEXT)+'</div>'}
 function renderModal(){let m=state.modal;if(!m)return '';let h=hospitalById(m.id||state.detail),title='',body='',wide=false;
 /* UX 2026-11-08 [5]: explicit cancellable delete modal; only destructive action is red. */
 if(m.type==='confirm-record-delete'){
@@ -7837,6 +7879,9 @@ if(m.type==='recovery-code'){
 }
 /* 2026-12-03: '더 보기' 하단 링크 — 서비스 안내, 계정 관리(복구 코드 발급·로그아웃: 기존 동작 그대로 호출) */
 if(m.type==='more-service'){title='서비스 안내';body='<p class="zeno-more-sheet-text">'+e(ZENO_SERVICE_GUIDE_TEXT)+'</p>'}
+/* 2026-12-03: 이용약관·개인정보 처리방침 — 정식 문서가 아직 없어 사실대로 '준비 중'만 안내 (문서 확정 후 이 문구만 교체) */
+if(m.type==='more-terms'){title='이용약관';body='<p class="zeno-more-sheet-text">'+e(ZENO_TERMS_PENDING_TEXT)+'</p>'}
+if(m.type==='more-privacy'){title='개인정보 처리방침';body='<p class="zeno-more-sheet-text">'+e(ZENO_PRIVACY_PENDING_TEXT)+'</p>'}
 if(m.type==='more-account'){
  title='계정 관리';
  body=state.ownerToken
@@ -8024,7 +8069,7 @@ if(a==='close-modal'){zenoCloseModal();return}if(a==='modal-backdrop'){if(ev.tar
 if(a==='auth-mode'){state.authMode=val;state.authError='';if(val!=='login')state.authNotice='';render();return}
 if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('recovery-setup');return}
 if(a==='copy-recovery-code'){const code=state.recoveryCode;if(!code)return;try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요. 안전하게 보관해 주세요.')}catch(err){const input=document.getElementById('zeno-recovery-code-value');if(input){input.focus();input.select();toast('복구 코드를 선택했습니다. 길게 눌러 복사해 주세요.')}}return}
-if(a==='more-sheet'){openModal(val==='account'?'more-account':'more-service');return}
+if(a==='more-sheet'){openModal(val==='account'?'more-account':val==='terms'?'more-terms':val==='privacy'?'more-privacy':'more-service');return}
 if(a==='owner-logout'&&state.modal?.type==='more-account')state.modal=null;/* 2026-12-03: 계정 관리 창에서 로그아웃하면 창도 닫힘 */
 if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();return}
 if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}

@@ -26,12 +26,12 @@ for(const [w,h] of [[360,780],[390,844]]){
  await page.goto('http://zeno.test/owner',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>typeof navTo==='function');
  await page.evaluate(()=>navTo('more'));
- // 순서(2026-12-03 정리): 주요 메뉴 → 잃어버린 아이 찾기(그룹 카드) → 보호소 지원 한 줄 → 하단 텍스트 링크
- const order=await page.evaluate(()=>{const p=document.querySelector('.zeno-more-page');return [...p.children].map(c=>['zeno-more-list','zeno-more-group','zeno-more-giving','zeno-more-links'].find(x=>c.classList.contains(x))||c.className).join('|')});
- assert.match(order,/zeno-more-list\|zeno-more-group\|zeno-more-giving\|zeno-more-links$/,'배치: '+order);
+ // 순서(2026-12-03 v3): 제목 → ZENO PASS → 내 예약 → 잃어버린 아이 찾기·에티켓 → 보호소 지원 → 하단 안내
+ const order=await page.evaluate(()=>[...document.querySelector('.zeno-more-v3').children].map(c=>c.className).join('|'));
+ assert.equal(order,'zm-head|zm-pass|zm-group|zm-group|zm-giving|zm-foot','배치: '+order);
  const card=page.locator('[data-action="lost-pet-open"]');
  assert.equal(await card.innerText().then(t=>t.replace(/\s+/g,' ').trim()),'잃어버린 아이 찾기 청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.');
- assert.equal(await card.locator('svg.zeno-more-chevron').count(),1,'화살표');
+ assert.equal(await card.locator('svg.zm-chevron').count(),1,'화살표');
  await page.screenshot({path:`${shots}/lost-more-${w}.png`,fullPage:true});
  // 기존 항목 그대로
  for(const t of ['ZENO PASS','내 예약','로그인','보호소 건강검진 지원','서비스 안내'])assert.ok((await page.locator('.zeno-more-page').innerText()).includes(t),'기존 항목 '+t);
@@ -60,11 +60,11 @@ for(const [w,h] of [[360,780],[390,844]]){
  await page.waitForFunction(()=>state.page==='more');
  await card.click();await page.goBack();await page.waitForFunction(()=>state.page==='more');
  // 기존 더 보기 이동 정상
- await page.click('.zeno-more-item[data-nav="pass"]');assert.equal(await page.evaluate(()=>state.page),'pass');
+ await page.click('.zm-pass[data-nav="pass"]');assert.equal(await page.evaluate(()=>state.page),'pass');
  await page.evaluate(()=>navTo('more'));
- await page.click('.zeno-more-item[data-nav="bookings"]');assert.equal(await page.evaluate(()=>state.page),'bookings');
+ await page.click('.zm-row[data-nav="bookings"]');assert.equal(await page.evaluate(()=>state.page),'bookings');
  await page.evaluate(()=>navTo('more'));
- await page.click('.zeno-more-link[data-value="service"]');assert.equal(await page.evaluate(()=>state.modal?.type),'more-service');
+ await page.click('.zm-link[data-value="service"]');assert.equal(await page.evaluate(()=>state.modal?.type),'more-service');
  assert.deepEqual(errors,[],'페이지 오류');
  console.log('ok',w,'external docs:',external.length);
  await context.close();
