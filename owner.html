@@ -4240,7 +4240,7 @@ function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o
    health records to /api/profile without an explicit account action. */
 const ZENO_GUEST_PROFILE_KEY='zeno-guest-pet-profile-v1';
 function zenoGuestProfileRead(){
- if(ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  try{
   const data=JSON.parse(localStorage.getItem(ZENO_GUEST_PROFILE_KEY)||'{}');
   return {pets:Array.isArray(data.pets)?data.pets:[],
@@ -4252,7 +4252,7 @@ function zenoGuestProfileRead(){
 /* Backup only personal records, never ZENO authentication tokens or passwords. */
 const ZENO_BACKUP_KIND='zeno-personal-records-v1';
 function zenoCollectBackup(){
- if(ZENO_PREVIEW_MODE)return {value:'',count:{pets:0,records:0,notes:0},account:false};
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {value:'',count:{pets:0,records:0,notes:0},account:false};
  const memorial={};
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i)||'';
@@ -4271,7 +4271,7 @@ function zenoCollectBackup(){
  return {value:JSON.stringify(data),count:{pets:count('pets'),records:count('records'),notes},account:Boolean(state.ownerToken)};
 }
 function zenoImportBackup(source){
- if(ZENO_PREVIEW_MODE)throw Error('시연 화면에서는 기존 기록을 가져오지 않습니다.');
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)throw Error('시연 화면에서는 기존 기록을 가져오지 않습니다.');
  if(typeof source!=='string'||source.length<25||source.length>4000000)throw Error('백업 내용을 다시 확인해 주세요.');
  let backup;try{backup=JSON.parse(source)}catch{throw Error('복사한 백업 내용이 올바르지 않습니다.')}
  if(!backup||backup.kind!==ZENO_BACKUP_KIND)throw Error('ZENO 기록 백업이 아닙니다.');
@@ -4318,7 +4318,7 @@ function zenoApplyGuestProfile(){
  state.profileSaveError='';
 }
 function zenoGuestProfileSave(){
- if(ZENO_PREVIEW_MODE)return; // Demo changes stay in memory, never overwrite a real guest profile.
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return; // Demo changes stay in memory, never overwrite a real guest profile.
  try{
   localStorage.setItem(ZENO_GUEST_PROFILE_KEY,JSON.stringify({
    pets:state.pets,records:state.records,favorites:state.favorites
@@ -4332,12 +4332,12 @@ function zenoGuestProfileSave(){
 /* Restore local profiles from older ZENO builds only by explicit user action.
    A signed-in account remains private until the owner signs in again. */
 function zenoLegacyDeviceProfile(){
- if(ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  const read=key=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
  return {pets:read('zeno-pets-v2'),records:read('zeno-records-v2'),favorites:read('zeno-favorites-v2')};
 }
 function zenoImportDeviceProfile(incoming){
- if(ZENO_PREVIEW_MODE)return {success:false,reason:'시연 화면에서는 기존 기록을 복사하지 않습니다.'};
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {success:false,reason:'시연 화면에서는 기존 기록을 복사하지 않습니다.'};
  const previous=zenoGuestProfileRead();
  const combine=(left,right,key)=>{const used=new Set(left.map(x=>key(x)));return left.concat(right.filter(x=>{const k=key(x);if(!k||used.has(k))return false;used.add(k);return true}))};
  const merge={
@@ -8747,7 +8747,7 @@ function zpDate(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return 
 function zpGate(title){
  if(!state.ownerToken){
   if(ZENO_PREVIEW_MODE&&title==='공개 진료비 통합 비교')return '';
-  if(ZENO_PREVIEW_MODE){
+  if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE){
    const features={'처방식 재고 확인':'제휴병원별 처방식 재고 상태·재고 문의·입고 알림 기능입니다. 실제 재고와 문의 기록은 시연 중 조회하지 않습니다.','맞춤 영양 관리':'반려동물의 나이와 특성을 고려한 사료 탐색 및 급여 비용 비교 기능입니다. 개인화 결과는 시연 중 조회하지 않습니다.','영수증 통합 관리':'반려동물별 영수증 사진과 의료비 통계를 모아 관리합니다. 개인 영수증과 의료 기록은 시연 중 조회하지 않습니다.'};
    return '<section class="zp-gate"><strong>기능 미리보기</strong><p>'+e(features[title]||title+' 기능을 준비 중입니다.')+'</p><p>이 화면에서는 개인 기록 조회·저장·결제가 실행되지 않습니다.</p><button type="button" class="zp-btn secondary" data-zp="view" data-value="hub">PASS 메뉴로</button></section>';
   }
@@ -10418,7 +10418,7 @@ function zenoCommunityPage(){
 function zcRoomMeta(id){return zc.rooms.find(r=>r.id===id)||null}
 async function zcOpen(id){
  zcSyncToken();
- if(!state.ownerToken){if(ZENO_PREVIEW_MODE){toast('시연 중 대화방 목록만 볼 수 있습니다. 개인 메시지는 열리지 않습니다.');return}zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
+ if(!state.ownerToken){if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE){toast('시연 중 대화방 목록만 볼 수 있습니다. 개인 메시지는 열리지 않습니다.');return}zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
  zcClose(true);
  const token=++zc.openToken;
  Object.assign(zc,{ready:false,room:id,info:zcRoomMeta(id),joined:!!zcRoomMeta(id)?.joined,msgs:[],bySeq:new Map(),lastSeq:0,since:'',hasMore:false,replyTo:null,attach:null,newBelow:0,readSent:0});
