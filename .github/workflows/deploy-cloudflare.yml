@@ -194,7 +194,7 @@ jobs:
 
       - name: Prepare read-only production browser verification
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.65.1
           npx playwright install --with-deps chromium
 
       - name: Deploy existing Worker and D1 binding

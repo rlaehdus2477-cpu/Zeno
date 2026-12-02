@@ -1,8 +1,6 @@
 name: Test ZENO inpatient care audit
 
 on:
-  push:
-    branches: [feat/comprehensive-inpatient-night-care-audit]
   pull_request:
     paths:
       - 'owner.html'
@@ -57,7 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.65.1
       - run: npx playwright install --with-deps chromium
       - name: Inpatient care browser and mobile regression
         run: node tests/inpatient-care-ui.mjs

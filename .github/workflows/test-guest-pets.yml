@@ -7,13 +7,6 @@ on:
       - "worker.js"
       - "tests/guest-pets.mjs"
       - ".github/workflows/test-guest-pets.yml"
-  push:
-    branches: ["fix/pets-open-without-login-20261114"]
-    paths:
-      - "owner.html"
-      - "worker.js"
-      - "tests/guest-pets.mjs"
-      - ".github/workflows/test-guest-pets.yml"
 
 permissions:
   contents: read
