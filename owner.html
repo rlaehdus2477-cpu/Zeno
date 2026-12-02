@@ -3940,48 +3940,82 @@ html[data-theme="dark"] body #app main.content>.zh2-home~.footer,html.dark body 
 /* 어두운 화면: 기존 방식대로 로고에 흰 바탕을 둬 보이게 함 */
 html[data-theme="dark"] body #app .zh2-home .zh2-header .zeno-global-brand,html.dark body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}}
-/* 2026-12-03 보호자 홈 한 화면 정리: 로고(워드마크+읽히는 태그라인) · 검색 문구 순서 · 진료 중 카드 2개가 화면에 들어오게 · 진료과목 칩 → '전체 진료과목' 한 줄
-   · 응급 진료 연한 빨강 · 조건별 목록 구분선 · 회색 띠 대신 얇은 선 1개 · 여백 축소. 홈(.zh2-home) 안에서만 적용 */
-html body #app .zh2-home .zh2-header{height:54px!important;min-height:54px!important}
-html body #app .zh2-home .zh2-brand{display:flex;flex-direction:column;align-items:stretch;gap:1px;flex:0 0 116px;width:116px;margin:0;padding:0;line-height:0}
-html body #app .zh2-home .zh2-brand-mark{display:block;width:116px!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;object-fit:contain}
-html body #app .zh2-home .zh2-brand-tag{display:block;width:116px;height:auto;overflow:visible}
-html body #app .zh2-home .zh2-brand-tag text{fill:#33435f;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:36px;font-weight:600}
-html[data-theme="dark"] body #app .zh2-home .zh2-brand,html.dark body #app .zh2-home .zh2-brand{flex-basis:132px;width:132px;padding:5px 8px;box-sizing:border-box;background:#fff;border-radius:8px}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-brand{flex-basis:132px;width:132px;padding:5px 8px;box-sizing:border-box;background:#fff;border-radius:8px}}
+/* 2026-12-03 보호자 홈 디자인 정리 (상용 앱 기준)
+   - 좌우 16px, 간격은 4px 단위(4·8·12·16·20), 섹션 사이 20px · 섹션 안 8~12px
+   - 글자: 섹션 제목 17/700, 주요 메뉴 15/500~600, 보조 13/400(카드 동네·시간 12)
+   - 색: 흰색·중립 회색 바탕, 브랜드 파랑은 진료 시간·ZENO PASS 표시에만, 응급만 연한 빨강
+   - 화살표 16px 회색, 모든 행에서 오른쪽 끝에서 12px 안쪽에 맞춤
+   - 터치 영역 44px 이상, 눌림 상태 제공. 홈(.zh2-home) 안에서만 적용 */
+@media(max-width:750px){html body #app main.content:has(>.zh2-home){padding-left:16px!important;padding-right:16px!important}}
+html body #app .zh2-home{--zh-gap-section:20px;--zh-chev-inset:12px;--zh-press:rgba(15,23,42,.05);--zh-sub:#6b7684;--zh-chev:#b0b8c1;--zh-field:#f2f4f6;--zh-brand-text:#1b67d0;letter-spacing:0}
+html[data-theme="dark"] body #app .zh2-home,html.dark body #app .zh2-home{--zh-press:rgba(255,255,255,.07);--zh-brand-text:var(--h2-brand);--zh-sub:#a3adba;--zh-chev:#6f7a87;--zh-field:#1f2328}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home{--zh-press:rgba(255,255,255,.07);--zh-brand-text:var(--h2-brand);--zh-sub:#a3adba;--zh-chev:#6f7a87;--zh-field:#1f2328}}
+html body #app .zh2-home *{-webkit-tap-highlight-color:transparent}
+html body #app .zh2-home .zh2-chev{width:16px!important;height:16px!important;flex:0 0 16px!important;color:var(--zh-chev)!important}
+/* 헤더: 로고(워드마크 + 같은 폭의 태그라인) · 지역 */
+html body #app .zh2-home .zh2-header{height:48px!important;min-height:48px!important;align-items:center!important}
+html body #app .zh2-home .zh2-brand{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:0 0 108px;width:108px;margin:0;padding:0;line-height:0}
+html body #app .zh2-home .zh2-brand-mark{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;object-fit:contain}
+html body #app .zh2-home .zh2-brand-tag{display:block;width:100%;height:auto;overflow:visible}
+html body #app .zh2-home .zh2-brand-tag text{fill:#3d4b63;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:38px;font-weight:600}
+html[data-theme="dark"] body #app .zh2-home .zh2-brand,html.dark body #app .zh2-home .zh2-brand{flex-basis:120px;width:120px;padding:3px 6px;box-sizing:border-box;background:#fff;border-radius:8px}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-brand{flex-basis:120px;width:120px;padding:3px 6px;box-sizing:border-box;background:#fff;border-radius:8px}}
+html body #app .zh2-home .zh2-header-right{flex:0 0 auto!important;max-width:none!important;min-width:0}html body #app .zh2-home .zh2-region{min-height:44px!important;padding:0 0 0 12px!important;margin:0!important;font-size:15px!important;font-weight:500!important;white-space:nowrap!important;max-width:none!important}html body #app .zh2-home .zh2-region>span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important}
+html body #app .zh2-home .zh2-region svg{width:16px!important;height:16px!important;flex:0 0 16px!important;color:var(--zh-sub)!important}
+/* 검색 */
 html body #app .zh2-home .zh2-search-wrap{margin-top:4px!important}
+html body #app .zh2-home .zh2-search{height:44px!important;min-height:44px!important;border-radius:12px!important;background:var(--zh-field)!important;border:0!important;box-shadow:none!important;padding:0 14px!important;gap:8px!important}
+html body #app .zh2-home .zh2-search input{font-size:15px!important;letter-spacing:0!important}
+html body #app .zh2-home .zh2-search input::placeholder{color:#8b95a1!important;opacity:1}
+/* 섹션 제목 (진료 중 · 조건별 공통) */
+html body #app .zh2-home .zh2-head{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:24px!important;margin:0!important}
+html body #app .zh2-home .zh2-head h2{font-size:17px!important;font-weight:700!important;line-height:24px!important;letter-spacing:-.2px!important;margin:0!important}
+html body #app .zh2-home .zh2-more{min-height:44px!important;margin:-10px 0!important;padding:0 var(--zh-chev-inset) 0 12px!important;margin-right:0!important;gap:2px!important;font-size:13px!important;font-weight:500!important;color:var(--zh-sub)!important;border-radius:8px!important}
+html body #app .zh2-home .zh2-note{margin:4px 0 0!important;font-size:13px!important;line-height:18px!important;color:var(--zh-sub)!important}
 /* 지금 진료 중인 병원 */
-html body #app .zh2-home .zh2-search-wrap+.zh2-section{margin-top:14px!important}
+html body #app .zh2-home .zh2-search-wrap+.zh2-section{margin-top:var(--zh-gap-section)!important}
 html body #app .zh2-home .zeno-v10-open-section{padding-bottom:0!important}
 html body #app .zh2-home .zeno-v10-open-section::after,html body #app .zh2-home .zh2-pass::after{content:none!important;display:none!important}
-html body #app .zh2-home .zh2-head{min-height:24px}
-html body #app .zh2-home .zh2-rail{margin-top:8px!important}
-html body #app .zh2-home .zh2-hcard{flex:0 0 clamp(150px,calc((100vw - 48px)/2),220px)!important;width:clamp(150px,calc((100vw - 48px)/2),220px)!important}
-html body #app .zh2-home .zh2-hcard-main{height:64px!important;padding:8px 10px!important;gap:8px!important}
-html body #app .zh2-home .zh2-hcard-photo{flex:0 0 44px!important;width:44px!important;height:44px!important}
-/* 병원명: 한 줄에 다 들어가면 한 줄, 길면 '24시'·'동물' 앞뒤에서 두 줄로 나눠 끝까지 보여 줌. 그래도 넘치면 말줄임 */
-html body #app .zh2-home .zh2-hcard-name{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;max-height:32px!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all!important;overflow-wrap:anywhere!important;font-size:13px!important;line-height:16px!important;font-weight:600!important;letter-spacing:-.3px}
-html body #app .zh2-home .zh2-hcard-region{line-height:16px!important}
-/* 360px 등 좁은 화면: 카드 2개를 유지하면서 '동네 · 운영 시간'이 잘리지 않도록 사진·안쪽 여백만 조금 줄임 */
-@media(max-width:374px){html body #app .zh2-home .zh2-hcard-main{padding:8px!important;gap:6px!important}html body #app .zh2-home .zh2-hcard-photo{flex-basis:36px!important;width:36px!important;height:36px!important}html body #app .zh2-home .zh2-hcard-region{letter-spacing:-.4px}}
-html body #app .zh2-home .zh2-hcard-more{height:64px!important;flex-basis:120px!important;width:120px!important}
-/* 전체 진료과목 */
-html body #app .zh2-home .zh2-section.zh2-care{margin-top:12px!important;padding-top:0!important}
-html body #app .zh2-home .zh2-allcare{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0 12px 0 14px!important;margin:0!important;border:1px solid var(--h2-line)!important;border-radius:10px!important;background:var(--h2-bg)!important;color:var(--h2-text)!important;font-size:15px!important;font-weight:600!important;line-height:1.4!important;text-align:left!important}
-/* 증상으로 찾기·응급 진료 (크기 그대로) */
-html body #app .zh2-home .zh2-section.zh2-duo{margin-top:8px!important}
-html body #app .zh2-home .zh2-duo-item.is-emergency{background:var(--h2-danger-soft)!important;border-color:transparent!important}
-html body #app .zh2-home .zh2-duo-item.is-emergency .zh2-chev{color:var(--h2-danger)}
-/* ZENO PASS */
-html body #app .zh2-home .zh2-pass{margin:8px 0 0!important;padding:8px 14px!important}
-/* 조건별 병원 찾기: 위에 얇은 선 하나, 항목 사이 구분선 */
-html body #app .zh2-home .zh2-pass+.zh2-section{position:relative;margin-top:12px!important;padding-top:10px!important}
-html body #app .zh2-home .zh2-conditions::before{content:'';position:absolute;top:0;left:-20px;right:-20px;height:1px;background:var(--h2-line);pointer-events:none}
-@media(min-width:751px){html body #app .zh2-home .zh2-conditions::before{left:0;right:0}}
-html body #app .zh2-home .zh2-list{margin-top:2px!important}
-html body #app .zh2-home .zh2-row{height:40px!important;min-height:40px!important;font-size:15px!important;border-bottom:1px solid var(--h2-line)!important}
+@media(max-width:750px){html body #app .zh2-home .zh2-rail{margin:12px -16px 0!important;padding:0 16px!important;scroll-padding-inline:16px!important}}
+@media(min-width:751px){html body #app .zh2-home .zh2-rail{margin-top:12px!important}}
+html body #app .zh2-home .zh2-hcard{flex:0 0 clamp(150px,calc((100vw - 40px)/2),220px)!important;width:clamp(150px,calc((100vw - 40px)/2),220px)!important}
+html body #app .zh2-home .zh2-hcard-main{height:68px!important;padding:8px!important;gap:8px!important;border-radius:12px!important;border:1px solid var(--h2-line)!important;box-shadow:none!important;transition:background-color .12s}
+html body #app .zh2-home .zh2-hcard-photo{flex:0 0 44px!important;width:44px!important;height:44px!important;border-radius:8px!important}
+/* 병원명: 한 줄에 다 들어가면 한 줄, 길면 '24시'·'동물' 앞뒤에서 두 줄로 나눠 끝까지 보여 줌 */
+html body #app .zh2-home .zh2-hcard-name{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;max-height:36px!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all!important;overflow-wrap:anywhere!important;font-size:14px!important;line-height:18px!important;font-weight:600!important;letter-spacing:-.1px!important}
+html body #app .zh2-home .zh2-hcard-region{display:block!important;font-size:12px!important;line-height:16px!important;color:var(--zh-sub)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #app .zh2-home .zh2-hcard-info{font-weight:500!important;color:var(--zh-brand-text)!important}
+/* 좁은 화면(360px 등): 카드 2개를 유지하면서 '동네 · 운영 시간'이 잘리지 않도록 사진·안쪽 여백만 줄임 */
+@media(max-width:379px){html body #app .zh2-home .zh2-hcard-main{padding:8px!important;gap:6px!important}html body #app .zh2-home .zh2-hcard-region{letter-spacing:-.1px!important}html body #app .zh2-home .zh2-hcard-photo{flex-basis:36px!important;width:36px!important;height:36px!important}}
+html body #app .zh2-home .zh2-hcard-more{height:68px!important;flex-basis:120px!important;width:120px!important;border-radius:12px!important}
+/* 전체 진료과목 · 증상/응급 · ZENO PASS: 한 묶음, 묶음 안 간격 8px */
+html body #app .zh2-home .zh2-section.zh2-care{margin-top:var(--zh-gap-section)!important;padding-top:0!important}
+html body #app .zh2-home .zh2-allcare{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0 calc(var(--zh-chev-inset) - 1px) 0 15px!important;margin:0!important;border:1px solid var(--h2-line)!important;border-radius:12px!important;background:var(--h2-bg)!important;color:var(--h2-text)!important;font-size:15px!important;font-weight:500!important;line-height:20px!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;transition:background-color .12s}
+html body #app .zh2-home .zh2-section.zh2-duo{margin-top:8px!important;gap:8px!important}
+html body #app .zh2-home .zh2-duo-item{height:44px!important;min-height:44px!important;padding:0 var(--zh-chev-inset) 0 16px!important;border-radius:12px!important;border:0!important;box-shadow:none!important;transition:filter .12s,background-color .12s}
+html body #app .zh2-home .zh2-duo-item strong{font-size:15px!important;font-weight:600!important;letter-spacing:0!important}
+html body #app .zh2-home .zh2-duo-item.is-symptom{background:var(--h2-symptom)!important}
+html body #app .zh2-home .zh2-duo-item.is-emergency{background:var(--h2-danger-soft)!important}
+html body #app .zh2-home .zh2-duo-item.is-emergency strong{color:var(--h2-danger)!important}
+html body #app .zh2-home .zh2-duo-item.is-emergency .zh2-chev{color:var(--h2-danger)!important;opacity:.7}
+/* ZENO PASS: 광고 배너가 아니라 서비스 메뉴 한 칸처럼 (흰 바탕 + 얇은 테두리, 브랜드 색은 작은 'ZENO PASS'에만) */
+html body #app .zh2-home .zh2-pass{margin:8px 0 0!important;padding:10px calc(var(--zh-chev-inset) - 1px) 10px 15px!important;min-height:44px!important;border:1px solid var(--h2-line)!important;border-radius:12px!important;background:var(--h2-bg)!important;box-shadow:none!important;align-items:center!important;transition:background-color .12s}
+html body #app .zh2-home .zh2-pass small{font-size:12px!important;line-height:16px!important;font-weight:600!important;color:var(--zh-brand-text)!important;letter-spacing:0!important}
+html body #app .zh2-home .zh2-pass strong{font-size:15px!important;line-height:20px!important;font-weight:600!important;margin-top:0!important;letter-spacing:0!important;color:var(--h2-text)!important}
+html body #app .zh2-home .zh2-pass-copy>span{font-size:13px!important;line-height:18px!important;margin-top:0!important;color:var(--zh-sub)!important;letter-spacing:0!important}
+html body #app .zh2-home .zh2-pass .zh2-chev{color:var(--zh-chev)!important}
+/* 조건별 병원 찾기: 제목 + 구분선 목록 (위쪽 별도 선 없음) */
+html body #app .zh2-home .zh2-pass+.zh2-section{position:relative;margin-top:var(--zh-gap-section)!important;padding-top:0!important;border-top:0!important}
+html body #app .zh2-home .zh2-conditions::before{content:none!important}
+html body #app .zh2-home .zh2-list{margin-top:0!important}
+html body #app .zh2-home .zh2-row{height:44px!important;min-height:44px!important;padding:0 var(--zh-chev-inset) 0 0!important;font-size:15px!important;font-weight:500!important;letter-spacing:0!important;border-bottom:1px solid var(--h2-line)!important;transition:background-color .12s}
 html body #app .zh2-home .zh2-row:last-child{border-bottom:0!important}
-html body #app main.content>.zh2-home~.footer{margin-top:8px!important}
+/* 눌림 상태 */
+html body #app .zh2-home .zh2-hcard-main:active,html body #app .zh2-home .zh2-allcare:active,html body #app .zh2-home .zh2-pass:active,html body #app .zh2-home .zh2-region:active,html body #app .zh2-home .zh2-more:active{background-color:var(--zh-press)!important}
+html body #app .zh2-home .zh2-row:active{background-color:var(--zh-press)!important;box-shadow:-16px 0 0 var(--zh-press),16px 0 0 var(--zh-press)!important}
+html body #app .zh2-home .zh2-duo-item:active{filter:brightness(.96)}
+@media(prefers-reduced-motion:reduce){html body #app .zh2-home .zh2-hcard-main,html body #app .zh2-home .zh2-allcare,html body #app .zh2-home .zh2-duo-item,html body #app .zh2-home .zh2-pass,html body #app .zh2-home .zh2-row{transition:none!important}}
+html body #app main.content>.zh2-home~.footer{margin-top:4px!important;font-size:12px!important;line-height:18px!important;color:var(--zh-sub,#6b7684)!important;letter-spacing:0!important}
 </style>
 <style id="zeno-pets-layout-20261202">
 /* 2026-12-02 내 아이 탭: 헤더 → 내 예약 → 등록한 아이 → (건강 기록·저장한 병원) → 기록 관리 */

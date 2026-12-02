@@ -64,7 +64,7 @@ const longNames=new Set();
 // 'rgb(…)'·'color(srgb 0~1 …)' 모두 0~255 값으로
 const rgb255=c=>{const v=(c.match(/[\d.]+/g)||[]).map(Number);return c.startsWith('color(srgb')?v.slice(0,3).map(x=>x*255):v.slice(0,3)};
 const EMOJI=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;
-for(const width of [360,390,412,768,1024]){
+for(const width of [360,384,390,412,768,1024]){
  for(const scheme of ['light','dark']){
   const tag=width+'px '+scheme;
   const {context,page,errors}=await openHome({width,scheme});
@@ -123,9 +123,12 @@ for(const width of [360,390,412,768,1024]){
     note:{text:q('.zeno-v10-open-section .zh2-note').textContent,fs:cs(q('.zeno-v10-open-section .zh2-note')).fontSize,color:cs(q('.zeno-v10-open-section .zh2-note')).color},
     starts:['.zh2-header','.zh2-search','.zeno-v10-open-section .zh2-head h2','.zh2-allcare','.zh2-duo-item','.zh2-pass','.zh2-conditions h2','.zh2-row'].map(s=>Math.round(box(q(s)).left)),
     ends:['.zh2-header-right','.zh2-search','.zeno-v10-open-section .zh2-more','.zh2-allcare','.zh2-pass','.zh2-row'].map(s=>Math.round(box(q(s)).right)),
-    moreWrap:qa('.zh2-more').map(b=>b.getBoundingClientRect().height>30),
+    moreWrap:qa('.zh2-more').map(b=>{const r=document.createRange();r.selectNodeContents(b.firstChild);return r.getBoundingClientRect().height>24}),
     homeOverflow:qa('.zh2-home :is(h2,strong,small,span,button,p)').filter(el=>!el.closest('.zh2-rail')&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().right>innerWidth+.5).map(el=>el.textContent.trim().slice(0,12)),
     pass:{copy:[...pass.querySelector('.zh2-pass-copy').children].map(el=>el.textContent),sizes:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontSize),weights:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontWeight),labelColor:cs(pass.querySelector('small')).color,border:cs(pass).borderTopWidth,chev:pass.querySelectorAll('svg.zh2-chev').length,wraps:[...pass.querySelector('.zh2-pass-copy').children].some(el=>el.getBoundingClientRect().height>24||cs(el).whiteSpace!=='nowrap'),ell:[...pass.querySelector('.zh2-pass-copy').children].every(el=>cs(el).textOverflow==='ellipsis'),inside:[...pass.querySelector('.zh2-pass-copy').children].every(el=>el.getBoundingClientRect().bottom<=pass.getBoundingClientRect().bottom+.5&&el.getBoundingClientRect().top>=pass.getBoundingClientRect().top-.5),count:qa('.zh2-home [data-nav="pass"]').length,h:box(pass).h,w:box(pass).w,pad:cs(pass).padding,mt:cs(pass).marginTop,display:cs(pass).display,bg:cs(pass).backgroundColor,alt:cs(home).getPropertyValue('--h2-alt').trim()},
+    smallTaps:qa('.zh2-home :is(button,a,input,[role="button"])').filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('.zeno-care-picker,.zh2-area-menu,[role="listbox"],[role="dialog"]')&&!el.matches('.zh2-search button,.zh2-search input')&&r.height<44}).map(el=>(el.className||el.tagName)+' '+Math.round(el.getBoundingClientRect().height)),
+    chevRights:qa('.zh2-home .zh2-chev').filter(c=>c.closest('.zh2-allcare,.zh2-duo-item,.zh2-pass,.zh2-row,.zh2-more')).map(c=>Math.round(c.closest('.zh2-allcare,.zh2-duo-item,.zh2-pass,.zh2-row,.zh2-more').getBoundingClientRect().right-c.getBoundingClientRect().right)),
+    chevSizes:[...new Set(qa('.zh2-home .zh2-chev').map(c=>Math.round(c.getBoundingClientRect().width)+'x'+Math.round(c.getBoundingClientRect().height)))],
     tenPx:qa('.zh2-home *').filter(el=>!el.closest('.zh2-brand')).filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(cs(el).fontSize)<11).map(el=>el.textContent.trim().slice(0,12)),
     footer:(()=>{const f=q('main.content>.footer');if(!f)return null;const nb=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);const banner=q('main.content>.banner');const bannerH=banner?banner.getBoundingClientRect().height+parseFloat(cs(banner).marginBottom):0;const contentEnd=Math.round(box(f).bottom-bannerH);window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const fr=f.getBoundingClientRect(),nr=nb?nb.getBoundingClientRect():null;const out={text:f.textContent.trim(),contentEnd,gap:Math.round(box(f).top-box(q('.zh2-list')).bottom),fs:cs(f).fontSize,color:cs(f).color,coveredBy:nr?Math.round(fr.bottom-nr.top):0};window.scrollTo({top:0,behavior:'instant'});return out})(),
     emoji:homeText,
@@ -136,7 +139,7 @@ for(const width of [360,390,412,768,1024]){
     brokenImgs:qa('.zh2-home img').filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src),
     nav:qa('.mobilebar button').filter(b=>b.getBoundingClientRect().height>0).map(b=>({text:b.textContent.trim(),current:b.getAttribute('aria-current'),nav:b.dataset.nav,svg:!!b.querySelector('svg'),pb:cs(b.parentElement).paddingBottom})),
     // 굵게(700) 허용: 섹션 제목 18px, 병원명 14px, PASS 제목 15px. 그 밖에 600 초과·18px 초과 금지
-    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.tag==='H2'&&x.w===600&&x.s===18)&&!(x.tag==='STRONG'&&x.t==='진료비 한눈에 비교'&&x.w===700&&x.s===16)).map(x=>x.t+' '+x.w+'/'+x.s),
+    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.tag==='H2'&&x.w===700&&x.s===17)).map(x=>x.t+' '+x.w+'/'+x.s),
     lowContrast:qa('.zh2-home :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(cs(el).color),b=lum(bgOf(el));return {t:el.textContent.trim().slice(0,14),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))
    };
   });
@@ -148,7 +151,7 @@ for(const width of [360,390,412,768,1024]){
   assert.equal(m.header.logo.tag,'PET MEDICAL PLATFORM',tag+' 로고 아래 PET MEDICAL PLATFORM');
   assert.ok(m.header.logo.tagH>=9&&Math.abs(m.header.logo.tagW-m.header.logo.markW)<=6,tag+' 태그라인 읽히는 크기·폭 '+JSON.stringify(m.header.logo));
   assert.equal(m.header.logo.label,'ZENO PET MEDICAL PLATFORM',tag+' 로고 대체 텍스트');
-  assert.equal(m.header.h,54,tag+' 헤더 높이 54px');
+  assert.equal(m.header.h,48,tag+' 헤더 높이 48px');
   assert.equal(m.header.region,'청주 전체',tag+' 헤더 지역');
   assert.ok(m.header.regionRight>=m.header.homeRight-1,tag+' 지역 선택 오른쪽');
   assert.ok(m.fonts.includes('Pretendard'),tag+' 글꼴');
@@ -159,10 +162,10 @@ for(const width of [360,390,412,768,1024]){
   assert.equal(m.search.h,44,tag+' 검색창 높이');
   assert.equal(m.search.ph,'병원명, 증상, 진료과목 검색',tag+' 검색 문구 (병원명 → 증상 → 진료과목)');
   assert.equal(m.search.border,'0px',tag+' 검색창 테두리');
-  if(scheme==='light')assert.equal(m.search.bg,'rgb(245, 246, 248)',tag+' 검색창 배경');
+  if(scheme==='light')assert.equal(m.search.bg,'rgb(242, 244, 246)',tag+' 검색창 배경(중립 회색)');
   // 진료 중 병원
   assert.deepEqual(m.railHead,['지금 진료 중인 병원','전체 보기'],tag+' 진료 중 제목');
-  assert.deepEqual([m.note.text,m.note.fs],['운영시간 기준 · 응급 접수는 전화로 확인','12px'],tag+' 진료 중 안내 문구');
+  assert.deepEqual([m.note.text,m.note.fs],['운영시간 기준 · 응급 접수는 전화로 확인','13px'],tag+' 진료 중 안내 문구');
   assert.ok(m.cards.length>=2,tag+' 진료 중 카드 수');
   assert.ok(m.rail.scroll&&/auto|scroll/.test(m.rail.ox),tag+' 가로 스크롤');
   for(const c of m.cards){
@@ -171,17 +174,17 @@ for(const width of [360,390,412,768,1024]){
    assert.deepEqual(c.textParts,['zh2-hcard-name','zh2-hcard-region'],t+' 카드 글줄 2개');
    assert.ok(!c.fav,t+' 홈 카드 하트 제거');
    assert.ok(!c.badge,t+' 홈 카드 진료 상태 배지 제거');
-   assert.equal(Math.round(c.w),Math.round(Math.min(220,Math.max(150,(innerW-48)/2))),t+' 카드 폭: 화면에 2개가 들어오는 폭');
-   assert.equal(Math.round(c.h),64,t+' 카드 높이 64px');
-   assert.deepEqual([c.pad,c.border,c.shadow],[width<375?'8px':'8px','1px','none'],t+' 안쪽 8px·테두리 1px·그림자 없음');
+   assert.equal(Math.round(c.w),Math.round(Math.min(220,Math.max(150,(innerW-40)/2))),t+' 카드 폭: 화면에 2개가 들어오는 폭');
+   assert.equal(Math.round(c.h),68,t+' 카드 높이 68px');
+   assert.deepEqual([c.pad,c.border,c.shadow],['8px','1px','none'],t+' 안쪽 8px·테두리 1px·그림자 없음');
    if(scheme==='light')assert.equal(c.bg,'rgb(255, 255, 255)',t+' 흰 배경');
-   { const ps=width<375?36:44; assert.deepEqual([Math.round(c.photo.w),Math.round(c.photo.h)],[ps,ps],t+' 사진 '+ps+'×'+ps); }
+   { const ps=width<380?36:44; assert.deepEqual([Math.round(c.photo.w),Math.round(c.photo.h)],[ps,ps],t+' 사진 '+ps+'×'+ps); }
    assert.equal(c.photoRadius,'8px',t+' 사진 모서리');
    if(c.img){
     if(c.photoCls.includes('is-logo')){assert.equal(c.imgFit,'contain',t+' 로고 contain');assert.equal(c.photoBorder,'1px',t+' 로고 테두리');}
     else assert.equal(c.imgFit,'cover',t+' 사진 cover');
    }
-   assert.deepEqual([c.nameSize,c.nameWeight,c.nameBreak],['13px','600','keep-all'],t+' 병원명 13px/600·keep-all');
+   assert.deepEqual([c.nameSize,c.nameWeight,c.nameBreak],['14px','600','keep-all'],t+' 병원명 14px/600·keep-all');
    assert.ok(c.nameLines<=2&&!c.nameClipped,t+' 병원명 끝까지 표시(최대 2줄) 줄 '+c.nameLines);
    assert.ok(!c.regionClipped,t+' 동네·운영 정보 잘림 '+c.region);
    assert.equal(c.regionSize,'12px',t+' 둘째 줄 12px');
@@ -217,42 +220,47 @@ for(const width of [360,390,412,768,1024]){
   }
   // 조건별
   assert.deepEqual(m.rows.map(r=>r.text),['내 주변 병원 찾기','24시간 진료 병원','예약·접수 방법','특수동물 진료 병원'],tag+' 조건별 4개 (특수동물은 홈이 유일한 입구)');
-  assert.ok(m.rows.every((r,i)=>Math.round(r.h)===40&&r.svgs===1&&r.chev===1&&r.bb===(i<m.rows.length-1?'1px':'0px')),tag+' 조건별 행 40px·구분선 목록·화살표만 '+JSON.stringify(m.rows.map(r=>[r.h,r.bb])));
+  assert.ok(m.rows.every((r,i)=>Math.round(r.h)===44&&r.svgs===1&&r.chev===1&&r.bb===(i<m.rows.length-1?'1px':'0px')),tag+' 조건별 행 44px·구분선 목록·화살표만 '+JSON.stringify(m.rows.map(r=>[r.h,r.bb])));
   assert.ok(!/\d+\s*곳/.test(m.rows.map(r=>r.text).join()),tag+' 병원 수 표시 금지');
   // 제목 규격
-  assert.deepEqual(m.titles,[['16px','600'],['16px','600']],tag+' 섹션 제목 16px/600 (진료 중·조건별)');
+  assert.deepEqual(m.titles,[['17px','700'],['17px','700']],tag+' 섹션 제목 17px/700 (진료 중·조건별)');
   // PASS
   assert.deepEqual(m.pass.copy,['ZENO PASS','진료비 한눈에 비교','의료비 관리 · 맞춤 영양 · 처방식 재고'],tag+' PASS 문구');
-  assert.deepEqual(m.pass.sizes,['11px','16px','12px'],tag+' PASS 글자 11/16/12px');
-  assert.equal(m.pass.weights[1],'700',tag+' PASS 제목 굵게');
+  assert.deepEqual(m.pass.sizes,['12px','15px','13px'],tag+' PASS 글자 12/15/13px');
+  assert.equal(m.pass.weights[1],'600',tag+' PASS 제목 600 (배너처럼 과하게 굵지 않게)');
   { const [r,g,b]=rgb255(m.pass.labelColor); assert.ok(b>r+60,tag+' PASS 라벨 파란색'); }
   assert.ok(!/원|시범|최저가|가장 싼|가입|할인/.test(m.pass.copy.join()),tag+' PASS 가격·유도 문구 금지');
   assert.equal(m.pass.count,1,tag+' PASS 단일 입구');
   assert.deepEqual([m.pass.border,m.pass.chev,m.pass.display],['1px',1,'flex'],tag+' PASS 1px 테두리·오른쪽 화살표');
-  assert.equal(m.pass.bg,scheme==='light'?'rgb(240, 246, 252)':'rgb(26, 34, 48)',tag+' PASS 배경 연한 파랑(기존 PASS 색)');
+  assert.equal(m.pass.bg,scheme==='light'?'rgb(255, 255, 255)':'rgb(18, 20, 23)',tag+' PASS 배경: 흰 바탕(서비스 메뉴 한 칸처럼)');
   assert.ok(!m.pass.wraps&&m.pass.ell&&m.pass.inside,tag+' PASS 줄바꿈 없이 말줄임·배너 안');
   assert.deepEqual(m.tenPx,[],tag+' 11px 미만 글자');
   // 하단 안내 문구
-  assert.ok(m.footer&&m.footer.gap>=8&&m.footer.gap<=24,tag+' 목록~안내 문구 간격 '+JSON.stringify(m.footer));
+  assert.ok(m.footer&&m.footer.gap>=4&&m.footer.gap<=24,tag+' 목록~안내 문구 간격 '+JSON.stringify(m.footer));
   assert.equal(m.footer.text,'병원 사정에 따라 정보가 변경될 수 있어요.',tag+' 하단 안내 문구');
   // 로고~하단 안내 문구가 한 화면(하단 탭 위)에 들어오는 높이 (오류 안내 띠 제외)
-  if(width<=750)assert.ok(m.footer.contentEnd<=664,tag+' 홈 전체 높이 '+m.footer.contentEnd+'px (한 화면)');
+  if(width<=750)assert.ok(m.footer.contentEnd<=690,tag+' 홈 전체 높이 '+m.footer.contentEnd+'px (갤럭시 S25+ 앱 화면 384×749에서 하단 탭 위)');
+  // 터치 영역 44px 이상, 화살표 16px · 오른쪽 끝에서 12px 안쪽으로 통일
+  assert.deepEqual(m.smallTaps,[],tag+' 44px 미만 터치 영역');
+  assert.deepEqual(m.chevSizes,['16x16'],tag+' 화살표 크기 16px 통일');
+  assert.ok(m.chevRights.every(x=>x===12),tag+' 화살표 위치 통일(오른쪽 12px) '+m.chevRights);
   assert.equal(m.footer.fs,'12px',tag+' 안내 문구 12px');
   assert.ok(m.footer.coveredBy<=0,tag+' 하단 탭이 안내 문구를 가림 '+m.footer.coveredBy);
-  // 여백 (2026-12-03 한 화면 정리): 헤더 위 여백 없음, 헤더~검색 4px, 검색~진료 중 14px, 카드~전체 진료과목 12px, 전체 진료과목~증상 8px, 증상~PASS 8px, PASS~조건별 12px(얇은 선)
+  // 여백 (2026-12-03 디자인 정리, 4px 단위): 헤더~검색 4, 섹션 사이 20, 제목~안내 4, 안내~카드 12, 묶음 안 8, 조건별 제목~목록 0(행 높이 44 안에서 여백)
   assert.equal(m.header.top,m.bannerBottom,tag+' 헤더 위 여백 없음 (오류 안내 띠가 있으면 그 바로 아래)');
   assert.equal(m.search.top-m.header.bottom,4,tag+' 헤더~검색창 4px');
-  assert.equal(m.gaps.searchToRail,14,tag+' 검색창~진료 중 14px');
-  assert.equal(m.gaps.railToCare,12,tag+' 카드~전체 진료과목 12px');
+  assert.equal(m.gaps.searchToRail,20,tag+' 검색창~진료 중 20px');
+  assert.equal(m.gaps.railToCare,20,tag+' 카드~전체 진료과목 20px');
   assert.equal(m.gaps.careToDuo,8,tag+' 전체 진료과목~증상·응급 8px');
   assert.equal(m.gaps.duoToPass,8,tag+' 증상·응급~PASS 8px');
-  assert.equal(m.gaps.passToCond,12,tag+' PASS~조건별 영역 12px');
-  assert.equal(m.gaps.passToCondTitle,22,tag+' PASS~조건별 제목 22px (12 + 선 + 10)');
+  assert.equal(m.gaps.passToCond,20,tag+' PASS~조건별 20px');
+  assert.equal(m.gaps.passToCondTitle,20,tag+' PASS~조건별 제목 20px (별도 선 없음)');
   assert.deepEqual(m.dividers,[0,0],tag+' 굵은 회색 띠 없음');
-  assert.ok(m.condLine&&m.condLine.h===1,tag+' 조건별 위 얇은 선 1px');
-  assert.deepEqual(m.gaps.titleToContent,[8,2],tag+' 안내~카드 8px, 조건별 제목~목록 2px');
-  // 좌우 여백 20px(모바일), 모든 요소 시작선·끝선 일치
-  if(width<=750){assert.ok(m.starts.every(x=>x===20),tag+' 왼쪽 시작선 20px '+m.starts);assert.ok(m.ends.every(x=>x===width-20),tag+' 오른쪽 끝선 '+m.ends);}
+  assert.equal(m.condLine,null,tag+' 조건별 위 중복 구분선 없음');
+  assert.deepEqual(m.gaps.titleToContent,[12,0],tag+' 안내~카드 12px, 조건별 제목~목록 0px');
+  for(const [k,v] of Object.entries(m.gaps))if(typeof v==='number')assert.equal(v%4,0,tag+' 4px 단위 여백 '+k+'='+v);
+  // 좌우 여백 16px(모바일), 모든 요소 시작선·끝선 일치
+  if(width<=750){assert.ok(m.starts.every(x=>x===16),tag+' 왼쪽 시작선 16px '+m.starts);assert.ok(m.ends.every(x=>x===width-16),tag+' 오른쪽 끝선 '+m.ends);}
   else{assert.equal(new Set(m.starts).size,1,tag+' 시작선 일치 '+m.starts);}
   assert.ok(m.moreWrap.every(x=>!x),tag+' 전체 보기 줄바꿈 없음');
   assert.deepEqual(m.homeOverflow,[],tag+' 화면 밖으로 넘친 글자');
@@ -348,6 +356,14 @@ for(const width of [360,390,412,768,1024]){
  for(const [n,expect] of [['search','search'],['community','community'],['pets','pets'],['more','more'],['home','home']]){
   const b=page.locator('.mobilebar button[data-nav="'+n+'"]');
   if(await b.count()){await b.first().click();await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>state.page),expect,'하단 탭 '+n);nav.push('탭 '+n);}
+ }
+ // 눌림 상태: 누르고 있는 동안 배경이 살짝 바뀜
+ for(const sel of ['.zh2-allcare','.zh2-pass','.zh2-row[data-action="home-nearby"]','.zh2-hcard-main']){
+  await fresh();const el=page.locator(sel).first();await el.evaluate(x=>x.scrollIntoView({block:'center',behavior:'instant'}));
+  const before=await el.evaluate(x=>getComputedStyle(x).backgroundColor);const b=await el.boundingBox();
+  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(200);
+  const during=await el.evaluate(x=>getComputedStyle(x).backgroundColor);await page.mouse.move(0,0);await page.mouse.up();
+  assert.notEqual(during,before,sel+' 눌림 상태 없음');nav.push('눌림 '+sel);
  }
  // 전체 진료과목 → 기존 선택창에서 진료과목을 골라 병원 찾기로 이동 (기존 기능 유지)
  for(const [v,l] of [['내과','내과'],['치과·구강','치과'],['피부·귀','피부과'],['중성화수술','중성화수술']]){
