@@ -10,7 +10,8 @@ on:
       - "wrangler.toml"
       - "package.json"
       - "tests/booking-flow.mjs"
-      - "tests/vetqa-flow.mjs"
+      - "tests/hospital-points-flow.mjs"
+      - "tests/community-flow.mjs"
       - "tests/pass-flow.mjs"
       - "tests/pass-nutrition-unit.mjs"
       - "tests/inpatient-care-flow.mjs"
@@ -34,8 +35,12 @@ jobs:
         run: node tests/booking-flow.mjs
         env:
           NO_PROXY: "127.0.0.1,localhost"
-      - name: Vet Q&A flow tests (local D1 only)
-        run: node tests/vetqa-flow.mjs
+      - name: Hospital points and home ad tests (local D1 only)
+        run: node tests/hospital-points-flow.mjs
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+      - name: Guardian community tests (local D1, Durable Object and R2 only)
+        run: node tests/community-flow.mjs
         env:
           NO_PROXY: "127.0.0.1,localhost"
       - name: ZENO PASS flow tests (local D1 only)
