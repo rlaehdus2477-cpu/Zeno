@@ -12,7 +12,7 @@ catch{({chromium}=createRequire(process.env.PLAYWRIGHT_REQUIRE_FROM||import.meta
 const html=fs.readFileSync(process.env.ZENO_OWNER_HTML||fileURLToPath(new URL('../owner.html',import.meta.url)),'utf8');
 const shots=process.env.SCREENSHOT_DIR||'screenshots';
 fs.mkdirSync(shots,{recursive:true});
-const ETIQUETTE=['이동장 사용 및 안전한 이동','대기실 내 반려동물 간 접촉 방지','고양이의 소음 및 스트레스 최소화','보호자의 반려동물 통제와 배려','병원별 대기실 이용 수칙 준수'];
+const ETIQUETTE=['안전한 이동장 사용','다른 반려동물과 거리 유지','조용한 대기 환경 만들기','반려동물 안전 관리','병원별 이용 수칙 준수'];
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
 
 async function open(w,h,query=''){
@@ -129,9 +129,18 @@ for(const [w,h] of [[320,640],[360,780],[384,832],[390,844],[430,932]]){
   await page.click('[data-action="etiquette-open"]');
   assert.equal(await page.evaluate(()=>state.page),'etiquette');
   assert.equal(await page.locator('.mobilebar [aria-current="page"]').getAttribute('data-nav'),'more','에티켓에서도 더 보기 탭');
-  assert.deepEqual(await page.$$eval('.zeno-etiquette-list li',l=>l.map(x=>x.textContent)),ETIQUETTE,'에티켓 항목');
-  const et=await page.evaluate(()=>{const r=document.querySelector('.zeno-etiquette-page').getBoundingClientRect();const g=s=>getComputedStyle(document.querySelector(s));return [Math.round(r.left),Math.round(innerWidth-r.right),document.documentElement.scrollWidth<=innerWidth,g('.zeno-etiquette-list li').fontSize,g('.zeno-etiquette-intro').fontSize,g('.zeno-etiquette-list').paddingLeft]});
-  assert.deepEqual(et,[16,16,true,'15px','13px','12px'],'에티켓 화면 여백·글자');
+  assert.deepEqual(await page.$$eval('.zeno-etiquette-list h3',l=>l.map(x=>x.textContent)),ETIQUETTE,'에티켓 항목');
+  assert.deepEqual(await page.$$eval('.zeno-etq-num',l=>l.map(x=>x.textContent)),['01','02','03','04','05'],'항목 번호');
+  assert.equal(await page.locator('.zeno-etiquette-list li p').count(),5,'설명 바로 표시');
+  // 2026-12-03 개편: 헤더 한 줄(상단 로고 없음) · 글자 크기 · 하단 문구 교체 · 하단 탭 겹침 없음
+  const et=await page.evaluate(()=>{const q=s=>document.querySelector(s),g=s=>getComputedStyle(q(s));const r=q('.zeno-etiquette-page').getBoundingClientRect(),h=q('.zeno-etq-head').getBoundingClientRect();
+   return [Math.round(r.left),Math.round(innerWidth-r.right),document.documentElement.scrollWidth<=innerWidth,Math.round(h.height)>=52&&Math.round(h.height)<=56,q('.zeno-etiquette-page').firstElementChild.className,g('.zeno-etq-head h1').fontSize,g('.zeno-etq-head h1').fontWeight,g('.zeno-etq-num').fontSize,g('.zeno-etq-copy h3').fontSize,g('.zeno-etq-copy h3').fontWeight,g('.zeno-etq-copy p').fontSize,g('.zeno-etq-copy p').marginTop,
+    !!q('.zeno-etiquette-page .mobile-logo'),!!q('main.content>.footer'),q('.zeno-etq-foot p').textContent,!!q('.zeno-etq-foot .zeno-etq-mark')]});
+  assert.deepEqual(et,[16,16,true,true,'zeno-etq-head','17px','600','13px','16px','600','14px','6px',false,false,'작은 배려가 아이들의 안전한 진료로 이어집니다.',true],'에티켓 화면 여백·글자·헤더·하단');
+  await page.evaluate(()=>scrollTo(0,1e5));
+  const ov=await page.evaluate(()=>{const n=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);return n?document.querySelector('.zeno-etq-foot').getBoundingClientRect().bottom-n.getBoundingClientRect().top:-1});
+  assert.ok(ov<=0,w+' 하단 탭이 에티켓 마지막 문구를 가림 '+ov);
+  await page.evaluate(()=>scrollTo(0,0));
   await assertNoForbidden(page,'.zeno-etiquette-page',w+' 에티켓');
   await page.screenshot({path:`${shots}/etiquette-${w}.png`});
   await page.click('[data-action="etiquette-back"]');await page.waitForFunction(()=>state.page==='more');
