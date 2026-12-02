@@ -93,7 +93,7 @@ for(const width of [360,384,390,412,430,768,1024]){
      border:cs(main).borderTopWidth,pad:cs(main).paddingTop,bg:cs(main).backgroundColor,shadow:cs(main).boxShadow,photoRadius:cs(ph).borderTopLeftRadius}});
    const fullyVisible=cards.filter(c=>c.left>=-1&&c.right<=innerWidth+1).length;
    const care=qa('.zh2-care-grid button').map(b=>({text:b.textContent.trim()}));
-   const allcare=q('.zh2-allcare')&&(b=>({...box(b),text:b.textContent.trim(),action:b.dataset.action,svgs:b.querySelectorAll('svg').length,chev:b.querySelectorAll('svg.zh2-chev').length,border:cs(b).borderTopWidth,bg:cs(b).backgroundColor,radius:cs(b).borderTopLeftRadius,side:cs(b).borderLeftWidth}))(q('.zh2-allcare'));
+   const allcare=q('.zh2-allcare')&&(b=>({...box(b),text:b.textContent.trim(),action:b.dataset.action,svgs:b.querySelectorAll('svg').length,chev:b.querySelectorAll('svg.zh2-chev').length,border:cs(b).borderTopWidth,bg:cs(b).backgroundColor,radius:cs(b).borderTopLeftRadius,side:cs(b).borderLeftWidth,textLeft:Math.round(b.querySelector('span').getBoundingClientRect().left),duoTextLeft:Math.round(q('.zh2-duo-item.is-symptom strong').getBoundingClientRect().left),padL:cs(b).paddingLeft,padR:cs(b).paddingRight}))(q('.zh2-allcare'));
    const duo=qa('.zh2-duo-item').map(b=>({...box(b),radius:cs(b).borderTopLeftRadius,title:b.querySelector('strong').textContent,desc:b.querySelectorAll('small').length,titleColor:cs(b.querySelector('strong')).color,bg:cs(b).backgroundColor,border:cs(b).borderTopWidth,borderColor:cs(b).borderTopColor,svgs:b.querySelectorAll('svg').length,chev:b.querySelectorAll('svg.zh2-chev').length,chevRight:Math.round(b.querySelector('svg.zh2-chev').getBoundingClientRect().right)}));
    const rows=qa('.zh2-conditions .zh2-row').map(r=>({...box(r),text:r.textContent.trim(),fs:cs(r).fontSize,svgs:r.querySelectorAll('svg').length,chev:r.querySelectorAll('svg.zh2-chev').length,bb:cs(r).borderBottomWidth,bg:cs(r).backgroundColor,radius:cs(r).borderTopLeftRadius}));
    const pass=q('.zh2-pass');
@@ -206,6 +206,8 @@ for(const width of [360,384,390,412,430,768,1024]){
   assert.ok(m.allcare,tag+' 전체 진료과목 버튼');
   assert.deepEqual([m.allcare.text,m.allcare.action,m.allcare.svgs,m.allcare.chev,Math.round(m.allcare.h)],['전체 진료과목','home-care-open',1,1,44],tag+' 전체 진료과목 한 줄 44px·화살표만');
   assert.deepEqual([m.allcare.bg,m.allcare.radius,m.allcare.side],['rgba(0, 0, 0, 0)','0px','0px'],tag+' 전체 진료과목: 카드 배경·모서리·좌우 테두리 없음(위아래 구분선만)');
+  assert.equal(m.allcare.textLeft,m.allcare.duoTextLeft,tag+" '전체 진료과목' 글자 시작 = '증상으로 찾기' 글자 시작 ("+m.allcare.textLeft+' / '+m.allcare.duoTextLeft+')');
+  assert.deepEqual([m.allcare.padL,m.allcare.padR],['16px','12px'],tag+' 전체 진료과목 안쪽 여백 왼쪽 16 · 오른쪽 12');
   // 증상·응급
   assert.deepEqual(m.duo.map(d=>[d.title,d.desc]),[['증상으로 찾기',0],['응급 진료',0]],tag+' 증상·응급 문구(보조 문구 없음)');
   assert.ok(Math.abs(m.duo[0].w-m.duo[1].w)<=1&&Math.abs(m.duo[0].top-m.duo[1].top)<=1,tag+' 증상·응급 2열 같은 크기');

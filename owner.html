@@ -4068,8 +4068,9 @@ html body #app .zh2-home .zh2-hcard-area{min-width:0;overflow:hidden;text-overfl
 html body #app .zh2-home .zh2-hcard-dot{flex:0 0 auto}
 html body #app .zh2-home .zh2-hcard-info{flex:0 0 auto;white-space:nowrap;font-weight:500!important;color:var(--zh-blue)!important}
 html body #app .zh2-home .zh2-hcard-more{height:68px!important;border:1px solid var(--zh-line)!important;box-shadow:none!important}
-/* 전체 진료과목: 카드 테두리·배경 없이 한 줄 메뉴 (위아래 구분선만), 높이 44 */
-html body #app .zh2-home .zh2-allcare{height:44px!important;min-height:44px!important;padding:0 var(--zh-chev-inset) 0 0!important;border:0!important;border-top:1px solid var(--zh-line)!important;border-bottom:1px solid var(--zh-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;font-weight:500!important;color:var(--zh-text)!important}
+/* 전체 진료과목: 카드 테두리·배경 없이 한 줄 메뉴 (위아래 구분선만), 높이 44
+   글자 시작은 '증상으로 찾기' 버튼 글자와 같은 16px, 화살표는 버튼과 같은 12px 안쪽 (2026-12-03 도연: 왼쪽 끝에 붙던 것 되돌림) */
+html body #app .zh2-home .zh2-allcare{height:44px!important;min-height:44px!important;padding:0 var(--zh-chev-inset) 0 16px!important;border:0!important;border-top:1px solid var(--zh-line)!important;border-bottom:1px solid var(--zh-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;font-weight:500!important;color:var(--zh-text)!important}
 html body #app .zh2-home .zh2-allcare>span{font-size:15px!important;font-weight:500!important;color:var(--zh-text)!important}
 /* 증상으로 찾기 / 응급 진료: 같은 크기 2열, 높이 44 · 글자 15/500 (2026-12-03 도연: 48px·600은 뚱뚱해 보여 축소) */
 html body #app .zh2-home .zh2-section.zh2-duo{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:8px!important}
