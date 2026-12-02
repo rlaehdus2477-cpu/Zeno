@@ -1,4 +1,4 @@
-// '더 보기' 화면 정리(2026-12-03) 검증
+// '더 보기' 화면 정리(2026-12-03) 검증 — v3(토스형 텍스트 메뉴) 기준으로 갱신, 384×832(갤럭시 S25+) 추가
 // 320·360·390·430px × 비로그인·로그인·시연 모드(?demo=1): 배치·여백·글자 크기·하단 링크(터치·줄바꿈)·
 // 동물병원 방문 에티켓·모달 열기/닫기·복구 코드 발급·로그아웃·기존 모달 영향
 // 실행: node tests/more-page-ui.mjs  (playwright 필요, PLAYWRIGHT_REQUIRE_FROM으로 위치 지정 가능)
@@ -51,57 +51,80 @@ async function assertNoForbidden(page,sel,label,sharedFrame=false){
  assert.deepEqual(bad,{emoji:false,navy:[],grad:[],shadow:[]},label+' 이모지·네이비·그라데이션·그림자');
 }
 
-async function checkLayout(page,w,label){
- for(const s of ['.zeno-more-account','.zeno-more-about','.zeno-service-guide','h2'])
-  assert.equal(await page.locator('.zeno-more-page '+s).count(),0,label+' 제거: '+s);
- const box=await page.evaluate(()=>{const r=document.querySelector('.zeno-more-v2').getBoundingClientRect();return [Math.round(r.left),Math.round(innerWidth-r.right),document.documentElement.scrollWidth<=innerWidth]});
- assert.deepEqual(box,[16,16,true],label+' 좌우 여백 16·가로 넘침 없음');
- const gap=await page.evaluate(()=>getComputedStyle(document.querySelector('.zeno-more-v2')).rowGap);
- assert.equal(gap,'12px',label+' 그룹 간격');
- const type=await page.evaluate(()=>{const g=s=>getComputedStyle(document.querySelector(s));return [g('.zeno-more-group-copy strong').fontSize,g('.zeno-more-group-copy span').fontSize,g('.zeno-more-group-row').paddingLeft,g('.zeno-more-item').fontSize]});
- assert.deepEqual(type,['15px','13px','12px','15px'],label+' 글자 크기·카드 안 여백');
- // 그룹 카드: 잃어버린 아이 찾기 + 동물병원 방문 에티켓 (같은 카드 안)
- const rows=await page.$$eval('.zeno-more-group .zeno-more-group-row',rs=>rs.map(r=>r.dataset.action+'|'+r.innerText.replace(/\s+/g,' ').trim()));
- assert.deepEqual(rows,['lost-pet-open|잃어버린 아이 찾기 청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.','etiquette-open|동물병원 방문 에티켓 모두가 안전하고 편안한 진료 환경을 만들어요.'],label+' 그룹 카드');
- assert.equal(await page.locator('.zeno-more-group').count(),1,label+' 그룹 카드 1개');
- // 하단 링크
- const links=await page.$$eval('.zeno-more-link',bs=>bs.map(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect();return {t:b.textContent,fs:c.fontSize,h:r.height,right:r.right,bg:c.backgroundColor,bw:c.borderTopWidth,svg:b.querySelectorAll('svg,img').length,ws:c.whiteSpace}}));
+async function checkLayout(page,w,label,h=800){
+ for(const s of ['.zeno-more-account','.zeno-more-about','.zeno-service-guide','.mobile-logo','img','.zeno-more-list','.zeno-more-group'])
+  assert.equal(await page.locator('.zeno-more-v3 '+s).count(),0,label+' 제거: '+s);
+ assert.equal(await page.locator('main.content>.footer').count(),0,label+' 공통 푸터는 하단 안내 영역으로 이동');
+ const box=await page.evaluate(()=>{const r=document.querySelector('.zeno-more-v3').getBoundingClientRect();return [Math.round(r.left),Math.round(innerWidth-r.right),document.documentElement.scrollWidth<=innerWidth]});
+ assert.deepEqual(box,[20,20,true],label+' 좌우 여백 20·가로 넘침 없음');
+ // 헤더: '더 보기' 제목만, 22px SemiBold, 좌측 정렬, 하단 구분선 없음
+ const head=await page.evaluate(()=>{const h=document.querySelector('.zm-head'),t=h.querySelector('h1'),c=getComputedStyle(t),hc=getComputedStyle(h);return [h.innerText.trim(),c.fontSize,c.fontWeight,c.textAlign,hc.borderBottomWidth]});
+ assert.deepEqual(head,['더 보기','22px','600','left','0px'],label+' 헤더');
+ // 흰 배경
+ const bg=await page.evaluate(()=>[document.body,document.querySelector('.app'),document.querySelector('main.content')].map(x=>getComputedStyle(x).backgroundColor));
+ assert.deepEqual(bg,['rgb(255, 255, 255)','rgb(255, 255, 255)','rgb(255, 255, 255)'],label+' 순백 배경');
+ // ZENO PASS: 연한 블루 독립 영역, 기존 안내 문구, 화살표
+ const pass=await page.evaluate(()=>{const el=document.querySelector('.zm-pass'),c=getComputedStyle(el),r=el.getBoundingClientRect();return {t:el.innerText.replace(/\s+/g,' ').trim(),bg:c.backgroundColor,bw:c.borderTopWidth,h:r.height,svg:el.querySelectorAll('svg.zm-chevron').length,nav:el.dataset.nav}});
+ assert.equal(pass.t,'ZENO PASS 월 1,800원 · 시범 운영 기간 무료',label+' PASS 문구');
+ assert.equal(pass.bg,'rgb(237, 245, 255)');assert.equal(pass.bw,'0px');assert.equal(pass.svg,1);assert.equal(pass.nav,'pass');
+ assert.ok(pass.h>=44&&pass.h<=88,label+' PASS 높이 '+pass.h);
+ // 메뉴: 카드 없음, 제목 16 · 설명 13, 행 높이·화살표 위치 통일
+ const rows=await page.$$eval('.zm-group .zm-row',rs=>rs.map(r=>{const c=getComputedStyle(r),rr=r.getBoundingClientRect(),ch=r.querySelector('svg.zm-chevron').getBoundingClientRect();return {k:r.dataset.nav||r.dataset.action,t:r.innerText.replace(/\s+/g,' ').trim(),h:rr.height,bg:c.backgroundColor,bw:c.borderTopWidth,sh:c.boxShadow,tf:getComputedStyle(r.querySelector('strong')).fontSize,df:getComputedStyle(r.querySelector('.zm-copy>span')).fontSize,cr:Math.round(ch.right)}}));
+ assert.deepEqual(rows.map(r=>r.k+'|'+r.t),['bookings|내 예약 예약 요청과 병원 확인 상태를 볼 수 있어요.','lost-pet-open|잃어버린 아이 찾기 청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.','etiquette-open|동물병원 방문 에티켓 모두가 안전하고 편안한 진료 환경을 만들어요.'],label+' 메뉴');
+ for(const r of rows){assert.ok(r.h>=44,label+' 터치 '+r.h);assert.equal(r.bg,'rgba(0, 0, 0, 0)');assert.equal(r.bw,'0px');assert.equal(r.sh,'none');assert.equal(r.tf,'16px');assert.equal(r.df,'13px')}
+ assert.equal(new Set(rows.map(r=>r.cr)).size,1,label+' 화살표 위치 통일');
+ assert.equal(rows[0].cr,w-20,label+' 화살표 오른쪽 여백');
+ // 구분선은 그룹 사이에만
+ const lines=await page.evaluate(()=>[...document.querySelectorAll('.zeno-more-v3 *')].filter(x=>getComputedStyle(x).borderTopWidth!=='0px'||getComputedStyle(x).borderBottomWidth!=='0px').map(x=>x.className));
+ assert.deepEqual(lines,['zm-group','zm-giving','zm-foot'],label+' 구분선 위치');
+ // 보호소 건강검진 지원: 제목·설명 분리
+ const giving=await page.evaluate(()=>{const g=document.querySelector('.zm-giving');return [g.querySelector('h2').textContent,g.querySelector('p').textContent,getComputedStyle(g).backgroundColor]});
+ assert.deepEqual(giving,['보호소 건강검진 지원','유료 서비스 시작 후 매출의 3%를 보호소 동물 건강검진에 지원할 계획이에요.','rgba(0, 0, 0, 0)'],label+' 보호소 지원');
+ // 하단 링크·안내
+ const links=await page.$$eval('.zm-link',bs=>bs.map(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect();return {t:b.textContent,fs:c.fontSize,h:r.height,right:r.right,bg:c.backgroundColor,bw:c.borderTopWidth,svg:b.querySelectorAll('svg,img').length,lines:(()=>{const g=document.createRange();g.selectNodeContents(b);return new Set([...g.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.top))).size})()}}));
  for(const l of links){
-  assert.equal(l.fs,'12.5px',label+' 링크 글자');assert.ok(l.h>=44,label+' 터치 '+l.h);
+  assert.equal(l.fs,'13px',label+' 링크 글자');assert.ok(l.h>=44,label+' 터치 '+l.h);
   assert.equal(l.bg,'rgba(0, 0, 0, 0)');assert.equal(l.bw,'0px');assert.equal(l.svg,0,label+' 링크 아이콘 없음');
-  assert.ok(l.right<=w-16+0.5,label+' 링크 화면 안');
+  assert.ok(l.right<=w-20+0.5,label+' 링크 화면 안');assert.equal(l.lines,1,label+' 링크 한 줄');
  }
- const nav=await page.evaluate(()=>{const c=getComputedStyle(document.querySelector('.zeno-more-links'));return [c.backgroundColor,c.borderTopWidth,c.flexWrap,c.boxShadow]});
- assert.deepEqual(nav,['rgba(0, 0, 0, 0)','0px','wrap','none'],label+' 링크 영역 카드 없음·줄바꿈');
- // 링크 글자 줄 수: Range API로 실제 텍스트 줄(줄 상자 top 값 개수)을 셈 — 모두 1줄
- const lines=await page.$$eval('.zeno-more-link',bs=>bs.map(b=>{const r=document.createRange();r.selectNodeContents(b);const tops=new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.top)));return tops.size}));
- assert.ok(lines.length>0&&lines.every(n=>n===1),label+' 링크 텍스트 줄 수 '+lines.join(','));
- assert.ok(await page.$$eval('.zeno-more-link',bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1)),label+' 링크 글자 잘림 없음');
- await assertNoForbidden(page,'.zeno-more-v2',label);
- // 하단 링크까지 스크롤 없이 (하단 내비 위)
- const fits=await page.evaluate(()=>{const bar=document.querySelector('.mobilebar').getBoundingClientRect().top;return document.querySelector('.zeno-more-links').getBoundingClientRect().bottom<=bar});
- assert.ok(fits,label+' 스크롤 없이 하단 링크 보임');
+ const note=await page.evaluate(()=>{const n=document.querySelector('.zm-foot .zm-note'),c=getComputedStyle(n);return [n.textContent,c.textAlign,c.fontSize]});
+ assert.deepEqual(note,['병원 사정에 따라 정보가 변경될 수 있어요.','left','12px'],label+' 병원 정보 변경 안내');
+ // 4px 단위 여백
+ const spacing=await page.evaluate(()=>{const v=[];for(const el of document.querySelectorAll('.zeno-more-v3,.zeno-more-v3 *')){const c=getComputedStyle(el);for(const k of ['paddingTop','paddingBottom','paddingLeft','paddingRight','marginTop','marginBottom','columnGap'])if(c[k]&&c[k]!=='normal'){const n=parseFloat(c[k]);if(n%4!==0&&!(k==='marginTop'&&n===2))v.push(el.className+' '+k+' '+c[k])}}return v});
+ assert.deepEqual(spacing,[],label+' 4px 단위 여백');
+ await assertNoForbidden(page,'.zeno-more-v3',label);
+ if(h>=780){
+  const fits=await page.evaluate(()=>{const bar=document.querySelector('.mobilebar').getBoundingClientRect().top;return document.querySelector('.zm-note').getBoundingClientRect().bottom<=bar});
+  assert.ok(fits,label+' 스크롤 없이 하단 안내 보임');
+ }
  assert.equal(await page.locator('.mobilebar [aria-current="page"]').getAttribute('data-nav'),'more',label+' 하단 내비');
  return links.map(l=>l.t);
 }
 
-for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
+for(const [w,h] of [[320,640],[360,780],[384,832],[390,844],[430,932]]){
  // ── 비로그인
  {
   const {context,page,errors,api}=await open(w,h);
-  assert.deepEqual(await checkLayout(page,w,w+' 비로그인'),['서비스 안내','로그인']);
+  assert.deepEqual(await checkLayout(page,w,w+' 비로그인',h),['서비스 안내','로그인','이용약관','개인정보 처리방침']);
   await page.screenshot({path:`${shots}/more-guest-${w}.png`});
-  await page.click('.zeno-more-link[data-nav="login"]');
+  await page.click('.zm-link[data-nav="login"]');
   assert.equal(await page.evaluate(()=>state.page),'login','로그인 이동');
   await page.evaluate(()=>navTo('more'));
   // 서비스 안내 모달: 열기 → 닫기 버튼 / 배경 / 뒤로 가기
-  await page.click('.zeno-more-link[data-value="service"]');
+  await page.click('.zm-link[data-value="service"]');
   assert.ok((await page.locator('.modal').innerText()).includes('앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다.'),'서비스 안내 문구');
   await page.click('[data-action="close-modal"]');assert.equal(await page.evaluate(()=>state.modal),null,'닫기 버튼');
-  await page.click('.zeno-more-link[data-value="service"]');
+  await page.click('.zm-link[data-value="service"]');
   await assertNoForbidden(page,'.modal',w+' 서비스 안내 창',true);
   await page.mouse.click(w/2,10);assert.equal(await page.evaluate(()=>state.modal),null,'배경 눌러 닫기');
   assert.equal(await page.evaluate(()=>state.page),'more');
+  // 이용약관·개인정보 처리방침: 화면 안 안내 창
+  for(const [v,t] of [['terms','이용약관'],['privacy','개인정보 처리방침']]){
+   await page.click('.zm-link[data-value="'+v+'"]');
+   assert.equal(await page.evaluate(()=>state.modal?.type),'more-'+v);
+   assert.equal(await page.locator('.modal-head h2').textContent(),t);
+   await page.click('[data-action="close-modal"]');assert.equal(await page.evaluate(()=>state.modal),null);
+  }
   // 동물병원 방문 에티켓
   await page.click('[data-action="etiquette-open"]');
   assert.equal(await page.evaluate(()=>state.page),'etiquette');
@@ -126,7 +149,7 @@ for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
   // 다른 탭을 거쳐 돌아온 에티켓에서 앱 내 '‹ 더 보기' → 더 보기 (빈 화면·이탈 없음)
   await page.goBack();await page.waitForFunction(()=>state.page==='etiquette');
   await page.click('[data-action="etiquette-back"]');await page.waitForFunction(()=>state.page==='more');
-  assert.equal(await page.locator('.zeno-more-group').count(),1,'앱 내 뒤로: 더 보기 표시');
+  assert.equal(await page.locator('.zeno-more-v3 .zm-group').count(),2,'앱 내 뒤로: 더 보기 표시');
   // 주소로 바로 연 에티켓(더 보기 거치지 않음)에서 앱 내 뒤로 → 더 보기
   await page.evaluate(()=>navTo('etiquette'));
   await page.click('[data-action="etiquette-back"]');await page.waitForFunction(()=>state.page==='more');
@@ -146,9 +169,9 @@ for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
   }
   await page.evaluate(()=>navTo('more'));
   // 주요 메뉴
-  await page.click('.zeno-more-item[data-nav="pass"]');assert.equal(await page.evaluate(()=>state.page),'pass');
+  await page.click('.zm-pass[data-nav="pass"]');assert.equal(await page.evaluate(()=>state.page),'pass');
   await page.evaluate(()=>navTo('more'));
-  await page.click('.zeno-more-item[data-nav="bookings"]');assert.equal(await page.evaluate(()=>state.page),'bookings');
+  await page.click('.zm-group [data-nav="bookings"]');assert.equal(await page.evaluate(()=>state.page),'bookings');
   await page.evaluate(()=>navTo('more'));
   await page.click('[data-action="lost-pet-open"]');assert.equal(await page.evaluate(()=>state.page),'lost-pet');
   assert.deepEqual(api,[],'데이터 변경 API 호출 없음');
@@ -159,16 +182,16 @@ for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
  {
   const {context,page,errors,api}=await open(w,h);
   await page.evaluate(()=>{state.ownerToken='test-token';localStorage.setItem('zeno-owner-auth','x');render()});
-  assert.deepEqual(await checkLayout(page,w,w+' 로그인'),['서비스 안내','계정 관리']);
+  assert.deepEqual(await checkLayout(page,w,w+' 로그인',h),['서비스 안내','계정 관리','이용약관','개인정보 처리방침']);
   await page.screenshot({path:`${shots}/more-login-${w}.png`});
-  await page.click('.zeno-more-link[data-value="account"]');
+  await page.click('.zm-link[data-value="account"]');
   assert.equal(await page.evaluate(()=>state.modal?.type),'more-account');
   assert.deepEqual(await page.$$eval('.modal .zeno-more-sheet-row strong',s=>s.map(x=>x.textContent)),['복구 코드 발급','로그아웃']);
   await assertNoForbidden(page,'.modal',w+' 계정 관리 창',true);
   await page.screenshot({path:`${shots}/more-account-${w}.png`});
   await page.click('[data-action="close-modal"]');assert.equal(await page.evaluate(()=>state.modal),null,'계정 관리 닫기');
   // 복구 코드 발급: 기존 발급 창 그대로
-  await page.click('.zeno-more-link[data-value="account"]');
+  await page.click('.zm-link[data-value="account"]');
   await page.click('.modal [data-action="recovery-setup"]');
   assert.equal(await page.evaluate(()=>state.modal?.type),'recovery-setup');
   assert.equal(await page.locator('#recovery-issue-form input[name="currentPassword"]').count(),1,'현재 비밀번호 입력');
@@ -179,7 +202,7 @@ for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
   await page.click('[data-action="close-modal"]');
   assert.deepEqual(await page.evaluate(()=>[state.modal,state.recoveryCode]),[null,''],'복구 코드 창 닫으면 코드 지움');
   // 로그아웃
-  await page.click('.zeno-more-link[data-value="account"]');
+  await page.click('.zm-link[data-value="account"]');
   await page.click('.modal [data-action="owner-logout"]');
   assert.deepEqual(await page.evaluate(()=>({token:state.ownerToken,modal:state.modal,page:state.page,stored:localStorage.getItem('zeno-owner-auth')})),
    {token:'',modal:null,page:'home',stored:null},'로그아웃: 토큰·저장값 삭제, 창 닫힘, 홈');
@@ -192,7 +215,7 @@ for(const [w,h] of [[320,640],[360,780],[390,844],[430,932]]){
  {
   const {context,page,errors}=await open(w,h,'?demo=1');
   assert.equal(await page.evaluate(()=>ZENO_PREVIEW_MODE),true);
-  assert.deepEqual(await checkLayout(page,w,w+' 시연'),['서비스 안내']);
+  assert.deepEqual(await checkLayout(page,w,w+' 시연',h),['서비스 안내','이용약관','개인정보 처리방침']);
   await page.screenshot({path:`${shots}/more-demo-${w}.png`});
   await page.click('[data-action="etiquette-open"]');assert.equal(await page.evaluate(()=>state.page),'etiquette','시연 모드 에티켓');
   assert.deepEqual(errors,[],'페이지 오류');
