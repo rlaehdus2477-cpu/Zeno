@@ -3940,6 +3940,48 @@ html[data-theme="dark"] body #app main.content>.zh2-home~.footer,html.dark body 
 /* 어두운 화면: 기존 방식대로 로고에 흰 바탕을 둬 보이게 함 */
 html[data-theme="dark"] body #app .zh2-home .zh2-header .zeno-global-brand,html.dark body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-header .zeno-global-brand{height:32px!important;max-height:32px!important;max-width:112px!important;padding:4px 8px!important;box-sizing:border-box;background:#fff!important;border-radius:8px!important;mix-blend-mode:normal!important;filter:none!important}}
+/* 2026-12-03 보호자 홈 한 화면 정리: 로고(워드마크+읽히는 태그라인) · 검색 문구 순서 · 진료 중 카드 2개가 화면에 들어오게 · 진료과목 칩 → '전체 진료과목' 한 줄
+   · 응급 진료 연한 빨강 · 조건별 목록 구분선 · 회색 띠 대신 얇은 선 1개 · 여백 축소. 홈(.zh2-home) 안에서만 적용 */
+html body #app .zh2-home .zh2-header{height:54px!important;min-height:54px!important}
+html body #app .zh2-home .zh2-brand{display:flex;flex-direction:column;align-items:stretch;gap:1px;flex:0 0 116px;width:116px;margin:0;padding:0;line-height:0}
+html body #app .zh2-home .zh2-brand-mark{display:block;width:116px!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;object-fit:contain}
+html body #app .zh2-home .zh2-brand-tag{display:block;width:116px;height:auto;overflow:visible}
+html body #app .zh2-home .zh2-brand-tag text{fill:#33435f;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:36px;font-weight:600}
+html[data-theme="dark"] body #app .zh2-home .zh2-brand,html.dark body #app .zh2-home .zh2-brand{flex-basis:132px;width:132px;padding:5px 8px;box-sizing:border-box;background:#fff;border-radius:8px}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-brand{flex-basis:132px;width:132px;padding:5px 8px;box-sizing:border-box;background:#fff;border-radius:8px}}
+html body #app .zh2-home .zh2-search-wrap{margin-top:4px!important}
+/* 지금 진료 중인 병원 */
+html body #app .zh2-home .zh2-search-wrap+.zh2-section{margin-top:14px!important}
+html body #app .zh2-home .zeno-v10-open-section{padding-bottom:0!important}
+html body #app .zh2-home .zeno-v10-open-section::after,html body #app .zh2-home .zh2-pass::after{content:none!important;display:none!important}
+html body #app .zh2-home .zh2-head{min-height:24px}
+html body #app .zh2-home .zh2-rail{margin-top:8px!important}
+html body #app .zh2-home .zh2-hcard{flex:0 0 clamp(150px,calc((100vw - 48px)/2),220px)!important;width:clamp(150px,calc((100vw - 48px)/2),220px)!important}
+html body #app .zh2-home .zh2-hcard-main{height:64px!important;padding:8px 10px!important;gap:8px!important}
+html body #app .zh2-home .zh2-hcard-photo{flex:0 0 44px!important;width:44px!important;height:44px!important}
+/* 병원명: 한 줄에 다 들어가면 한 줄, 길면 '24시'·'동물' 앞뒤에서 두 줄로 나눠 끝까지 보여 줌. 그래도 넘치면 말줄임 */
+html body #app .zh2-home .zh2-hcard-name{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;max-height:32px!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all!important;overflow-wrap:anywhere!important;font-size:13px!important;line-height:16px!important;font-weight:600!important;letter-spacing:-.3px}
+html body #app .zh2-home .zh2-hcard-region{line-height:16px!important}
+/* 360px 등 좁은 화면: 카드 2개를 유지하면서 '동네 · 운영 시간'이 잘리지 않도록 사진·안쪽 여백만 조금 줄임 */
+@media(max-width:374px){html body #app .zh2-home .zh2-hcard-main{padding:8px!important;gap:6px!important}html body #app .zh2-home .zh2-hcard-photo{flex-basis:36px!important;width:36px!important;height:36px!important}html body #app .zh2-home .zh2-hcard-region{letter-spacing:-.4px}}
+html body #app .zh2-home .zh2-hcard-more{height:64px!important;flex-basis:120px!important;width:120px!important}
+/* 전체 진료과목 */
+html body #app .zh2-home .zh2-section.zh2-care{margin-top:12px!important;padding-top:0!important}
+html body #app .zh2-home .zh2-allcare{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0 12px 0 14px!important;margin:0!important;border:1px solid var(--h2-line)!important;border-radius:10px!important;background:var(--h2-bg)!important;color:var(--h2-text)!important;font-size:15px!important;font-weight:600!important;line-height:1.4!important;text-align:left!important}
+/* 증상으로 찾기·응급 진료 (크기 그대로) */
+html body #app .zh2-home .zh2-section.zh2-duo{margin-top:8px!important}
+html body #app .zh2-home .zh2-duo-item.is-emergency{background:var(--h2-danger-soft)!important;border-color:transparent!important}
+html body #app .zh2-home .zh2-duo-item.is-emergency .zh2-chev{color:var(--h2-danger)}
+/* ZENO PASS */
+html body #app .zh2-home .zh2-pass{margin:8px 0 0!important;padding:8px 14px!important}
+/* 조건별 병원 찾기: 위에 얇은 선 하나, 항목 사이 구분선 */
+html body #app .zh2-home .zh2-pass+.zh2-section{position:relative;margin-top:12px!important;padding-top:10px!important}
+html body #app .zh2-home .zh2-conditions::before{content:'';position:absolute;top:0;left:-20px;right:-20px;height:1px;background:var(--h2-line);pointer-events:none}
+@media(min-width:751px){html body #app .zh2-home .zh2-conditions::before{left:0;right:0}}
+html body #app .zh2-home .zh2-list{margin-top:2px!important}
+html body #app .zh2-home .zh2-row{height:40px!important;min-height:40px!important;font-size:15px!important;border-bottom:1px solid var(--h2-line)!important}
+html body #app .zh2-home .zh2-row:last-child{border-bottom:0!important}
+html body #app main.content>.zh2-home~.footer{margin-top:8px!important}
 </style>
 <style id="zeno-pets-layout-20261202">
 /* 2026-12-02 내 아이 탭: 헤더 → 내 예약 → 등록한 아이 → (건강 기록·저장한 병원) → 기록 관리 */
@@ -4706,6 +4748,8 @@ document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof H
  if(img.classList.contains('zeno-global-brand')){const t=document.createElement('span');t.className='zeno-global-brand zeno-brand-text';t.textContent='ZENO';img.replaceWith(t)}
 },true);
 function zenoBrandLogo(){return '<img class="zeno-global-brand" src="/brand-wordmark-v4.webp" alt="ZENO">';}
+/* 2026-12-03 보호자 홈 헤더 로고: 투명 원본(무손실)에서 잘라낸 워드마크 + 벡터 글자 태그라인(작은 화면에서도 읽히도록). 다른 화면 로고(zenoBrandLogo)는 그대로 */
+function zenoHomeBrand(){return '<span class="zh2-brand" role="img" aria-label="ZENO PET MEDICAL PLATFORM"><img class="zh2-brand-mark" src="/brand-wordmark-home-v5.webp" alt="" width="503" height="135" decoding="async"><svg class="zh2-brand-tag" viewBox="0 0 503 44" aria-hidden="true" focusable="false"><text x="251.5" y="34" text-anchor="middle" textLength="495" lengthAdjust="spacing">PET MEDICAL PLATFORM</text></svg></span>';}
 function topbar(title,sub){return '<div class="top zeno-owner-top"><div><div class="mobile-logo">'+zenoBrandLogo()+'</div><h1>'+e(title)+'</h1>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div></div>'}
 
 /* Lucide v0.456.0 (https://github.com/lucide-icons/lucide/tree/0.456.0/icons)
@@ -6364,7 +6408,7 @@ function zenoHomeOperatingRail(){
   const photoCls=img?(p.isLogo||p.fit==='contain'?' is-logo':''):' is-empty';
   return '<div class="zh2-hcard"><button type="button" class="zh2-hcard-main" data-action="details" data-id="'+e(h.id)+'">'
    +'<span class="zh2-hcard-photo'+photoCls+'">'+img+'</span>'
-   +'<span class="zh2-hcard-text"><strong class="zh2-hcard-name">'+e(h.name)+'</strong>'
+   +'<span class="zh2-hcard-text"><strong class="zh2-hcard-name" title="'+e(h.name)+'">'+zenoRailName(h.name)+'</strong>'
    +'<small class="zh2-hcard-region">'+(region?e(region)+' · ':'')+'<span class="zh2-hcard-info">'+e(info)+'</span></small></span></button></div>';
  }).join('');
  const more='<button type="button" class="zh2-hcard-more" data-action="show-all-hospitals" aria-label="전체 병원 목록으로 이동"><strong>더 많은 병원 찾기</strong><small>운영시간 미확인 병원도 살펴보기</small></button>';
@@ -6431,15 +6475,15 @@ function home(){
  ];
  // 2026-11-30: 특수동물은 홈 외에 들어갈 곳이 없어 다시 넣음. 고양이 친화 인증은 병원 찾기 필터(더 보기)에 있어 홈에서는 뺀 상태 유지
  return '<div class="zeno-home-v10 zh2-home">'
- +'<header class="zh2-header">'+zenoBrandLogo()
+ +'<header class="zh2-header">'+zenoHomeBrand()
  +'<div class="zh2-header-right"><button type="button" class="zh2-region" data-action="home-area-toggle" aria-haspopup="listbox" aria-expanded="'+state.homeAreaOpen+'" '+(state.homeAreaOpen?'aria-controls="zeno-v10-area-menu"':'')+'>'
  +'<span>'+e(state.homeArea)+'</span>'+zenoHomeSmallIcon('chevron')+'</button>'+areaMenu+'</div>'
  +'</header>'
- +'<section class="zh2-search-wrap"><form id="home-search-form" class="zh2-search" role="search"><label class="sr-only" for="home-hospital-search">증상, 병원명, 진료과목 검색</label>'
- +zenoNavIcon('search')+'<input id="home-hospital-search" name="homeQuery" type="search" autocomplete="off" placeholder="증상, 병원명, 진료과목 검색" value="'+e(state.query)+'"></form></section>'
+ +'<section class="zh2-search-wrap"><form id="home-search-form" class="zh2-search" role="search"><label class="sr-only" for="home-hospital-search">병원명, 증상, 진료과목 검색</label>'
+ +zenoNavIcon('search')+'<input id="home-hospital-search" name="homeQuery" type="search" autocomplete="off" placeholder="병원명, 증상, 진료과목 검색" value="'+e(state.query)+'"></form></section>'
  +zenoHomeOperatingRail()
- +'<section class="zh2-section zh2-care" aria-label="진료 분야로 찾기"><div class="zh2-head"><h2>진료과목</h2><button type="button" class="zh2-more" data-action="home-care-open" aria-haspopup="dialog" aria-expanded="'+state.homeCarePickerOpen+'">전체 보기'+chev+'</button></div>'
- +'<div class="zh2-care-grid">'+[['내과','내과'],['외과','외과'],['치과·구강','치과'],['안과','안과'],['피부·귀','피부과']].map(([value,label])=>'<button type="button" data-action="specialty" data-value="'+e(value)+'">'+e(label)+'</button>').join('')+'</div></section>'
+ // 2026-12-03: 홈 진료과목 칩(내과·외과·치과·안과·피부과)은 빼고 '전체 진료과목' 한 줄 버튼으로. 누르면 기존 진료과목 전체 선택창(home-care-open)이 열림. 선택창·specialty 처리는 그대로
+ +'<section class="zh2-section zh2-care" aria-label="진료 분야로 찾기"><button type="button" class="zh2-allcare" data-action="home-care-open" aria-haspopup="dialog" aria-expanded="'+state.homeCarePickerOpen+'"><span>전체 진료과목</span>'+chev+'</button></section>'
  +'<section class="zh2-section zh2-duo" aria-label="증상으로 찾기 및 응급 진료">'
  +'<button type="button" class="zh2-duo-item is-symptom" data-nav="symptoms"><span class="zh2-duo-copy"><strong>증상으로 찾기</strong></span>'+chev+'</button>'
  +'<button type="button" class="zh2-duo-item is-emergency" data-nav="emergency"><span class="zh2-duo-copy"><strong>응급 진료</strong></span>'+chev+'</button></section>'
