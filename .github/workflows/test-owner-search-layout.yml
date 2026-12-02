@@ -7,6 +7,8 @@ on:
       - 'tests/owner-home.mjs'
       - 'tests/soo-interview-ui.mjs'
       - 'tests/community-ui.mjs'
+      - 'tests/more-page-ui.mjs'
+      - 'tests/lost-pet-ui.mjs'
       - 'worker.js'
       - 'hospital.html'
       - '.github/workflows/test-owner-search-layout.yml'
@@ -93,6 +95,14 @@ jobs:
         env:
           SCREENSHOT_DIR: screenshots
         run: node tests/soo-interview-ui.mjs
+      - name: More page layout, etiquette, account sheet (320/360/390/430px, guest/login/demo)
+        env:
+          SCREENSHOT_DIR: screenshots
+        run: node tests/more-page-ui.mjs
+      - name: Lost pet guide from More page (360/390px)
+        env:
+          SCREENSHOT_DIR: screenshots
+        run: node tests/lost-pet-ui.mjs
       - name: Guardian community screens with two real users (local D1/DO/R2 only, 360/390px, keyboard)
         env:
           SCREENSHOT_DIR: screenshots
