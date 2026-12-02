@@ -1749,6 +1749,19 @@ html.dark .zeno-home-v10 .zeno-v10-brand-logo,html[data-theme="dark"] .zeno-home
  .zeno-more-page .zeno-more-account-primary{flex-wrap:wrap}
  .zeno-more-page .zeno-more-recovery-btn{width:100%}
 }
+/* 2026-12-02 잃어버린 아이 찾기: 기존 카드·버튼 스타일 재사용, 배치용 규칙만 추가 */
+.zeno-more-page .zeno-lost-entry-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.zeno-more-page .zeno-lost-entry-copy{flex:1 1 auto;min-width:0;display:block}
+.zeno-more-page .zeno-lost-entry-copy>span{display:block}
+.zeno-more-page .zeno-lost-step+.zeno-lost-step{margin-top:12px}
+.zeno-more-page .zeno-lost-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;margin-top:12px;text-decoration:none}
+.zeno-more-page .zeno-lost-btn.is-secondary{background:#fff;color:#2563eb;border-color:#cbd5e1}
+.zeno-more-page .zeno-lost-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;padding:8px 4px;border:0;background:transparent;color:#475569;font-size:13px;font-weight:650;cursor:pointer}
+.zeno-more-page .zeno-lost-source{margin:16px 0 0;color:#94a3b8;font-size:12px;line-height:1.5}
+/* 2026-12-02 'ZENO 소개' 카드 축소 (요청): 문구·구조는 그대로, 크기만 줄임 */
+.zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-card{padding:12px 14px!important}
+.zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-message{font-size:13.5px!important;line-height:1.5!important;margin:0 0 4px!important}
+.zeno-more-page .zeno-more-about:not(.zeno-lost-entry) .zeno-giving-detail{font-size:12px!important;line-height:1.5!important}
 </style><style id="zeno-service-guide-release">
 /* CHANGED */
 .zeno-service-guide{margin:24px 0;padding:12px 16px;border:1px solid #cbd3dc;border-radius:12px;color:#172b40;background:#fff}
@@ -4641,7 +4654,7 @@ async function loadHospital(draw=true){if(!state.hospitalToken)return;try{const 
 async function loadAdmin(draw=true){if(!state.adminToken)return;try{state.adminStats=await api('GET','/api/admin/stats',null,true);if(draw)render()}catch(err){toast(err.message);state.adminToken='';sessionStorage.removeItem('zeno-admin-token');if(draw)render()}}
 
 let zenoSearchScrollY=0,zenoNewSearch=false;
-const ZENO_PUBLIC_PAGES=['home','search','reservation-directory','emergency','prices','more','symptoms','community','pass','pets'];
+const ZENO_PUBLIC_PAGES=['home','search','reservation-directory','emergency','prices','more','symptoms','community','pass','lost-pet','pets'];
 const zenoCanViewPage=p=>APP_MODE!=='owner'||!!state.ownerToken||ZENO_PUBLIC_PAGES.includes(p);
 function navTo(p,fromHistory=false){
  if(APP_MODE==='hospital'&&p!=='hospital')return;
@@ -4726,7 +4739,7 @@ function nav(){
  const menu=APP_MODE==='hospital'?
  [['bookings','예약 관리'],['emergency','진료 상태'],['qa','문의 답변'],['more','병원 정보']]:
  [['home','홈'],['search','병원 찾기'],['community','보호자 커뮤니티'],['emergency','응급 진료'],['pets','내 아이'],['bookings','내 예약'],['pass','ZENO PASS'],/* CHANGED: unreleased points navigation hidden. */['prices','진료비 비교'],['more','더 보기']];
- const ownerSection=state.page==='reservation-directory'?'search':state.page;
+ const ownerSection=state.page==='reservation-directory'?'search':state.page==='lost-pet'?'more':state.page;
  const item=(m,mobile=false)=>APP_MODE==='hospital'?
  '<button class="'+(mobile?'':'navlink ')+(state.hTab===m[0]?'active':'')+'" data-action="h-tab" data-value="'+e(m[0])+'"><span class="ico">'+zenoNavIcon(m[0])+'</span><b>'+e(m[1])+'</b></button>':
  '<button class="'+(mobile?'':'navlink ')+(ownerSection===m[0]?'active':'')+'" data-nav="'+e(m[0])+'"'+(ownerSection===m[0]?' aria-current="page"':'')+'><span class="ico">'+zenoTabIcon(m[0])+'</span><b>'+e(mobile&&m[0]==='community'?'커뮤니티':m[1])+'</b></button>';
@@ -7459,6 +7472,40 @@ const ZENO_MORE_COPY=Object.freeze({
  headline:'ZENO의 성장이 보호소 아이들의 건강한 내일로 이어집니다.',
  description:'유료 서비스 시작 후 매출의 3%를 보호소 동물 건강검진에 지원할 계획입니다.'
 });
+/* 2026-12-02: 잃어버린 아이 찾기 — 외부 공식 경로 연결만. 제노는 실종 글·연락처를 저장하지 않습니다. */
+const ZENO_LOST_PET=Object.freeze({
+ title:'잃어버린 아이 찾기',
+ summary:'청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.',
+ shelterListUrl:'https://www.animal.go.kr/front/awtis/public/publicList.do',
+ reportUrl:'https://www.animal.go.kr',
+ centerTel:'0432012298',
+ centerTelLabel:'043-201-2298',
+ checked:'2026.12.02'
+});
+let zenoLostFromMore=false;
+function zenoLostPetPage(){
+ const L=ZENO_LOST_PET;
+ const step=(n,title,desc,action)=>'<section class="zeno-more-account-card zeno-lost-step" aria-label="'+e(title)+'">'
+  +'<div class="zeno-more-account-copy"><strong>'+n+'. '+e(title)+'</strong><p>'+e(desc)+'</p></div>'+action+'</section>';
+ const ext='target="_blank" rel="noopener noreferrer"';
+ return '<div class="zeno-more-page zeno-lost-page">'
+  +'<button type="button" class="zeno-lost-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">‹ 더 보기</button>'
+  +topbar(L.title,'')
+  +step(1,'보호 중인 동물 확인','국가동물보호정보시스템에서 충청북도 → 청주시를 선택하면 보호 중인 동물을 볼 수 있어요.',
+   '<a class="zeno-more-recovery-btn zeno-lost-btn" href="'+e(L.shelterListUrl)+'" '+ext+'>보호 중인 동물 보기</a>')
+  +step(2,'청주시 반려동물보호센터 문의','비슷한 아이가 있다면 방문 전에 전화로 먼저 확인해 주세요.',
+   '<a class="zeno-more-recovery-btn zeno-lost-btn is-secondary" href="tel:'+e(L.centerTel)+'">전화하기 '+e(L.centerTelLabel)+'</a>')
+  +step(3,'분실 신고',"국가동물보호정보시스템의 '반려동물 분실·구조'에서 분실 신고를 할 수 있어요. 동물등록이 된 아이라면 잃어버린 날부터 10일 이내에 변경신고가 필요해요.",
+   '<a class="zeno-more-recovery-btn zeno-lost-btn is-secondary" href="'+e(L.reportUrl)+'" '+ext+'>분실 신고하기</a>')
+  +'<p class="zeno-lost-source">공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></div>';
+}
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-action="lost-pet-open"],[data-action="lost-pet-back"]');
+ if(!el)return;
+ if(el.dataset.action==='lost-pet-open'){zenoLostFromMore=state.page==='more';navTo('lost-pet');return}
+ if(zenoLostFromMore&&history.state?.zenoPage==='lost-pet'){zenoLostFromMore=false;history.back();return}
+ zenoLostFromMore=false;navTo('more');
+});
 function morePage(){
  const items=[
   ['pass','ZENO PASS'],
@@ -7479,7 +7526,12 @@ function morePage(){
   +'<div class="zeno-giving-card"><p class="zeno-giving-message" data-zeno-copy="headline">'+e(ZENO_MORE_COPY.headline)+'</p>'
   +'<p class="zeno-giving-detail" data-zeno-copy="description">'+e(ZENO_MORE_COPY.description)+'</p>'
   +'</div></section>';
- return '<div class="zeno-more-page">'+topbar('더 보기','')+menu+account+about+'<details class="zeno-service-guide"><summary>서비스 안내</summary><p>병원 공개정보와 병원이 등록한 진료과·상태를 바탕으로 안내합니다. 앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다. 응급 증상은 병원에 직접 전화해 주세요.</p></details></div>'; /* CHANGED */
+ /* 2026-12-02: 잃어버린 아이 찾기 — 'ZENO 소개' 카드와 같은 카드 스타일 재사용 */
+ const lostPet='<section class="zeno-giving-section zeno-more-about zeno-lost-entry" aria-label="'+e(ZENO_LOST_PET.title)+'">'
+  +'<button type="button" class="zeno-giving-card zeno-lost-entry-card" data-action="lost-pet-open"><span class="zeno-lost-entry-copy">'
+  +'<span class="zeno-giving-message">'+e(ZENO_LOST_PET.title)+'</span>'
+  +'<span class="zeno-giving-detail">'+e(ZENO_LOST_PET.summary)+'</span></span>'+chevron+'</button></section>';
+ return '<div class="zeno-more-page">'+topbar('더 보기','')+menu+account+about+lostPet+'<details class="zeno-service-guide"><summary>서비스 안내</summary><p>병원 공개정보와 병원이 등록한 진료과·상태를 바탕으로 안내합니다. 앱에서 보낸 예약 요청은 병원이 확인하고 확정해야 완료됩니다. 응급 증상은 병원에 직접 전화해 주세요.</p></details></div>'; /* CHANGED */
 }
 // UX 2026-11-08 [7]: unified footer copy.
 /* CHANGED */
@@ -7595,7 +7647,7 @@ function authScreen(){
 /* 2026-12-02: 백그라운드 새로 그리기(비로그인 60초 refresh 등) 때 열려 있는 병원 상세의 본문 스크롤·탭 바 위치를 유지.
    같은 상세 모달(state.modal 동일 객체)일 때만 복원하므로 새 병원 열기·탭 전환(scrollTop=0)은 기존과 같음. */
 let zenoRenderedModal=null;
-function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
+function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='lost-pet'?zenoLostPetPage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
 
 /* Adjust the booking sheet to the Android keyboard's visual viewport, without altering other dialogs. */
 function zenoKeepBookingFieldVisible(dialog,input){
