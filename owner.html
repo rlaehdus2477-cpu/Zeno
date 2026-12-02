@@ -10538,8 +10538,9 @@ async function zcPickImage(file){
  zc.attach={id:null,preview:null};zcPaintBottom();
  try{
   let blob=await zcJpeg(file,1600,.82);
-  if(blob&&blob.size>1400000)blob=await zcJpeg(file,1200,.72);
-  if(!blob||blob.size>1400000)throw Error('사진 용량이 너무 커요. 다른 사진을 선택해 주세요.');
+  if(blob&&blob.size>900000)blob=await zcJpeg(file,1280,.75);
+  if(blob&&blob.size>900000)blob=await zcJpeg(file,1024,.7);
+  if(!blob||blob.size>950000)throw Error('사진 용량이 너무 커요. 다른 사진을 선택해 주세요.');
   if(token!==zc.openToken)return;
   zc.attach.preview=URL.createObjectURL(blob);zcPaintBottom();
   const d=await zcUpload('/api/community/rooms/'+encodeURIComponent(room)+'/images',blob);
