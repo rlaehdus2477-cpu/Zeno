@@ -1,0 +1,43 @@
+name: Diagnose production modal scroll (read-only)
+on:
+  push:
+    branches: [diag/modal-scroll-412]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.65.1 && npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright';
+          const base='https://zeno.rlaehdus2477.workers.dev';
+          const browser=await chromium.launch({headless:true});
+          const info=()=>{const m=document.querySelector('.zeno-hospital-detail'),s=m.querySelector('.zeno-detail-scroll'),cs=getComputedStyle(m),ss=getComputedStyle(s);
+            const kids=[...m.children].map(c=>{const r=c.getBoundingClientRect();return c.className.slice(0,40)+':'+Math.round(r.top)+'-'+Math.round(r.bottom)+' pos='+getComputedStyle(c).position});
+            return {vw:innerWidth,vh:innerHeight,outer:m.scrollTop,mSH:m.scrollHeight,mCH:m.clientHeight,mH:cs.height,mMax:cs.maxHeight,mOv:cs.overflowY,inner:s.scrollTop,sSH:s.scrollHeight,sCH:s.clientHeight,sOv:ss.overflowY,sFlex:ss.flex,active:document.activeElement?.className?.slice(0,40),kids}};
+          for(const fresh of [false,true]){
+            const page=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true,locale:'ko-KR',serviceWorkers:'block'});
+            await page.goto(base+'/owner?ui=diag'+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+            await page.waitForFunction(()=>typeof state==='object'&&typeof zenoCareDetail==='function'&&typeof HOSPITALS!=='undefined');
+            console.log('rev',await page.evaluate(()=>ZENO_OWNER_UI_REVISION));
+            await page.evaluate(async()=>{await zenoLoadPublicHospitalCare();});
+            for(const width of fresh?[412]:[320,360,390,412]){
+              await page.setViewportSize({width,height:800});
+              await page.evaluate(()=>{state.modal={type:'details',id:'naeum'};state.detailTab='services';render();});
+              await page.locator('.zeno-hospital-detail .zeno-detail-scroll').waitFor({state:'visible'});
+              await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...m.querySelectorAll('img')].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})})))});
+              console.log(fresh?'FRESH':'SEQ',width,'before',JSON.stringify(await page.evaluate(info)));
+              await page.locator('.zeno-detail-scroll').evaluate(async el=>{for(let i=0;i<20;i++){el.scrollTop=el.scrollHeight;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(el.scrollTop>=el.scrollHeight-el.clientHeight-1)break;}});
+              await page.waitForTimeout(500);
+              console.log(fresh?'FRESH':'SEQ',width,'after',JSON.stringify(await page.evaluate(info)));
+              if(!fresh){await page.locator('[data-value="hours"][data-action="detail-tab"]').click();await page.waitForTimeout(200);}
+            }
+            await page.close();
+          }
+          await browser.close();
+          NODE
