@@ -255,7 +255,7 @@ for(const width of [360,390,412,768,1024]){
   assert.deepEqual(m.weights,[],tag+' 지나치게 굵거나 큰 글씨');
   // 하단 탭 (모바일)
   if(width<=750){
-   assert.deepEqual(m.nav.map(n=>n.text),['홈','병원 찾기','Q&A','내 아이','더 보기'],tag+' 하단 탭 5개');
+   assert.deepEqual(m.nav.map(n=>n.text),['홈','병원 찾기','커뮤니티','내 아이','더 보기'],tag+' 하단 탭 5개');
    assert.ok(m.nav.every(n=>n.svg),tag+' 하단 탭 아이콘');
    assert.equal(m.nav[0].current,'page',tag+' 홈 선택 표시');
   }
@@ -337,7 +337,7 @@ for(const width of [360,390,412,768,1024]){
  await fresh();await page.fill('#home-hospital-search','내과');await page.press('#home-hospital-search','Enter');await page.waitForTimeout(150);
  s=await st();assert.equal(s.page,'search','검색 이동');nav.push('검색→'+s.page);
  // 하단 탭
- for(const [n,expect] of [['search','search'],['vetqa','vetqa'],['pets','pets'],['more','more'],['home','home']]){
+ for(const [n,expect] of [['search','search'],['community','community'],['pets','pets'],['more','more'],['home','home']]){
   const b=page.locator('.mobilebar button[data-nav="'+n+'"]');
   if(await b.count()){await b.first().click();await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>state.page),expect,'하단 탭 '+n);nav.push('탭 '+n);}
  }
