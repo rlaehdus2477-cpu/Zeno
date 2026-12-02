@@ -146,10 +146,10 @@ for(const width of [360,384,390,412,768,1024]){
   assert.equal(errors.length,0,tag+' 스크립트 오류 '+errors.join(' | '));
   assert.ok(m.overflow<=0,tag+' 가로 넘침 '+m.overflow+'px');
   assert.deepEqual(m.brokenImgs,[],tag+' 깨진 이미지');
-  // 2026-12-03 로고: 투명 원본에서 잘라낸 워드마크 + 'PET MEDICAL PLATFORM' 벡터 글자(워드마크 폭에 맞춤, 9px 이상)
+  // 2026-12-03 로고: 투명 원본에서 잘라낸 워드마크 + 'PET MEDICAL PLATFORM' 벡터 글자(로고 폭 92px, 워드마크 폭에 맞춤)
   assert.ok(m.header.logo&&m.header.logo.ok&&m.header.logo.src==='/brand-wordmark-home-v5.webp',tag+' 홈 로고 원본 '+JSON.stringify(m.header.logo));
   assert.equal(m.header.logo.tag,'PET MEDICAL PLATFORM',tag+' 로고 아래 PET MEDICAL PLATFORM');
-  assert.ok(m.header.logo.tagH>=9&&Math.abs(m.header.logo.tagW-m.header.logo.markW)<=6,tag+' 태그라인 읽히는 크기·폭 '+JSON.stringify(m.header.logo));
+  assert.ok(m.header.logo.tagH>=7.5&&m.header.logo.markW===92&&Math.abs(m.header.logo.tagW-m.header.logo.markW)<=6,tag+' 태그라인 읽히는 크기·폭 '+JSON.stringify(m.header.logo));
   assert.equal(m.header.logo.label,'ZENO PET MEDICAL PLATFORM',tag+' 로고 대체 텍스트');
   assert.equal(m.header.h,48,tag+' 헤더 높이 48px');
   assert.equal(m.header.region,'청주 전체',tag+' 헤더 지역');
