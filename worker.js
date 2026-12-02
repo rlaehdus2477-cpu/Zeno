@@ -1698,6 +1698,498 @@ zpRoute('DELETE',/^\/api\/receipts\/([a-zA-Z0-9-]{8,60})$/,async({request,env,db
  return json({ok:true});
 });
 /* <<< PASS-CORE */
+/* >>> COMMUNITY (2026-12-02)
+   보호자 커뮤니티: 실시간 그룹 대화방.
+   - 원본 데이터는 D1(community_* 테이블)에 저장합니다.
+   - 실시간 알림은 대화방마다 Durable Object(CommunityRoom) 1개가 WebSocket으로 "새 메시지 있음"만 알립니다.
+     메시지 본문은 항상 이 API(차단·권한 확인 포함)로만 읽습니다. DO 바인딩이 없으면 화면이 주기적으로 새로 확인합니다.
+   - 사진은 R2(COMMUNITY_MEDIA)에 저장합니다. 바인딩이 없으면 사진 기능만 꺼집니다.
+   - 대화방 목록은 비로그인도 볼 수 있고, 메시지 읽기·쓰기는 보호자 로그인이 필요합니다. */
+const CM_ROOMS=[
+ ['all','전체 보호자 소통방','반려동물 보호자 누구나 자유롭게 이야기하는 방','general',null,'',10],
+ ['cat','고양이 보호자방','고양이와 함께 사는 보호자들의 대화방','species',null,'',20],
+ ['dog','강아지 보호자방','강아지와 함께 사는 보호자들의 대화방','species',null,'',30],
+ ['exotic','특수동물 보호자방','토끼·햄스터·조류·파충류 등 특수동물 보호자 대화방','species',null,'',40],
+ ['health','건강·질환 정보 공유방','질환 관리와 투병 경험을 나누는 방','topic',null,'보호자 간 경험 공유 공간이며 수의사의 진단 및 진료를 대체하지 않습니다.',50],
+ ['food','사료·영양 정보 공유방','사료·간식·영양 관리 경험을 나누는 방','topic',null,'',60],
+ ['vet-review','동물병원 경험 공유방','동물병원 이용 경험을 나누는 방','topic',null,'특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.',70],
+ ['region-cheongju','청주 보호자 소통방','청주 지역 보호자들의 동네 대화방','region','cheongju','',100]
+];
+const CM_REPORT_REASONS=new Set(['spam','abuse','privacy','medical','other']);
+const CM_LIMITS={bodyMax:500,burstWindowMs:30e3,burstMax:5,windowMs:10*60e3,windowMax:30,dupWindowMs:2*60e3,imageMaxBytes:1500000,avatarMaxBytes:200000,imagePerHour:10,reportPerDay:20,autoHideReports:3,pageSize:50};
+let cmInit=null;
+function cmEnsure(db){
+ if(!cmInit){
+  const stmts=[
+   "CREATE TABLE IF NOT EXISTS community_rooms (id TEXT PRIMARY KEY,name TEXT NOT NULL,intro TEXT NOT NULL DEFAULT '',kind TEXT NOT NULL CHECK(kind IN ('general','species','topic','region')),region_code TEXT,notice TEXT NOT NULL DEFAULT '',sort_order INTEGER NOT NULL DEFAULT 100,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS community_profiles (owner_id TEXT PRIMARY KEY,public_id TEXT NOT NULL UNIQUE,nickname TEXT NOT NULL UNIQUE COLLATE NOCASE,avatar_key TEXT,muted_until TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS community_members (room_id TEXT NOT NULL,owner_id TEXT NOT NULL,joined_at TEXT NOT NULL,last_read_seq INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(room_id,owner_id))",
+   "CREATE INDEX IF NOT EXISTS community_members_owner ON community_members(owner_id)",
+   "CREATE TABLE IF NOT EXISTS community_messages (seq INTEGER PRIMARY KEY AUTOINCREMENT,room_id TEXT NOT NULL,owner_id TEXT NOT NULL,client_id TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',image_id TEXT,reply_to INTEGER,status TEXT NOT NULL DEFAULT 'visible' CHECK(status IN ('visible','deleted','hidden')),hidden_reason TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(owner_id,client_id))",
+   "CREATE INDEX IF NOT EXISTS community_messages_room ON community_messages(room_id,seq)",
+   "CREATE INDEX IF NOT EXISTS community_messages_owner ON community_messages(owner_id,created_at)",
+   "CREATE INDEX IF NOT EXISTS community_messages_changed ON community_messages(room_id,updated_at)",
+   "CREATE TABLE IF NOT EXISTS community_images (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,room_id TEXT NOT NULL,r2_key TEXT NOT NULL,bytes INTEGER NOT NULL,message_seq INTEGER,created_at TEXT NOT NULL)",
+   "CREATE INDEX IF NOT EXISTS community_images_owner ON community_images(owner_id,created_at)",
+   "CREATE TABLE IF NOT EXISTS community_blocks (owner_id TEXT NOT NULL,blocked_owner_id TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(owner_id,blocked_owner_id))",
+   "CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY,message_seq INTEGER NOT NULL,room_id TEXT NOT NULL,reporter_id TEXT NOT NULL,reported_owner_id TEXT NOT NULL,reason TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','hidden','dismissed')),created_at TEXT NOT NULL,handled_at TEXT,UNIQUE(message_seq,reporter_id))",
+   "CREATE INDEX IF NOT EXISTS community_reports_status ON community_reports(status,created_at)"
+  ].map(q=>db.prepare(q));
+  const t=now();
+  for(const r of CM_ROOMS)stmts.push(db.prepare('INSERT OR IGNORE INTO community_rooms(id,name,intro,kind,region_code,notice,sort_order,active,created_at) VALUES(?,?,?,?,?,?,?,1,?)').bind(...r,t));
+  cmInit=db.batch(stmts).catch(err=>{cmInit=null;throw err});
+ }
+ return cmInit;
+}
+
+/* ---------- 내용 검사 (광고·욕설·도배·개인정보) ---------- */
+const CM_PROFANITY=['씨발','시발','씨바','씨빨','ㅅㅂ','ㅆㅂ','병신','븅신','ㅂㅅ','좆','존나','졸라','지랄','ㅈㄹ','미친놈','미친년','미친새끼','닥쳐','엠창','느금','니애미','니미럴','썅','쌍년','창녀','fuck','shit','bitch'];
+const CM_IMPERSONATION=['관리자','운영자','운영진','제노','zeno','수의사','동물병원','admin'];
+function cmNormalize(s){return String(s||'').toLowerCase().replace(/[\s.\-_*~!@#^+=|/\\,·:;'"`()[\]{}<>?]+/g,'').replace(/시발점/g,'')}
+function cmCheckText(text){
+ const s=String(text||''),n=cmNormalize(s);
+ if(CM_PROFANITY.some(w=>n.includes(w)))return '욕설이나 비하 표현은 보낼 수 없어요.';
+ if(/(?:\+82[- ]?0?|0)1[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/.test(s)||/0\d{1,2}[\s.-]\d{3,4}[\s.-]\d{4}/.test(s)||/01[016789]\d{7,8}/.test(n))return '전화번호는 보낼 수 없어요. 개인정보 보호를 위해 지워 주세요.';
+ if(/[\w.+-]+@[\w-]+\.[\w.-]+/.test(s))return '이메일 주소는 보낼 수 없어요.';
+ if(/\d{6}\s*-\s*[1-4]\d{6}/.test(s))return '주민등록번호처럼 보이는 내용은 보낼 수 없어요.';
+ if(/\d{2,6}-\d{2,6}-\d{3,8}/.test(s)||/(계좌|입금)\s*[:：]?\s*\d{6,}/.test(s))return '계좌번호처럼 보이는 숫자는 보낼 수 없어요.';
+ if(/\d+\s*동\s*\d+\s*호/.test(s))return '상세 주소(동·호수)는 보낼 수 없어요.';
+ if(/https?:\/\/|www\.|open\.kakao|\b[a-z0-9-]{2,}\.(?:com|net|kr|co|io|me|ly|gg|shop|xyz|site|link|org|app|store)\b/i.test(s))return '링크는 보낼 수 없어요. 광고·피싱을 막기 위한 정책이에요.';
+ if(/오픈\s*(?:채팅|톡)|(?:카톡|카카오톡|텔레그램|텔레|라인)\s*(?:아이디|id|추가|주세요)|(?:디엠|dm)\s*(?:주세요|부탁)/i.test(s))return '외부 메신저 연락처 교환은 할 수 없어요.';
+ if(/(?:무료\s*)?분양\s*(?:합니다|해요|해드|가능|문의)|(?:판매|구매)\s*(?:합니다|문의)|할인\s*코드|쿠폰\s*코드|추천인\s*코드|부업|재택\s*알바|고수익|대출|카지노|토토|바카라|(?:코인|주식)\s*리딩/.test(s))return '광고·판매·홍보 글은 보낼 수 없어요.';
+ if(/(.)\1{29,}/u.test(s.replace(/\s/g,'')))return '같은 글자를 너무 많이 반복했어요.';
+ return '';
+}
+function cmCheckNickname(nick){
+ const s=String(nick||'').trim();
+ if(!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(s))return '닉네임은 한글·영문·숫자 2~12자로 정해 주세요.';
+ const n=cmNormalize(s);
+ if(CM_IMPERSONATION.some(w=>n.includes(w)))return '운영진이나 병원·수의사로 오해할 수 있는 닉네임은 쓸 수 없어요.';
+ if(CM_PROFANITY.some(w=>n.includes(w)))return '사용할 수 없는 닉네임이에요.';
+ return '';
+}
+
+/* ---------- 사진: JPEG만 받고 위치정보 등 메타데이터(APP1~APP15, 주석)를 제거합니다 ---------- */
+function cmSanitizeJpeg(buf){
+ const b=new Uint8Array(buf);
+ if(b.length<4||b[0]!==0xFF||b[1]!==0xD8)return null;
+ const out=[b.subarray(0,2)];let i=2,width=0,height=0,sawFrame=false;
+ while(i<b.length){
+  if(b[i]!==0xFF)return null;
+  let m=b[i+1];
+  if(m===0xFF){i++;continue}
+  if(m===0xD9)return null;
+  if(m>=0xD0&&m<=0xD7){out.push(b.subarray(i,i+2));i+=2;continue}
+  if(i+4>b.length)return null;
+  const len=(b[i+2]<<8)|b[i+3];
+  if(len<2||i+2+len>b.length)return null;
+  if(m===0xC0||m===0xC1||m===0xC2){if(len<7)return null;height=(b[i+5]<<8)|b[i+6];width=(b[i+7]<<8)|b[i+8];sawFrame=true}
+  const strip=(m>=0xE1&&m<=0xEF)||m===0xFE;
+  if(!strip)out.push(b.subarray(i,i+2+len));
+  if(m===0xDA){out.push(b.subarray(i+2+len));break}
+  i+=2+len;
+ }
+ if(!sawFrame||!width||!height||width>4096||height>4096)return null;
+ const total=out.reduce((n,p)=>n+p.length,0),res=new Uint8Array(total);let o=0;for(const p of out){res.set(p,o);o+=p.length}
+ if(res.length<4||res[res.length-2]!==0xFF||res[res.length-1]!==0xD9)return null;
+ return {bytes:res,width,height};
+}
+async function cmReadJpeg(request,max){
+ const type=String(request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+ assert(type==='image/jpeg','사진 형식을 확인할 수 없어요. 다시 선택해 주세요.',415);
+ const size=Number(request.headers.get('content-length')||0);
+ assert(size<=max,'사진 용량이 너무 커요.',413);
+ const buf=await request.arrayBuffer();
+ assert(buf.byteLength>0&&buf.byteLength<=max,'사진 용량이 너무 커요.',413);
+ const img=cmSanitizeJpeg(buf);
+ assert(img,'사진 파일을 읽을 수 없어요. 다른 사진을 선택해 주세요.',415);
+ return img;
+}
+
+/* ---------- 공통 ---------- */
+async function cmOptionalOwner(request,env){
+ if(!String(request.headers.get('Authorization')||'').startsWith('Bearer '))return null;
+ try{return await checkOwner(request,env)}catch{return null}
+}
+async function cmProfile(db,ownerId){return db.prepare('SELECT * FROM community_profiles WHERE owner_id=?').bind(ownerId).first()}
+async function cmRoom(db,id){
+ assert(/^[a-z0-9-]{2,40}$/.test(String(id||'')),'대화방을 찾을 수 없어요.',404);
+ const r=await db.prepare('SELECT * FROM community_rooms WHERE id=? AND active=1').bind(id).first();
+ assert(r,'대화방을 찾을 수 없어요.',404);return r;
+}
+const cmRoomOut=r=>({id:r.id,name:r.name,intro:r.intro,kind:r.kind,regionCode:r.region_code||null,notice:r.notice||''});
+function cmPreview(row){
+ if(!row)return null;
+ if(row.status==='deleted')return '삭제된 메시지입니다.';
+ if(row.status==='hidden')return '운영 정책에 따라 숨겨진 메시지입니다.';
+ const t=String(row.body||'').replace(/\s+/g,' ').trim();
+ return t?t.slice(0,60):(row.image_id?'사진':'');
+}
+function cmMessageOut(r,me){
+ const visible=r.status==='visible';
+ return {seq:r.seq,roomId:r.room_id,
+  author:{id:r.public_id,nickname:r.nickname,avatar:!!r.avatar_key,me:r.owner_id===me},
+  body:visible?r.body:'',image:visible&&!!r.image_id?r.image_id:null,status:r.status,
+  replyTo:r.reply_to?{seq:r.reply_to,nickname:r.r_nickname||'',preview:r.r_owner&&r.r_blocked?'차단한 사용자의 메시지입니다.':cmPreview(r.r_seq?{status:r.r_status,body:r.r_body,image_id:r.r_image}:{status:'deleted'})}:null,
+  createdAt:r.created_at};
+}
+const CM_MSG_SQL=`SELECT m.*,p.nickname,p.public_id,p.avatar_key,r.seq AS r_seq,r.status AS r_status,r.body AS r_body,r.image_id AS r_image,r.owner_id AS r_owner,rp.nickname AS r_nickname,
+ (SELECT 1 FROM community_blocks b WHERE b.owner_id=?1 AND b.blocked_owner_id=r.owner_id) AS r_blocked
+ FROM community_messages m JOIN community_profiles p ON p.owner_id=m.owner_id
+ LEFT JOIN community_messages r ON r.seq=m.reply_to AND r.room_id=m.room_id
+ LEFT JOIN community_profiles rp ON rp.owner_id=r.owner_id
+ WHERE m.room_id=?2 AND m.owner_id NOT IN (SELECT blocked_owner_id FROM community_blocks WHERE owner_id=?1)`;
+async function cmNotify(env,roomId,payload){
+ if(!env.COMMUNITY_ROOMS)return;
+ try{
+  const stub=env.COMMUNITY_ROOMS.get(env.COMMUNITY_ROOMS.idFromName(roomId));
+  await stub.fetch('https://community-room/notify',{method:'POST',body:JSON.stringify(payload)});
+ }catch(err){console.error('COMMUNITY NOTIFY',err&&err.message)}
+}
+async function cmRemoveImage(env,db,imageId){
+ if(!imageId)return;
+ const img=await db.prepare('SELECT r2_key FROM community_images WHERE id=?').bind(imageId).first();
+ if(img&&env.COMMUNITY_MEDIA){try{await env.COMMUNITY_MEDIA.delete(img.r2_key)}catch{}}
+ await db.prepare('DELETE FROM community_images WHERE id=?').bind(imageId).run();
+}
+function cmImageResponse(obj){
+ return new Response(obj.body,{headers:{'content-type':'image/jpeg','cache-control':'private, max-age=86400','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'"}});
+}
+async function cmTicketSecret(env){return 'community-ws|'+(env.SESSION_SECRET||'')}
+
+/* ---------- 라우팅 ---------- */
+async function communityDispatch(request,env,url,path,method){
+ if(!path.startsWith('/api/community/')&&!path.startsWith('/api/admin/community/'))return null;
+ const db=env.DB;await cmEnsure(db);
+ const body=async()=>{
+  const size=Number(request.headers.get('content-length')||0);assert(size<=8000,'요청이 너무 큽니다.',413);
+  const raw=await request.text();assert(new TextEncoder().encode(raw).length<=8000,'요청이 너무 큽니다.',413);
+  let d;try{d=raw?JSON.parse(raw):{}}catch{throw new HttpError('요청 형식이 올바르지 않습니다.')}
+  assert(d&&typeof d==='object'&&!Array.isArray(d),'요청 형식이 올바르지 않습니다.');return d;
+ };
+ let m;
+
+ /* 대화방 목록: 비로그인 공개. 로그인 시 참여 여부·읽지 않은 수를 함께 줍니다. */
+ if(path==='/api/community/rooms'&&method==='GET'){
+  const sess=await cmOptionalOwner(request,env),me=sess?.ownerId||'';
+  const rows=await db.prepare(`SELECT r.*,
+    (SELECT COUNT(*) FROM community_members x WHERE x.room_id=r.id) AS member_count,
+    (SELECT MAX(seq) FROM community_messages x WHERE x.room_id=r.id) AS last_seq
+    FROM community_rooms r WHERE r.active=1 ORDER BY r.sort_order,r.id`).all();
+  const rooms=rows.results||[];
+  const lastSeqs=rooms.map(r=>r.last_seq).filter(Boolean);
+  const last={};
+  if(lastSeqs.length){
+   const q=await db.prepare(`SELECT seq,room_id,owner_id,status,body,image_id,created_at FROM community_messages WHERE seq IN (${lastSeqs.map(()=>'?').join(',')})`).bind(...lastSeqs).all();
+   for(const r of q.results||[])last[r.room_id]=r;
+  }
+  let mine={},blocked=new Set();
+  if(me){
+   const mem=await db.prepare(`SELECT c.room_id,c.last_read_seq,
+     (SELECT COUNT(*) FROM community_messages x WHERE x.room_id=c.room_id AND x.seq>c.last_read_seq AND x.status='visible' AND x.owner_id<>c.owner_id
+       AND x.owner_id NOT IN (SELECT blocked_owner_id FROM community_blocks WHERE owner_id=c.owner_id)) AS unread
+     FROM community_members c WHERE c.owner_id=?`).bind(me).all();
+   for(const r of mem.results||[])mine[r.room_id]=r;
+   const bl=await db.prepare('SELECT blocked_owner_id FROM community_blocks WHERE owner_id=?').bind(me).all();
+   blocked=new Set((bl.results||[]).map(r=>r.blocked_owner_id));
+  }
+  return json({rooms:rooms.map(r=>{const l=last[r.id];return {...cmRoomOut(r),memberCount:Number(r.member_count||0),
+   lastMessage:l?{preview:blocked.has(l.owner_id)?'차단한 사용자의 메시지입니다.':cmPreview(l),at:l.created_at}:null,
+   joined:!!mine[r.id],unread:mine[r.id]?Number(mine[r.id].unread||0):0}}),
+   loggedIn:!!me,serverTime:now()});
+ }
+
+ /* 이 아래는 보호자 로그인 필요 */
+ if(path.startsWith('/api/community/')){
+  const sess=await checkOwner(request,env),me=sess.ownerId;
+
+  if(path==='/api/community/me'&&method==='GET'){
+   const p=await cmProfile(db,me);
+   const bl=await db.prepare('SELECT p.public_id,p.nickname FROM community_blocks b JOIN community_profiles p ON p.owner_id=b.blocked_owner_id WHERE b.owner_id=? ORDER BY b.created_at DESC').bind(me).all();
+   return json({profile:p?{id:p.public_id,nickname:p.nickname,avatar:!!p.avatar_key,mutedUntil:p.muted_until&&p.muted_until>now()?p.muted_until:null}:null,
+    blocked:(bl.results||[]).map(r=>({id:r.public_id,nickname:r.nickname})),
+    features:{images:!!env.COMMUNITY_MEDIA,realtime:!!env.COMMUNITY_ROOMS}});
+  }
+  if(path==='/api/community/profile'&&method==='PUT'){
+   const d=await body();const nickname=clean(d.nickname,20);
+   const bad=cmCheckNickname(nickname);assert(!bad,bad);
+   const p=await cmProfile(db,me),t=now();
+   const taken=await db.prepare('SELECT owner_id FROM community_profiles WHERE nickname=? COLLATE NOCASE').bind(nickname).first();
+   assert(!taken||taken.owner_id===me,'이미 다른 보호자가 쓰는 닉네임이에요.',409);
+   if(p){
+    if(p.nickname!==nickname)assert(Date.parse(p.updated_at)<Date.now()-864e5,'닉네임은 하루에 한 번만 바꿀 수 있어요.',429);
+    await db.prepare('UPDATE community_profiles SET nickname=?,updated_at=? WHERE owner_id=?').bind(nickname,t,me).run();
+   }else{
+    await db.prepare('INSERT INTO community_profiles(owner_id,public_id,nickname,created_at,updated_at) VALUES(?,?,?,?,?)').bind(me,'u'+b64(crypto.getRandomValues(new Uint8Array(9))),nickname,t,t).run();
+   }
+   const q=await cmProfile(db,me);
+   return json({profile:{id:q.public_id,nickname:q.nickname,avatar:!!q.avatar_key,mutedUntil:null}});
+  }
+  if(path==='/api/community/profile/avatar'&&(method==='PUT'||method==='DELETE')){
+   const p=await cmProfile(db,me);assert(p,'먼저 닉네임을 정해 주세요.',409);
+   if(method==='DELETE'){
+    if(p.avatar_key&&env.COMMUNITY_MEDIA){try{await env.COMMUNITY_MEDIA.delete(p.avatar_key)}catch{}}
+    await db.prepare('UPDATE community_profiles SET avatar_key=NULL WHERE owner_id=?').bind(me).run();
+    return json({ok:true});
+   }
+   assert(env.COMMUNITY_MEDIA,'사진 기능을 준비 중이에요.',503);
+   const img=await cmReadJpeg(request,CM_LIMITS.avatarMaxBytes);
+   assert(img.width<=1024&&img.height<=1024,'프로필 사진이 너무 커요.',413);
+   const key='avatars/'+p.public_id+'-'+crypto.randomUUID()+'.jpg';
+   await env.COMMUNITY_MEDIA.put(key,img.bytes,{httpMetadata:{contentType:'image/jpeg'}});
+   if(p.avatar_key){try{await env.COMMUNITY_MEDIA.delete(p.avatar_key)}catch{}}
+   await db.prepare('UPDATE community_profiles SET avatar_key=? WHERE owner_id=?').bind(key,me).run();
+   return json({ok:true});
+  }
+  if((m=path.match(/^\/api\/community\/avatars\/(u[A-Za-z0-9_-]{8,20})$/))&&method==='GET'){
+   const p=await db.prepare('SELECT avatar_key FROM community_profiles WHERE public_id=?').bind(m[1]).first();
+   assert(p&&p.avatar_key&&env.COMMUNITY_MEDIA,'사진이 없어요.',404);
+   const obj=await env.COMMUNITY_MEDIA.get(p.avatar_key);assert(obj,'사진이 없어요.',404);
+   return cmImageResponse(obj);
+  }
+
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/(join|leave)$/))&&method==='POST'){
+   const room=await cmRoom(db,m[1]);
+   if(m[2]==='join'){
+    assert(await cmProfile(db,me),'먼저 닉네임을 정해 주세요.',409);
+    const last=await db.prepare('SELECT MAX(seq) s FROM community_messages WHERE room_id=?').bind(room.id).first();
+    await db.prepare('INSERT INTO community_members(room_id,owner_id,joined_at,last_read_seq) VALUES(?,?,?,?) ON CONFLICT(room_id,owner_id) DO NOTHING').bind(room.id,me,now(),Number(last?.s||0)).run();
+   }else{
+    await db.prepare('DELETE FROM community_members WHERE room_id=? AND owner_id=?').bind(room.id,me).run();
+   }
+   const c=await db.prepare('SELECT COUNT(*) n FROM community_members WHERE room_id=?').bind(room.id).first();
+   await cmNotify(env,room.id,{type:'members'});
+   return json({joined:m[2]==='join',memberCount:Number(c.n||0)});
+  }
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/read$/))&&method==='POST'){
+   const room=await cmRoom(db,m[1]);const d=await body();const seq=Number(d.seq);
+   assert(Number.isInteger(seq)&&seq>=0,'요청 형식이 올바르지 않습니다.');
+   await db.prepare('UPDATE community_members SET last_read_seq=MAX(last_read_seq,MIN(?,(SELECT IFNULL(MAX(seq),0) FROM community_messages WHERE room_id=?))) WHERE room_id=? AND owner_id=?').bind(seq,room.id,room.id,me).run();
+   return json({ok:true});
+  }
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/messages$/))&&method==='GET'){
+   const room=await cmRoom(db,m[1]);
+   const after=url.searchParams.get('after'),before=url.searchParams.get('before'),since=clean(url.searchParams.get('since'),30);
+   let rows;
+   if(after!==null){
+    const a=Number(after);assert(Number.isInteger(a)&&a>=0,'요청 형식이 올바르지 않습니다.');
+    rows=(await db.prepare(CM_MSG_SQL+' AND m.seq>?3 ORDER BY m.seq LIMIT 100').bind(me,room.id,a).all()).results||[];
+   }else{
+    const b=before===null?Number.MAX_SAFE_INTEGER:Number(before);assert(Number.isInteger(b)&&b>0,'요청 형식이 올바르지 않습니다.');
+    rows=((await db.prepare(CM_MSG_SQL+' AND m.seq<?3 ORDER BY m.seq DESC LIMIT ?4').bind(me,room.id,b,CM_LIMITS.pageSize).all()).results||[]).reverse();
+   }
+   let changes=[];
+   if(since&&/^\d{4}-\d{2}-\d{2}T/.test(since)){
+    const c=await db.prepare("SELECT seq,status FROM community_messages WHERE room_id=? AND updated_at>? AND status<>'visible' LIMIT 200").bind(room.id,since).all();
+    changes=(c.results||[]).map(r=>({seq:r.seq,status:r.status}));
+   }
+   const mem=await db.prepare('SELECT last_read_seq FROM community_members WHERE room_id=? AND owner_id=?').bind(room.id,me).first();
+   const cnt=await db.prepare('SELECT COUNT(*) n FROM community_members WHERE room_id=?').bind(room.id).first();
+   return json({room:{...cmRoomOut(room),memberCount:Number(cnt.n||0)},joined:!!mem,lastReadSeq:mem?Number(mem.last_read_seq):null,
+    messages:rows.map(r=>cmMessageOut(r,me)),changes,hasMore:after===null&&rows.length===CM_LIMITS.pageSize,serverTime:now()});
+  }
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/messages$/))&&method==='POST'){
+   const room=await cmRoom(db,m[1]);const d=await body();
+   const p=await cmProfile(db,me);assert(p,'먼저 닉네임을 정해 주세요.',409);
+   assert(!(p.muted_until&&p.muted_until>now()),'운영 정책 위반으로 '+new Date(p.muted_until).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})+'까지 메시지를 보낼 수 없어요.',403);
+   const mem=await db.prepare('SELECT 1 FROM community_members WHERE room_id=? AND owner_id=?').bind(room.id,me).first();
+   assert(mem,'대화방에 참여한 뒤 메시지를 보낼 수 있어요.',403);
+   const text=String(d.body??'').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B-\u001F\u007F‪-‮⁦-⁩]/g,'').replace(/\n{4,}/g,'\n\n\n').trim();
+   const clientId=clean(d.clientId,40),imageId=d.imageId?clean(d.imageId,40):null,replyTo=d.replyTo==null?null:Number(d.replyTo);
+   assert(/^[A-Za-z0-9-]{8,40}$/.test(clientId),'요청 형식이 올바르지 않습니다.');
+   assert(text.length<=CM_LIMITS.bodyMax,'메시지는 '+CM_LIMITS.bodyMax+'자까지 보낼 수 있어요.');
+   assert(text.length>0||imageId,'메시지를 입력해 주세요.');
+   const existing=await db.prepare(CM_MSG_SQL+' AND m.owner_id=?1 AND m.client_id=?3').bind(me,room.id,clientId).first();
+   if(existing)return json({message:cmMessageOut(existing,me)},200);
+   if(text){const bad=cmCheckText(text);assert(!bad,bad,422)}
+   const t=Date.now();
+   const rate=await db.prepare('SELECT SUM(created_at>?) burst,COUNT(*) total,SUM(created_at>? AND body=? AND body<>\'\') dup FROM community_messages WHERE owner_id=? AND created_at>?')
+    .bind(new Date(t-CM_LIMITS.burstWindowMs).toISOString(),new Date(t-CM_LIMITS.dupWindowMs).toISOString(),text,me,new Date(t-CM_LIMITS.windowMs).toISOString()).first();
+   assert(Number(rate?.burst||0)<CM_LIMITS.burstMax,'메시지를 너무 빠르게 보내고 있어요. 잠시 후 다시 보내 주세요.',429);
+   assert(Number(rate?.total||0)<CM_LIMITS.windowMax,'짧은 시간에 메시지를 너무 많이 보냈어요. 10분 뒤에 다시 보내 주세요.',429);
+   assert(!Number(rate?.dup||0),'같은 내용을 반복해서 보낼 수 없어요.',429);
+   if(replyTo!==null){
+    assert(Number.isInteger(replyTo)&&replyTo>0,'답장할 메시지를 찾을 수 없어요.');
+    const r=await db.prepare("SELECT 1 FROM community_messages WHERE seq=? AND room_id=? AND status='visible'").bind(replyTo,room.id).first();
+    assert(r,'답장할 메시지를 찾을 수 없어요.',404);
+   }
+   if(imageId){
+    const img=await db.prepare('SELECT * FROM community_images WHERE id=?').bind(imageId).first();
+    assert(img&&img.owner_id===me&&img.room_id===room.id&&img.message_seq==null,'첨부한 사진을 찾을 수 없어요. 다시 선택해 주세요.',404);
+   }
+   const ts=now();
+   const ins=await db.prepare('INSERT INTO community_messages(room_id,owner_id,client_id,body,image_id,reply_to,status,created_at,updated_at) VALUES(?,?,?,?,?,?,\'visible\',?,?) ON CONFLICT(owner_id,client_id) DO NOTHING RETURNING seq')
+    .bind(room.id,me,clientId,text,imageId,replyTo,ts,ts).first();
+   const seq=ins?.seq;
+   if(seq){
+    const ops=[db.prepare('UPDATE community_members SET last_read_seq=MAX(last_read_seq,?) WHERE room_id=? AND owner_id=?').bind(seq,room.id,me)];
+    if(imageId)ops.push(db.prepare('UPDATE community_images SET message_seq=? WHERE id=? AND owner_id=?').bind(seq,imageId,me));
+    await db.batch(ops);
+    await cmNotify(env,room.id,{type:'message',seq});
+   }
+   const row=await db.prepare(CM_MSG_SQL+' AND m.owner_id=?1 AND m.client_id=?3').bind(me,room.id,clientId).first();
+   return json({message:cmMessageOut(row,me)},seq?201:200);
+  }
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/images$/))&&method==='POST'){
+   const room=await cmRoom(db,m[1]);
+   assert(env.COMMUNITY_MEDIA,'사진 기능을 준비 중이에요.',503);
+   const p=await cmProfile(db,me);assert(p,'먼저 닉네임을 정해 주세요.',409);
+   assert(!(p.muted_until&&p.muted_until>now()),'운영 정책 위반으로 지금은 사진을 보낼 수 없어요.',403);
+   const mem=await db.prepare('SELECT 1 FROM community_members WHERE room_id=? AND owner_id=?').bind(room.id,me).first();
+   assert(mem,'대화방에 참여한 뒤 사진을 보낼 수 있어요.',403);
+   const recent=await db.prepare('SELECT COUNT(*) n FROM community_images WHERE owner_id=? AND created_at>?').bind(me,new Date(Date.now()-3600e3).toISOString()).first();
+   assert(Number(recent?.n||0)<CM_LIMITS.imagePerHour,'사진은 1시간에 '+CM_LIMITS.imagePerHour+'장까지 보낼 수 있어요.',429);
+   const img=await cmReadJpeg(request,CM_LIMITS.imageMaxBytes);
+   const id=crypto.randomUUID(),key='rooms/'+room.id+'/'+id+'.jpg';
+   await env.COMMUNITY_MEDIA.put(key,img.bytes,{httpMetadata:{contentType:'image/jpeg'}});
+   await db.prepare('INSERT INTO community_images(id,owner_id,room_id,r2_key,bytes,created_at) VALUES(?,?,?,?,?,?)').bind(id,me,room.id,key,img.bytes.length,now()).run();
+   return json({imageId:id},201);
+  }
+  if((m=path.match(/^\/api\/community\/images\/([0-9a-f-]{36})$/))&&method==='GET'){
+   const img=await db.prepare(`SELECT i.*,m.status,m.owner_id AS author FROM community_images i LEFT JOIN community_messages m ON m.seq=i.message_seq WHERE i.id=?`).bind(m[1]).first();
+   assert(img&&env.COMMUNITY_MEDIA,'사진을 찾을 수 없어요.',404);
+   const ok=img.message_seq==null?img.owner_id===me:img.status==='visible';
+   assert(ok,'사진을 찾을 수 없어요.',404);
+   if(img.message_seq!=null){
+    const blocked=await db.prepare('SELECT 1 FROM community_blocks WHERE owner_id=? AND blocked_owner_id=?').bind(me,img.author).first();
+    assert(!blocked,'사진을 찾을 수 없어요.',404);
+   }
+   const obj=await env.COMMUNITY_MEDIA.get(img.r2_key);assert(obj,'사진을 찾을 수 없어요.',404);
+   return cmImageResponse(obj);
+  }
+  if((m=path.match(/^\/api\/community\/messages\/(\d{1,15})$/))&&method==='DELETE'){
+   const seq=Number(m[1]);
+   const row=await db.prepare('SELECT * FROM community_messages WHERE seq=?').bind(seq).first();
+   assert(row&&row.owner_id===me,'메시지를 찾을 수 없어요.',404);
+   if(row.status!=='deleted'){
+    await db.prepare("UPDATE community_messages SET status='deleted',body='',image_id=NULL,updated_at=? WHERE seq=? AND owner_id=?").bind(now(),seq,me).run();
+    await cmRemoveImage(env,db,row.image_id);
+    await cmNotify(env,row.room_id,{type:'change',seq});
+   }
+   return json({ok:true});
+  }
+  if((m=path.match(/^\/api\/community\/messages\/(\d{1,15})\/report$/))&&method==='POST'){
+   const seq=Number(m[1]);const d=await body();
+   const reason=clean(d.reason,20),detail=clean(d.detail,300);
+   assert(CM_REPORT_REASONS.has(reason),'신고 사유를 골라 주세요.');
+   const row=await db.prepare('SELECT * FROM community_messages WHERE seq=?').bind(seq).first();
+   assert(row&&row.status!=='deleted','메시지를 찾을 수 없어요.',404);
+   assert(row.owner_id!==me,'내 메시지는 신고할 수 없어요.');
+   const today=await db.prepare('SELECT COUNT(*) n FROM community_reports WHERE reporter_id=? AND created_at>?').bind(me,new Date(Date.now()-864e5).toISOString()).first();
+   assert(Number(today?.n||0)<CM_LIMITS.reportPerDay,'오늘은 더 이상 신고할 수 없어요. 내일 다시 시도해 주세요.',429);
+   const ins=await db.prepare('INSERT INTO community_reports(id,message_seq,room_id,reporter_id,reported_owner_id,reason,detail,status,created_at) VALUES(?,?,?,?,?,?,?,\'open\',?) ON CONFLICT(message_seq,reporter_id) DO NOTHING').bind(crypto.randomUUID(),seq,row.room_id,me,row.owner_id,reason,detail,now()).run();
+   assert(ins.meta.changes,'이미 신고한 메시지예요.',409);
+   const n=await db.prepare("SELECT COUNT(*) n FROM community_reports WHERE message_seq=? AND status='open'").bind(seq).first();
+   let hidden=false;
+   if(row.status==='visible'&&Number(n?.n||0)>=CM_LIMITS.autoHideReports){
+    await db.prepare("UPDATE community_messages SET status='hidden',hidden_reason='reports',updated_at=? WHERE seq=? AND status='visible'").bind(now(),seq).run();
+    hidden=true;await cmNotify(env,row.room_id,{type:'change',seq});
+   }
+   return json({ok:true,hidden},201);
+  }
+  if(path==='/api/community/blocks'&&method==='POST'){
+   const d=await body();const pid=clean(d.userId,24);
+   const target=await db.prepare('SELECT owner_id FROM community_profiles WHERE public_id=?').bind(pid).first();
+   assert(target,'사용자를 찾을 수 없어요.',404);assert(target.owner_id!==me,'나 자신은 차단할 수 없어요.');
+   const c=await db.prepare('SELECT COUNT(*) n FROM community_blocks WHERE owner_id=?').bind(me).first();
+   assert(Number(c?.n||0)<500,'더 이상 차단할 수 없어요.');
+   await db.prepare('INSERT INTO community_blocks(owner_id,blocked_owner_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(me,target.owner_id,now()).run();
+   return json({ok:true},201);
+  }
+  if((m=path.match(/^\/api\/community\/blocks\/(u[A-Za-z0-9_-]{8,20})$/))&&method==='DELETE'){
+   const target=await db.prepare('SELECT owner_id FROM community_profiles WHERE public_id=?').bind(m[1]).first();
+   if(target)await db.prepare('DELETE FROM community_blocks WHERE owner_id=? AND blocked_owner_id=?').bind(me,target.owner_id).run();
+   return json({ok:true});
+  }
+  /* 실시간 연결: 브라우저 WebSocket은 헤더를 못 붙이므로 60초짜리 입장권을 먼저 받습니다. */
+  if((m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/ws-ticket$/))&&method==='POST'){
+   const room=await cmRoom(db,m[1]);
+   assert(env.COMMUNITY_ROOMS,'실시간 연결을 준비 중이에요.',503);
+   return json({ticket:await sign({role:'community-ws',ownerId:me,roomId:room.id,exp:Date.now()+60e3},await cmTicketSecret(env))});
+  }
+ }
+ /* 관리자: 신고 확인·숨김 처리·일시 이용 제한 */
+ if(path.startsWith('/api/admin/community/')){
+  await checkAdmin(request,env);
+  if(path==='/api/admin/community/reports'&&method==='GET'){
+   const status=['open','hidden','dismissed'].includes(url.searchParams.get('status'))?url.searchParams.get('status'):'open';
+   const rows=await db.prepare(`SELECT r.message_seq,MIN(r.created_at) first_at,COUNT(*) reports,GROUP_CONCAT(r.reason) reasons,GROUP_CONCAT(NULLIF(r.detail,''),' / ') details,
+     m.room_id,m.body,m.image_id,m.status,m.hidden_reason,m.created_at,p.nickname,p.public_id,p.muted_until,c.name AS room_name
+     FROM community_reports r JOIN community_messages m ON m.seq=r.message_seq JOIN community_profiles p ON p.owner_id=m.owner_id LEFT JOIN community_rooms c ON c.id=m.room_id
+     WHERE r.status=? GROUP BY r.message_seq ORDER BY first_at DESC LIMIT 100`).bind(status).all();
+   return json({reports:(rows.results||[]).map(r=>({seq:r.message_seq,room:r.room_name||r.room_id,body:r.body,hasImage:!!r.image_id,status:r.status,hiddenReason:r.hidden_reason,
+    createdAt:r.created_at,firstReportAt:r.first_at,reports:Number(r.reports),reasons:String(r.reasons||'').split(','),details:r.details||'',
+    author:{id:r.public_id,nickname:r.nickname,mutedUntil:r.muted_until&&r.muted_until>now()?r.muted_until:null}}))});
+  }
+  if((m=path.match(/^\/api\/admin\/community\/messages\/(\d{1,15})$/))&&method==='PATCH'){
+   const seq=Number(m[1]);const d=await body();
+   const row=await db.prepare('SELECT * FROM community_messages WHERE seq=?').bind(seq).first();
+   assert(row,'메시지를 찾을 수 없어요.',404);
+   const action=clean(d.action,10),t=now();
+   assert(['hide','restore','dismiss'].includes(action),'처리 방법을 골라 주세요.');
+   if(action==='hide'){
+    if(row.status==='visible'||row.hidden_reason==='reports')await db.prepare("UPDATE community_messages SET status='hidden',hidden_reason='admin',updated_at=? WHERE seq=? AND status<>'deleted'").bind(t,seq).run();
+    await db.prepare("UPDATE community_reports SET status='hidden',handled_at=? WHERE message_seq=? AND status='open'").bind(t,seq).run();
+   }else{
+    if(row.status==='hidden')await db.prepare("UPDATE community_messages SET status='visible',hidden_reason=NULL,updated_at=? WHERE seq=?").bind(t,seq).run();
+    await db.prepare("UPDATE community_reports SET status='dismissed',handled_at=? WHERE message_seq=? AND status IN ('open','hidden')").bind(t,seq).run();
+   }
+   await cmNotify(env,row.room_id,{type:'change',seq});
+   return json({ok:true});
+  }
+  if((m=path.match(/^\/api\/admin\/community\/users\/(u[A-Za-z0-9_-]{8,20})\/mute$/))&&method==='POST'){
+   const d=await body();const hours=Number(d.hours);
+   assert([0,24,72,168,720].includes(hours),'제한 기간을 골라 주세요.');
+   const until=hours?new Date(Date.now()+hours*3600e3).toISOString():null;
+   const r=await db.prepare('UPDATE community_profiles SET muted_until=? WHERE public_id=?').bind(until,m[1]).run();
+   assert(r.meta.changes,'사용자를 찾을 수 없어요.',404);
+   return json({ok:true,mutedUntil:until});
+  }
+ }
+ return null;
+}
+
+/* WebSocket 업그레이드: 입장권 확인 뒤 해당 대화방 Durable Object로 넘깁니다. */
+async function communityWebSocket(request,env,path,url){
+ const m=path.match(/^\/api\/community\/rooms\/([a-z0-9-]{2,40})\/ws$/);
+ if(!m)return null;
+ if(request.headers.get('Upgrade')!=='websocket')return fail('WebSocket 연결이 필요합니다.',426);
+ if(!env.COMMUNITY_ROOMS)return fail('실시간 연결을 준비 중이에요.',503);
+ const t=await verify('Bearer '+String(url.searchParams.get('ticket')||''),await cmTicketSecret(env));
+ if(!t||t.role!=='community-ws'||t.roomId!==m[1]||!(t.exp>Date.now()))return fail('실시간 연결 권한이 만료되었어요.',401);
+ const stub=env.COMMUNITY_ROOMS.get(env.COMMUNITY_ROOMS.idFromName(m[1]));
+ return stub.fetch(new Request('https://community-room/connect',request));
+}
+
+/* 대화방 1개 = Durable Object 1개. 연결 유지·알림 전달만 하고 메시지를 저장하지 않습니다.
+   Hibernation API를 써서 대화가 없을 때는 실행 시간이 과금되지 않습니다. */
+export class CommunityRoom{
+ constructor(ctx,env){
+  this.ctx=ctx;this.env=env;
+  try{this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'))}catch{}
+ }
+ async fetch(request){
+  const url=new URL(request.url);
+  if(url.pathname==='/connect'){
+   if(request.headers.get('Upgrade')!=='websocket')return new Response('expected websocket',{status:426});
+   if(this.ctx.getWebSockets().length>=2000)return new Response('room full',{status:503});
+   const pair=new WebSocketPair(),[client,server]=Object.values(pair);
+   this.ctx.acceptWebSocket(server);
+   return new Response(null,{status:101,webSocket:client});
+  }
+  if(url.pathname==='/notify'&&request.method==='POST'){
+   const msg=await request.text();
+   for(const ws of this.ctx.getWebSockets()){try{ws.send(msg)}catch{}}
+   return new Response('ok');
+  }
+  return new Response('not found',{status:404});
+ }
+ async webSocketMessage(ws,message){/* 클라이언트는 알림만 받습니다. ping은 자동 응답됩니다. */}
+ async webSocketClose(ws,code){try{ws.close(code===1005?1000:code,'bye')}catch{}}
+ async webSocketError(ws){try{ws.close(1011,'error')}catch{}}
+}
+/* <<< COMMUNITY */
+
 async function handler(request,env){const url=new URL(request.url),path=url.pathname,method=request.method;
 if(path==='/api/public/emergency-hospitals'&&method==='GET')return json(zenoPublicEmergencyDirectory());
 const feedImage=path.match(/^\/images\/feeds\/([a-z0-9-]+\.webp)$/);
@@ -1733,6 +2225,7 @@ if(path==='/icon-512.png')return new Response(Uint8Array.from(atob(ICON512),c=>c
 if(path==='/api/ui-version'&&method==='GET')return json({owner:OWNER_UI_REVISION,hospital:HOSPITAL_UI_REVISION});
 if(!path.startsWith('/api/'))return new Response('Not found',{status:404});
 if(!env.DB)return fail('D1 데이터베이스 연결이 필요합니다. SETUP.md를 확인하세요.',503);
+{const cmWs=await communityWebSocket(request,env,path,url);if(cmWs)return cmWs;const cmRes=await communityDispatch(request,env,url,path,method);if(cmRes)return cmRes;}
 const db=env.DB;let data={};if(['POST','PATCH','PUT'].includes(method)){
  const maxBody=method==='PUT'&&/^\/api\/pet-photos\/[a-zA-Z0-9_-]{1,90}$/.test(path)?90000:(method==='POST'&&path==='/api/pass/receipts/photo'?1400000:18000);
  const size=Number(request.headers.get('content-length')||0);
