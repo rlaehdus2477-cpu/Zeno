@@ -209,7 +209,7 @@ for(const width of [360,384,390,412,430,768,1024]){
   // 증상·응급
   assert.deepEqual(m.duo.map(d=>[d.title,d.desc]),[['증상으로 찾기',0],['응급 진료',0]],tag+' 증상·응급 문구(보조 문구 없음)');
   assert.ok(Math.abs(m.duo[0].w-m.duo[1].w)<=1&&Math.abs(m.duo[0].top-m.duo[1].top)<=1,tag+' 증상·응급 2열 같은 크기');
-  assert.ok(m.duo.every(d=>Math.round(d.h)===48),tag+' 증상·응급 높이 48');
+  assert.ok(m.duo.every(d=>Math.round(d.h)===44),tag+' 증상·응급 높이 44');
   assert.ok(m.duo.every(d=>d.svgs===1&&d.chev===1&&d.chevRight>=Math.round(d.right)-18),tag+' 오른쪽 작은 화살표만');
   { const [r,g,b]=rgb255(m.duo[1].titleColor); assert.ok(r>g+40&&r>b+40,tag+' 응급 글씨 붉은색'); }
   if(scheme==='light'){
