@@ -54,11 +54,17 @@ jobs:
                 return {head:rect('.modal-head'),tabs:rect('.zeno-detail-tabs'),body:rect('.zeno-detail-scroll'),actions:rect('.zeno-detail-actions'),scroll:s.scrollTop,max:s.scrollHeight-s.clientHeight,outer:m.scrollTop};
               });
               await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+              const snap=()=>page.evaluate(()=>{const s=document.querySelector('.zeno-hospital-detail .zeno-detail-scroll');const out=[];const walk=(el,d)=>{for(const c of el.children){if(c.hidden)continue;out.push(' '.repeat(d)+c.tagName+'.'+String(c.className).slice(0,40)+'='+Math.round(c.getBoundingClientRect().height));if(d<2)walk(c,d+1)}};walk(s,0);return out});
+              
+              await page.evaluate(()=>{window.__renders=0;const o=window.render;if(o&&!o.__w){window.render=function(){window.__renders++;return o.apply(this,arguments)};window.render.__w=1}});
+              const snapA=await snap();
               const a=await measure();
               assert.ok(a.max>0,'No scroll range '+width);
               await page.locator('.zeno-detail-scroll').evaluate(async el=>{/* 사진 로딩 등으로 높이가 바뀌면 끝까지 다시 내림 (최대 2초) */for(let i=0;i<20;i++){el.scrollTop=el.scrollHeight;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(el.scrollTop>0&&Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1){await new Promise(r=>setTimeout(r,100));if(Math.abs(el.scrollTop-(el.scrollHeight-el.clientHeight))<=1)break}}});
               await page.evaluate(async()=>{await document.fonts.ready;const m=document.querySelector('.zeno-hospital-detail');await Promise.all([...(m?m.querySelectorAll('img'):[])].map(i=>i.complete?null:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,8000)})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
               const b=await measure();
+              const snapB=await snap();const rc=await page.evaluate(()=>window.__renders);
+              const diff=snapB.filter((x,i)=>x!==snapA[i]);console.log('SNAPDIFF '+width+' renders='+rc+' '+JSON.stringify({diff,lenA:snapA.length,lenB:snapB.length,oldOf:snapA.filter((x,i)=>x!==snapB[i])}));
               assert.ok(b.scroll>0&&b.outer===0,'Outer modal scroll '+width);
               for(const k of ['head','tabs','body','actions'])assert.ok(a[k].every((v,i)=>Math.abs(v-b[k][i])<=1),k+' moved '+width+' '+JSON.stringify([a[k],b[k]]));
               assert.ok(b.head[1]<=b.tabs[0]+1&&b.tabs[1]<=b.body[0]+1&&b.body[1]<=b.actions[0]+1,'Overlap '+width);
