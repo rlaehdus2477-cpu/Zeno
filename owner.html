@@ -4230,7 +4230,9 @@ function zenoEmergencyHospitals(){
 function defaultStore(){return {settings:Object.fromEntries(['soo','naeum','pub045'].map(id=>[id,{status:'check',updatedAt:null,notice:'',services:[],prices:[],emergency:false}])),bookings:[],questions:[],reviews:[]}}
 function localGet(){try{return {...defaultStore(),...JSON.parse(localStorage.getItem(STOREKEY)||'{}')}}catch{return defaultStore()}}
 function localSet(x){localStorage.setItem(STOREKEY,JSON.stringify(x));window.dispatchEvent(new Event('zeno-refresh'))}
-const state={ownerToken:localStorage.getItem('zeno-owner-auth')||'',owner:null,authMode:'login',serverReady:false,profileLoaded:false,profileSaving:false,page:APP_MODE==='hospital'?'hospital':'home',internalFocusOnly:false,filter:'전체',query:'',specialty:'',exoticSpecies:'',detail:null,modal:null,local:true,settings:{},hospitalSpecialties:{},bookings:[],questions:[],reviews:[],hospitalBookings:[],hospitalQuestions:[],activeHospital:sessionStorage.getItem('zeno-h-hospital')||'soo',hospitalToken:sessionStorage.getItem('zeno-h-token')||'',adminToken:sessionStorage.getItem('zeno-admin-token')||'',pets:[],petPhotos:{},records:[],favorites:[],viewH:'soo',hTab:'bookings',appError:'',loading:false,adminStats:null,bookingTab:'전체',activeFilters:[],petTab:'전체',profileSaveError:'',authError:'',pendingAction:null,pendingPage:'',recoveryCode:'',afterRecoveryAction:null,authNotice:'',priceCategory:'전체 병원',healthCheckSpecies:'강아지',detailTab:'',symptomGuideOpen:false,symptomLabel:'',homeArea:'청주 전체',homeAreaOpen:false,homeShowAllCare:false,homeCarePickerOpen:false,homeCareSelection:'',homeCarePickerQuery:'',searchRegion:'',nearbyPosition:null,nearbyCoordinates:null,nearbyBusy:false,nearbyMissing:0,nearbyError:'',nearbyStage:'',nearbyAccuracy:0,nearbyProcessed:0,nearbyTotal:0};
+/* Presentation preview: use /owner?demo=1, never bypass server-side ownership checks. */
+const ZENO_PREVIEW_MODE=APP_MODE==='owner'&&new URLSearchParams(location.search).get('demo')==='1';
+const state={ownerToken:ZENO_PREVIEW_MODE?'':(localStorage.getItem('zeno-owner-auth')||''),owner:null,authMode:'login',serverReady:false,profileLoaded:false,profileSaving:false,page:APP_MODE==='hospital'?'hospital':'home',internalFocusOnly:false,filter:'전체',query:'',specialty:'',exoticSpecies:'',detail:null,modal:null,local:true,settings:{},hospitalSpecialties:{},bookings:[],questions:[],reviews:[],hospitalBookings:[],hospitalQuestions:[],activeHospital:sessionStorage.getItem('zeno-h-hospital')||'soo',hospitalToken:sessionStorage.getItem('zeno-h-token')||'',adminToken:sessionStorage.getItem('zeno-admin-token')||'',pets:[],petPhotos:{},records:[],favorites:[],viewH:'soo',hTab:'bookings',appError:'',loading:false,adminStats:null,bookingTab:'전체',activeFilters:[],petTab:'전체',profileSaveError:'',authError:'',pendingAction:null,pendingPage:'',recoveryCode:'',afterRecoveryAction:null,authNotice:'',priceCategory:'전체 병원',healthCheckSpecies:'강아지',detailTab:'',symptomGuideOpen:false,symptomLabel:'',homeArea:'청주 전체',homeAreaOpen:false,homeShowAllCare:false,homeCarePickerOpen:false,homeCareSelection:'',homeCarePickerQuery:'',searchRegion:'',nearbyPosition:null,nearbyCoordinates:null,nearbyBusy:false,nearbyMissing:0,nearbyError:'',nearbyStage:'',nearbyAccuracy:0,nearbyProcessed:0,nearbyTotal:0};
 let toastTimer;
 function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o=document.createElement('div');o.className='toast';o.textContent=message;o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.setAttribute('aria-atomic','true');document.body.appendChild(o);clearTimeout(toastTimer);toastTimer=setTimeout(()=>o.remove(),4500)}
 /* Guest "내 아이" data is device-local and intentionally separate from account data.
@@ -4238,6 +4240,7 @@ function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o
    health records to /api/profile without an explicit account action. */
 const ZENO_GUEST_PROFILE_KEY='zeno-guest-pet-profile-v1';
 function zenoGuestProfileRead(){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  try{
   const data=JSON.parse(localStorage.getItem(ZENO_GUEST_PROFILE_KEY)||'{}');
   return {pets:Array.isArray(data.pets)?data.pets:[],
@@ -4249,6 +4252,7 @@ function zenoGuestProfileRead(){
 /* Backup only personal records, never ZENO authentication tokens or passwords. */
 const ZENO_BACKUP_KIND='zeno-personal-records-v1';
 function zenoCollectBackup(){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {value:'',count:{pets:0,records:0,notes:0},account:false};
  const memorial={};
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i)||'';
@@ -4267,6 +4271,7 @@ function zenoCollectBackup(){
  return {value:JSON.stringify(data),count:{pets:count('pets'),records:count('records'),notes},account:Boolean(state.ownerToken)};
 }
 function zenoImportBackup(source){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)throw Error('시연 화면에서는 기존 기록을 가져오지 않습니다.');
  if(typeof source!=='string'||source.length<25||source.length>4000000)throw Error('백업 내용을 다시 확인해 주세요.');
  let backup;try{backup=JSON.parse(source)}catch{throw Error('복사한 백업 내용이 올바르지 않습니다.')}
  if(!backup||backup.kind!==ZENO_BACKUP_KIND)throw Error('ZENO 기록 백업이 아닙니다.');
@@ -4313,6 +4318,7 @@ function zenoApplyGuestProfile(){
  state.profileSaveError='';
 }
 function zenoGuestProfileSave(){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return; // Demo changes stay in memory, never overwrite a real guest profile.
  try{
   localStorage.setItem(ZENO_GUEST_PROFILE_KEY,JSON.stringify({
    pets:state.pets,records:state.records,favorites:state.favorites
@@ -4326,10 +4332,12 @@ function zenoGuestProfileSave(){
 /* Restore local profiles from older ZENO builds only by explicit user action.
    A signed-in account remains private until the owner signs in again. */
 function zenoLegacyDeviceProfile(){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  const read=key=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
  return {pets:read('zeno-pets-v2'),records:read('zeno-records-v2'),favorites:read('zeno-favorites-v2')};
 }
 function zenoImportDeviceProfile(incoming){
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE)return {success:false,reason:'시연 화면에서는 기존 기록을 복사하지 않습니다.'};
  const previous=zenoGuestProfileRead();
  const combine=(left,right,key)=>{const used=new Set(left.map(x=>key(x)));return left.concat(right.filter(x=>{const k=key(x);if(!k||used.has(k))return false;used.add(k);return true}))};
  const merge={
@@ -4668,7 +4676,7 @@ async function loadAdmin(draw=true){if(!state.adminToken)return;try{state.adminS
 
 let zenoSearchScrollY=0,zenoNewSearch=false;
 const ZENO_PUBLIC_PAGES=['home','search','reservation-directory','emergency','prices','more','symptoms','community','pass','lost-pet','pets'];
-const zenoCanViewPage=p=>APP_MODE!=='owner'||!!state.ownerToken||ZENO_PUBLIC_PAGES.includes(p);
+const zenoCanViewPage=p=>APP_MODE!=='owner'||!!state.ownerToken||ZENO_PUBLIC_PAGES.includes(p)||(ZENO_PREVIEW_MODE&&p==='bookings');
 function navTo(p,fromHistory=false){
  if(APP_MODE==='hospital'&&p!=='hospital')return;
  if(APP_MODE==='owner'&&(p==='hospital'||p==='admin'))return;
@@ -4758,7 +4766,7 @@ function nav(){
  '<button class="'+(mobile?'':'navlink ')+(ownerSection===m[0]?'active':'')+'" data-nav="'+e(m[0])+'"'+(ownerSection===m[0]?' aria-current="page"':'')+'><span class="ico">'+zenoTabIcon(m[0])+'</span><b>'+e(mobile&&m[0]==='community'?'커뮤니티':m[1])+'</b></button>';
  return '<aside class="sidebar"><div class="brand"><img class="original-logo" alt="ZENO" src="/brand-wordmark-v4.webp"></div>'
  +'<p class="side-caption">'+(APP_MODE==='hospital'?'병원 운영':'보호자 서비스')+'</p><nav>'+menu.map(m=>item(m)).join('')+'</nav>'
- +'<div class="sidelow"><strong>ZENO</strong>'+(APP_MODE==='owner'?state.ownerToken?'<button class="btn secondary small full" data-action="owner-logout">로그아웃</button>':'<button class="btn secondary small full" data-nav="login">로그인</button>':'')+'</div></aside>'
+ +'<div class="sidelow"><strong>ZENO</strong>'+(APP_MODE==='owner'?state.ownerToken?'<button class="btn secondary small full" data-action="owner-logout">로그아웃</button>':ZENO_PREVIEW_MODE?'':'<button class="btn secondary small full" data-nav="login">로그인</button>':'')+'</div></aside>'
  +'<div class="mobilebar">'+(APP_MODE==='hospital'?menu:menu.filter(m=>['home','search','community','pets','more'].includes(m[0]))).map(m=>item(m,true)).join('')+'</div>';
 }
 
@@ -5269,14 +5277,14 @@ function zenoBookingFlow(h){
  const petChoices=state.pets.filter(p=>p.species===chosenKind).map(p=>'<button class="zeno-book-pet'+(defaultPet?.id===p.id?' selected':'')+'" type="button" data-action="book-pet" data-id="'+e(p.id)+'" aria-pressed="'+(defaultPet?.id===p.id)+'">'+e(p.name)+'</button>').join('');
  const optionHint=chosenKind==='고양이'||chosenKind==='강아지'?'': '<p class="zeno-book-hint">이 동물종의 진료 가능 여부를 예약 전에 병원에 전화로 확인해 주세요.</p>';
  const kindText='<div class="zeno-book-summary"><span>'+e(chosenKind)+' · '+e(selected)+'</span><button type="button" data-action="zeno-book-back">변경</button></div>';
- const body='<form id="booking-form"><p class="zeno-book-step-label"><span>2 / 2</span> 예약 정보</p><div class="zeno-book-progress" aria-label="2단계"><i class="active"></i><i class="active"></i></div>'+kindText
+ const body='<form id="booking-form">'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'<p class="zeno-disclaimer">시연 화면입니다. 입력한 내용은 저장하거나 병원에 전송하지 않습니다.</p>':'')+'<p class="zeno-book-step-label"><span>2 / 2</span> 예약 정보</p><div class="zeno-book-progress" aria-label="2단계"><i class="active"></i><i class="active"></i></div>'+kindText
  +'<p class="zeno-book-intro">병원이 요청을 수락한 뒤 방문 시간이 확정됩니다.</p>'
  +'<input type="hidden" name="hospitalId" value="'+e(h.id)+'"><input type="hidden" name="petId" value="'+e(defaultPet?.id||'')+'">'
  +'<input type="hidden" id="zeno-book-species" name="species" value="'+e(chosenKind)+'">'
  +'<input type="hidden" id="zeno-book-service" name="service" value="'+e(selected)+'">'
  +'<div class="zeno-book-picker"><h3>진료받을 아이</h3><p>등록한 아이를 선택하거나 이름을 입력하세요.</p><div class="zeno-book-pets">'+petChoices+'<button type="button" class="zeno-book-pet" data-action="book-pet" data-id="">직접 입력</button></div></div>'
- +'<div class="formgrid"><div class="field"><label for="zeno-book-owner-name">보호자 이름</label><input id="zeno-book-owner-name" value="'+e(state.owner?.displayName||'로그인 보호자')+'" readonly></div>'
- +'<div class="field"><label for="zeno-book-owner-phone">연락처</label><input id="zeno-book-owner-phone" name="ownerPhone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="15" placeholder="010-1234-5678" pattern="[0-9-]{10,15}"></div>'
+ +'<div class="formgrid"><div class="field"><label for="zeno-book-owner-name">보호자 이름</label><input id="zeno-book-owner-name" value="'+e(state.owner?.displayName||(ZENO_PREVIEW_MODE?'시연 보호자':'로그인 보호자'))+'" readonly></div>'
+ +'<div class="field"><label for="zeno-book-owner-phone">연락처</label><input id="zeno-book-owner-phone" name="ownerPhone" type="tel" inputmode="tel" autocomplete="tel"'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'':' required')+' maxlength="15" placeholder="010-1234-5678" pattern="[0-9-]{10,15}"></div>'
  +'<div class="field"><label for="zeno-book-pet-name">반려동물 이름</label><input id="zeno-book-pet-name" name="petName" required maxlength="30" placeholder="아이 이름" value="'+e(defaultPet?.name||'')+'"></div>'
  +'<details class="zeno-book-optional"><summary>추가 정보 <span>품종 · 나이 · 체중 (선택)</span></summary><div class="zeno-book-optional-grid"><div class="field"><label for="zeno-book-breed">품종 (선택)</label><input id="zeno-book-breed" name="breed" maxlength="35" placeholder="예: 코리안숏헤어" value="'+e(defaultPet?.breed||'')+'"></div>'
  +'<div class="field"><label for="zeno-book-age">나이 (선택)</label><input id="zeno-book-age" name="age" maxlength="20" placeholder="예: 4세" value="'+e(defaultPet?.age||'')+'"></div>'
@@ -5285,7 +5293,7 @@ function zenoBookingFlow(h){
  +'<div class="field"><label for="zeno-book-date">희망 날짜</label><input id="zeno-book-date" name="date" type="date" min="'+today()+'" value="'+defaultBookingDate()+'" required></div>'
  +'<div class="field"><label for="zeno-book-time">희망 시간</label><input id="zeno-book-time" name="time" type="time" value="'+defaultBookingTime()+'" required></div>'
  +zenoIntakeMarkup()
- +'</div>'+optionHint+'<div class="zeno-book-actions"><button class="btn full" type="submit">예약 요청하기</button><p class="zeno-book-action-note">요청만으로 예약이 확정되지는 않습니다.</p></div></form>';
+ +'</div>'+optionHint+'<div class="zeno-book-actions"><button class="btn full" type="submit">'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'예약 화면 확인':'예약 요청하기')+'</button><p class="zeno-book-action-note">요청만으로 예약이 확정되지는 않습니다.</p></div></form>';
  return {title:'예약 정보 · '+h.name,body};
 }
 /* Visible operating hours are independent from "open now" eligibility.
@@ -6735,6 +6743,7 @@ function ownerBookingButtons(b){let s=b.status;return `${s==='suggested'?`<butto
 function hospitalBookingButtons(b){let s=b.status;return `${['pending','accepted'].includes(s)?`<button class="btn small teal" data-action="hospital-update" data-status="${s==='pending'?'accepted':'confirmed'}" data-id="${e(b.id)}">${s==='pending'?'예약 수락':'예약 확정'}</button>`:''}${['pending','accepted','suggested'].includes(s)?`<button class="btn small secondary" data-action="propose" data-id="${e(b.id)}">시간 제안</button><button class="btn small red" data-action="hospital-update" data-status="rejected" data-id="${e(b.id)}">거절</button>`:''}${s==='confirmed'?`<button class="btn small teal" data-action="hospital-update" data-status="in_progress" data-id="${e(b.id)}">진료 시작</button><button class="btn small secondary" data-action="hospital-update" data-status="done" data-id="${e(b.id)}">진료 완료</button>`:''}${s==='in_progress'?`<button class="btn small teal" data-action="hospital-update" data-status="done" data-id="${e(b.id)}">진료 완료</button>`:''}`}
 /* UX bookings: accepted/pending/suggested visible before final confirmation; effective times sorted. */
 function bookingsPage(){
+ if(ZENO_PREVIEW_MODE&&!state.ownerToken)return topbar('내 예약','')+'<div class="section"><div class="empty"><strong>예약 관리 화면 미리보기</strong><p>비로그인 시연 화면입니다. 실제 예약 요청과 개인 예약 내역은 표시되지 않습니다.</p><button class="btn small" type="button" data-nav="search">병원 찾기</button></div></div>';
  const notFinal=['pending','accepted','suggested'];
  const list=state.bookings.filter(b=>state.bookingTab==='전체'||(state.bookingTab==='preconfirmed'?notFinal.includes(b.status):b.status===state.bookingTab));
  const terminal=b=>['done','cancelled','rejected'].includes(b.status);
@@ -7572,7 +7581,7 @@ function morePage(){
  ];
  const chevron='<svg class="zeno-more-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
  const menu='<nav class="zeno-more-list" aria-label="더 보기 메뉴">'+items.map(([route,label])=>'<button type="button" class="zeno-more-item" data-nav="'+route+'"><span>'+e(label)+'</span>'+chevron+'</button>').join('')+'</nav>';
- const account='<section class="zeno-account-section zeno-more-account" aria-labelledby="zeno-more-account-title"><h2 id="zeno-more-account-title">계정</h2>'
+ const account=ZENO_PREVIEW_MODE&&!state.ownerToken?'':'<section class="zeno-account-section zeno-more-account" aria-labelledby="zeno-more-account-title"><h2 id="zeno-more-account-title">계정</h2>'
   +'<div class="zeno-more-account-card">'
   +(state.ownerToken?
    '<div class="zeno-more-account-primary"><div class="zeno-more-account-copy"><strong>복구 코드</strong><p>다른 기기에서 계정을 되찾을 때 사용해요.</p></div><button type="button" class="zeno-more-recovery-btn" data-action="recovery-setup">복구 코드 발급</button></div>'
@@ -7837,7 +7846,7 @@ if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('
 if(a==='copy-recovery-code'){const code=state.recoveryCode;if(!code)return;try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요. 안전하게 보관해 주세요.')}catch(err){const input=document.getElementById('zeno-recovery-code-value');if(input){input.focus();input.select();toast('복구 코드를 선택했습니다. 길게 눌러 복사해 주세요.')}}return}
 if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();return}
 if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}
-if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
+if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
 if(a==='zeno-book-kind'||a==='zeno-book-service'){if(!state.modal||state.modal.type!=='book')return;const h=hospitalById(state.modal.id);if(!h)return;if(a==='zeno-book-kind'){if(!zenoBookingAnimals(h).includes(val))return;state.modal.kind=val;state.modal.service='';}else{if(!zenoBookingServices(h,state.modal.kind).some(x=>x[0]===val))return;state.modal.service=val;}render();return}
 if(a==='zeno-book-next'){if(!state.modal||state.modal.type!=='book')return;const h=hospitalById(state.modal.id);if(!h||!zenoBookingAnimals(h).includes(state.modal.kind)||!zenoBookingServices(h,state.modal.kind).some(x=>x[0]===state.modal.service)){toast('동물 종류와 진료 목적을 선택해 주세요.');return}state.modal.step='details';render();return}
 if(a==='zeno-book-back'){if(!state.modal||state.modal.type!=='book')return;state.modal.step='choose';render();return}
@@ -8179,6 +8188,7 @@ if(id==='owner-auth'){
 if(id==='hospital-login'){try{let x=await api('POST','/api/login',{hospitalId:d.hospitalId,pin:d.pin});state.activeHospital=x.hospitalId;state.hospitalToken=x.token;sessionStorage.setItem('zeno-h-token',x.token);sessionStorage.setItem('zeno-h-hospital',x.hospitalId);state.hTab='bookings';await loadHospital();toast('병원 관리 화면으로 연결되었습니다.')}catch(err){toast(err.message)}return}
 if(id==='admin-login'){try{let x=await api('POST','/api/admin/login',{pin:d.pin});state.adminToken=x.token;sessionStorage.setItem('zeno-admin-token',x.token);await loadAdmin();toast('관리자 화면으로 연결되었습니다.')}catch(err){toast(err.message)}return}
 if(id==='booking-form'){
+ if(ZENO_PREVIEW_MODE&&!state.ownerToken){toast('시연 모드: 실제 예약은 병원에 전송되지 않았습니다.');return;}
  if(state.bookingSubmitting)return;
  if(d.date<today()){toast('오늘 또는 이후 날짜를 선택해 주세요.');return}
  if(!hospitalById(d.hospitalId)?.linked){toast('해당 병원은 연동 대상이 아닙니다.');return}
@@ -8735,7 +8745,14 @@ function zpWon(n){return Number.isFinite(Number(n))?Math.round(Number(n)).toLoca
 function zpDate(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10);return new Date(d.getTime()+9*3600e3).toISOString().slice(0,16).replace('T',' ')}
 /* PASS 회원 전용 화면을 열기 전 안내. 서버도 같은 조건으로 거절합니다. */
 function zpGate(title){
- if(!state.ownerToken)return '<section class="zp-gate"><strong>로그인이 필요해요</strong><p>'+e(title)+'은 ZENO PASS 기능입니다. 로그인한 뒤 PASS 시범 이용을 시작할 수 있어요.</p><button type="button" class="zp-btn" data-zp="login">로그인</button></section>';
+ if(!state.ownerToken){
+  if(ZENO_PREVIEW_MODE&&title==='공개 진료비 통합 비교')return '';
+  if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE){
+   const features={'처방식 재고 확인':'제휴병원별 처방식 재고 상태·재고 문의·입고 알림 기능입니다. 실제 재고와 문의 기록은 시연 중 조회하지 않습니다.','맞춤 영양 관리':'반려동물의 나이와 특성을 고려한 사료 탐색 및 급여 비용 비교 기능입니다. 개인화 결과는 시연 중 조회하지 않습니다.','영수증 통합 관리':'반려동물별 영수증 사진과 의료비 통계를 모아 관리합니다. 개인 영수증과 의료 기록은 시연 중 조회하지 않습니다.'};
+   return '<section class="zp-gate"><strong>기능 미리보기</strong><p>'+e(features[title]||title+' 기능을 준비 중입니다.')+'</p><p>이 화면에서는 개인 기록 조회·저장·결제가 실행되지 않습니다.</p><button type="button" class="zp-btn secondary" data-zp="view" data-value="hub">PASS 메뉴로</button></section>';
+  }
+  return '<section class="zp-gate"><strong>로그인이 필요해요</strong><p>'+e(title)+'은 ZENO PASS 기능입니다. 로그인한 뒤 PASS 시범 이용을 시작할 수 있어요.</p><button type="button" class="zp-btn" data-zp="login">로그인</button></section>';
+ }
  const z=zpState();
  if(!z.passLoaded)return '<p class="zp-muted" role="status">PASS 이용 상태를 확인하고 있어요.</p>';
  if(!zpActive())return '<section class="zp-gate"><strong>PASS 회원 전용 기능이에요</strong><p>'+e(title)+'은 ZENO PASS에서 이용할 수 있어요. 지금은 결제 없는 시범 운영 중입니다.</p><button type="button" class="zp-btn" data-zp="view" data-value="hub">PASS 안내 보기</button></section>';
@@ -8747,7 +8764,7 @@ function zenoPassPage(){
  const p=z.pass;
  let status;
  if(!state.ownerToken){
-  status='<section class="zp-plan"><div class="zp-plan-head"><strong>월 1,800원</strong><span class="zp-tag">시범 운영 중</span></div><p>로그인하면 시범 이용을 시작할 수 있어요.</p><button type="button" class="zp-btn" data-zp="login">로그인하고 시작하기</button></section>';
+  status=ZENO_PREVIEW_MODE?'<section class="zp-plan"><div class="zp-plan-head"><strong>월 1,800원</strong><span class="zp-tag">기능 미리보기</span></div><p>로그인 없이 PASS 기능을 둘러보세요. 공개 진료비 통합 비교는 직접 사용할 수 있습니다.</p><p>시연 중 실제 결제·예약·개인정보 조회는 발생하지 않습니다.</p></section>':'<section class="zp-plan"><div class="zp-plan-head"><strong>월 1,800원</strong><span class="zp-tag">시범 운영 중</span></div><p>로그인하면 시범 이용을 시작할 수 있어요.</p><button type="button" class="zp-btn" data-zp="login">로그인하고 시작하기</button></section>';
  }else if(!z.passLoaded){
   status='<section class="zp-plan"><p class="zp-muted" role="status">이용 상태를 확인하고 있어요.</p></section>';
  }else if(z.passError){
@@ -9133,7 +9150,12 @@ function zpFeeMigrate(items){
 }
 async function zpFeesLoad(){
  const f=zpFees();
- if(!state.ownerToken){f.loaded=true;return}
+ if(!state.ownerToken){
+  f.loaded=true;
+  if(ZENO_PREVIEW_MODE&&!f.items.length&&zpFeeCatalog().byKey.has('초진 진찰료'))f.items=[{name:'초진 진찰료',count:1}];
+  if(ZENO_PREVIEW_MODE&&state.page==='pass'&&zpState().view==='fees')render();
+  return;
+ }
  if(!zpState().passLoaded)await zpLoadPass(false);
  let changed=false;
  if(zpActive()){
@@ -9288,7 +9310,7 @@ ZP_VIEWS.fees={
   if(a==='fee-sp'){f.species=el.dataset.value||'전체';const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});return}
   if(a==='fee-cat'){f.cat=el.dataset.value||'전체';f.q='';const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});return}
   if(a==='fee-jump'){document.getElementById('zp-fee-compare')?.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(a==='fee-save'){f.saving=true;render();try{await api('PUT','/api/pass/fee-plan',{items:f.items});f.dirty=false;toast('비교 설정을 저장했어요.')}catch(err){toast(err.message)}f.saving=false;render()}
+  if(a==='fee-save'){if(ZENO_PREVIEW_MODE&&!state.ownerToken){f.dirty=false;toast('시연 화면에서만 적용되는 설정입니다. 서버에는 저장되지 않습니다.');render();return}f.saving=true;render();try{await api('PUT','/api/pass/fee-plan',{items:f.items});f.dirty=false;toast('비교 설정을 저장했어요.')}catch(err){toast(err.message)}f.saving=false;render()}
  },
  change(el){
   const n=el.dataset.zpCount;if(!n)return;
@@ -10196,7 +10218,7 @@ document.addEventListener('click',async ev=>{
  if(a==='details'||a==='book'){
   const id=el.dataset.id,field=el.dataset.field;
   state.specialty=zsSpecialtyFor(field);
-  if(a==='book'){state.symptomLabel=note;if(!state.ownerToken){state.pendingAction={type:'book',id};navTo('login');return}}
+  if(a==='book'){state.symptomLabel=note;if(!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}}
   openModal(a,id);return;
  }
  if(a==='search'){state.symptomGuideOpen=false;state.symptomLabel=note;state.specialty=v;state.exoticSpecies='';state.query='';state.filter='전체';state.activeFilters=zs().species==='고양이'&&z.catRoom?['고양이 대기실']:[];zenoNewSearch=true;navTo('search');return}
@@ -10387,7 +10409,7 @@ function zenoCommunityPage(){
  if(!zc.loaded&&!zc.loading)setTimeout(()=>{zcLoadRooms();zcStartListTimer()},0);
  if(zc.pendingRoom&&state.ownerToken&&!zc.room){const id=zc.pendingRoom;zc.pendingRoom=null;setTimeout(()=>zcOpen(id),0)}
  return '<section class="zc-page" aria-label="보호자 커뮤니티"><div class="zc-head"><h1>보호자 커뮤니티</h1>'+(state.ownerToken?'<button type="button" data-cm="profile">내 프로필</button>':'')+'</div>'
-  +(state.ownerToken?'':'<div class="zc-login"><span>로그인하면 대화를 읽고 참여할 수 있어요.</span><button type="button" data-cm="login">로그인</button></div>')
+  +(state.ownerToken?'':ZENO_PREVIEW_MODE?'<div class="zc-login"><span>시연 중에는 대화방 목록만 공개됩니다. 메시지 열람과 참여는 계정으로 보호됩니다.</span></div>':'<div class="zc-login"><span>로그인하면 대화를 읽고 참여할 수 있어요.</span><button type="button" data-cm="login">로그인</button></div>')
   +'<div id="zc-list-box">'+zcListHtml()+'</div>'
   +'<p class="zc-note">보호자끼리 경험을 나누는 무료 공간이에요. 광고·욕설·도배, 전화번호·주소 같은 개인정보는 보낼 수 없고, 문제가 되는 메시지는 신고할 수 있어요.</p></section>';
 }
@@ -10396,7 +10418,7 @@ function zenoCommunityPage(){
 function zcRoomMeta(id){return zc.rooms.find(r=>r.id===id)||null}
 async function zcOpen(id){
  zcSyncToken();
- if(!state.ownerToken){zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
+ if(!state.ownerToken){if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE){toast('시연 중 대화방 목록만 볼 수 있습니다. 개인 메시지는 열리지 않습니다.');return}zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
  zcClose(true);
  const token=++zc.openToken;
  Object.assign(zc,{ready:false,room:id,info:zcRoomMeta(id),joined:!!zcRoomMeta(id)?.joined,msgs:[],bySeq:new Map(),lastSeq:0,since:'',hasMore:false,replyTo:null,attach:null,newBelow:0,readSent:0});
