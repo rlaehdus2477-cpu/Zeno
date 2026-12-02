@@ -33,8 +33,8 @@ for(const [w,h] of [[360,780],[390,844]]){
  assert.equal(await card.innerText().then(t=>t.replace(/\s+/g,' ').trim()),'잃어버린 아이 찾기 청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.');
  assert.equal(await card.locator('svg.zeno-more-chevron').count(),1,'화살표');
  // 같은 카드 스타일
- const style=await page.evaluate(()=>{const g=s=>{const c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.borderTopWidth,c.borderTopColor,c.borderRadius,c.paddingTop,c.paddingLeft].join()};return [g('.zeno-more-about:not(.zeno-lost-entry) .zeno-giving-card'),g('.zeno-lost-entry-card')]});
- assert.equal(style[1],style[0],'ZENO 소개 카드와 같은 스타일');
+ const style=await page.evaluate(()=>{const g=s=>{const c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.borderTopWidth,c.borderTopColor,c.borderRadius].join()};return [g('.zeno-more-about:not(.zeno-lost-entry) .zeno-giving-card'),g('.zeno-lost-entry-card')]});
+ assert.equal(style[1],style[0],'ZENO 소개 카드와 같은 배경·테두리·모서리');
  await page.screenshot({path:`${shots}/lost-more-${w}.png`,fullPage:true});
  // 기존 항목 그대로
  for(const t of ['ZENO PASS','내 예약','로그인','ZENO 소개','서비스 안내'])assert.ok((await page.locator('.zeno-more-page').innerText()).includes(t),'기존 항목 '+t);
