@@ -43,7 +43,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public final class OwnerActivity extends Activity {
-    private static final String HOST = "zeno.rlaehdus2477.workers.dev";
+    private static final String HOST = "zeno.zenopet.workers.dev";
     private static final String HOME = "https://" + HOST + "/owner?android_app=1.6";
     private static final int PHOTO = 1;
     private static final int GEO_PERMISSION = 42;
