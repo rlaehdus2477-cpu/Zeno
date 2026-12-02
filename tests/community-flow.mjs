@@ -129,7 +129,7 @@ async function main() {
     const fresh = r.data.rooms.filter(x => x.id !== 'vet-review');
     expect(fresh.every(x => x.memberCount === 0 && x.lastMessage === null && x.unread === 0), '가짜 인원·메시지가 있음');
     const vet = r.data.rooms.find(x => x.id === 'vet-review');
-    expect(vet.notice === '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요.', '병원방 안내 문구 누락');
+    expect(vet.notice === '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.', '병원방 안내 문구 누락');
     expect(vet.memberCount === 1 && vet.lastMessage?.preview === LEGACY.vetText, '이름 바뀐 병원방의 기존 참여자·메시지 유실: ' + JSON.stringify(vet));
   });
   await check(2, '비로그인: 메시지 읽기·쓰기·입장권 모두 차단 (401)', async () => {

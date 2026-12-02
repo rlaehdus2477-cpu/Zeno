@@ -235,7 +235,7 @@ async function main() {
   // 14) 동물병원 정보 공유방 안내 문구
   await A.page.locator('.zc-row[data-id="vet-review"]').click();
   await A.page.waitForSelector('#zc-room .zc-notice');
-  assert.equal(await A.page.locator('#zc-room .zc-notice').innerText(), '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요.');
+  assert.equal(await A.page.locator('#zc-room .zc-notice').innerText(), '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.');
   const otherNotice = await A.page.evaluate(() => zc.rooms.filter(r => r.id !== 'vet-review' && r.notice).length);
   assert.equal(otherNotice, 0, '다른 방에는 안내 문구 없음');
   await A.page.screenshot({path: path.join(SHOTS, 'community-vet-room-390.png')});

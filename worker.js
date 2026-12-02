@@ -1801,7 +1801,7 @@ const CM_ROOMS=[
  ['cat','고양이 보호자방','고양이 일상·건강·사료·질환 정보 공유','species',null,'',10],
  ['dog','강아지 보호자방','강아지 일상·건강·사료·질환 정보 공유','species',null,'',20],
  ['exotic','특수동물 보호자방','토끼·햄스터·조류·파충류 등 특수동물 정보 공유','species',null,'',30],
- ['vet-review','동물병원 정보 공유방','병원 이용 경험·진료비·입원·수술 정보 공유','topic',null,'보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요.',40]
+ ['vet-review','동물병원 정보 공유방','병원 이용 경험·진료비·입원·수술 정보 공유','topic',null,'보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.',40]
 ];
 const CM_RETIRED_ROOMS=['all','health','food','region-cheongju'];
 const CM_REPORT_REASONS=new Set(['spam','abuse','privacy','medical','other']);
