@@ -873,10 +873,9 @@ async function loadHospital(draw=true){const token=state.hospitalToken;if(!token
  if(state.hAlertReady&&state.hLastHospital===state.activeHospital){const fresh=newBookings.filter(b=>b.status==='pending'&&!state.hSeenIds.includes(b.id));if(fresh.length){state.hNewCount+=fresh.length;toast('새 예약 요청 '+fresh.length+'건이 도착했습니다.');zenoHospitalAlert(fresh.length);}}
  state.hSeenIds=newBookings.map(b=>b.id);state.hAlertReady=true;state.hLastHospital=state.activeHospital;
  state.hospitalBookings=newBookings;state.hospitalQuestions=x.questions||[];state.hChangeRequests=x.changeRequests||[];state.hSpecialtyKeywords=x.specialtyKeywords||[];state.hCareProfile=x.careProfile||null;state.settings[state.activeHospital]=x.settings||state.settings[state.activeHospital];zenoHospitalTitle();if(draw)render()}catch(err){if(token!==state.hospitalToken)return;if(err.message.includes('401')||err.message.includes('권한')||err.message.includes('인증')){state.hospitalToken='';sessionStorage.removeItem('zeno-h-token')}if(draw){toast(err.message);render()}else throw err}}
-async function loadAdmin(draw=true){if(!state.adminToken)return;try{state.adminStats=await api('GET','/api/admin/stats',null,true);try{state.adminEvidence=(await api('GET','/api/admin/specialty-evidence',null,true)).evidence||[]}catch(err){state.adminEvidence=null;state.adminEvidenceError=err.message}if(draw)render()}catch(err){toast(err.message);state.adminToken='';sessionStorage.removeItem('zeno-admin-token');if(draw)render()}}
+async function loadAdmin(draw=true){if(!state.adminToken)return;try{state.adminStats=await api('GET','/api/admin/stats',null,true);try{state.adminEvidence=(await api('GET','/api/admin/specialty-evidence',null,true)).evidence||[]}catch(err){state.adminEvidence=null;state.adminEvidenceError=err.message}await hiAdminCommunityLoad(false);if(draw)render()}catch(err){toast(err.message);state.adminToken='';sessionStorage.removeItem('zeno-admin-token');if(draw)render()}}
 function navTo(p){if(APP_MODE==='hospital'&&p!=='hospital')return;if(APP_MODE==='owner'&&(p==='hospital'||p==='admin'))return;state.page=p;state.modal=null;window.scrollTo({top:0,behavior:'instant'});if(p==='hospital')loadHospital();else if(p==='admin')loadAdmin();render()}
 const HOSPITAL_SVG={
-vetqa:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V14M12 17h.01"/>',
 more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
 calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -894,11 +893,11 @@ function topbar(title,sub){
 }
 function nav(){
  if(ZENO_ADMIN_MODE||!state.hospitalToken)return '';
- const menu=[['bookings','calendar','예약 관리'],['status','activity','진료 상태'],['vetqa','vetqa','수의사 Q&A'],['rx','pill','처방식'],['info','building','병원 정보']];
+ const menu=[['bookings','calendar','예약 관리'],['status','activity','진료 상태'],['rx','pill','처방식'],['info','building','병원 정보']];
  const section=state.hTab==='points'?state.hWalletReturn:state.hTab;
  return '<nav class="hi-bottom-nav" aria-label="병원 관리 메뉴">'+menu.map(x=>'<button type="button" data-action="h-tab" data-value="'+x[0]+'" class="'+(section===x[0]?'active':'')+'"'+(section===x[0]?' aria-current="page"':'')+'>'+hsIcon(x[1],20)+'<span>'+x[2]+'</span></button>').join('')+'</nav>';
 }
-const hPointLabels={vetqa:'수의사 Q&A 첫 답변',previsit:'진료 전 질문 첫 답변',home_ad:'보호자 홈 광고'};
+const hPointLabels={vetqa:'이전 공개 답변 적립',previsit:'진료 전 질문 첫 답변',home_ad:'보호자 홈 광고'};
 const hPoints=value=>Number(value).toLocaleString('ko-KR')+'P';
 function hAnswerNotice(result){
  return result.pointsAwarded?'답변을 저장하고 '+hPoints(result.pointsAwarded)+'를 적립했습니다.':'답변을 저장했습니다.';
@@ -939,7 +938,7 @@ async function hStartAd(){
 }
 function hWalletSection(){
  const wallet=state.hWallet;
- const back=state.hWalletReturn||'vetqa';
+ const back=state.hWalletReturn||'questions';
  let html='<section class="hi-wallet"><button type="button" class="hi-wallet-back" data-action="h-tab" data-value="'+e(back)+'">‹ 돌아가기</button><h2>답변 포인트</h2>';
  if(state.hWalletError)html+='<div class="banner warning" role="alert">'+e(state.hWalletError)+' <button class="btn secondary small" data-action="h-points-reload">다시 시도</button></div>';
  if(!wallet)return html+(state.hWalletError?'':'<p role="status">포인트를 불러오는 중입니다.</p>')+'</section>';
@@ -960,42 +959,6 @@ function hWalletSection(){
  else html+='<p>첫 답변을 등록하면 여기에 적립 내역이 표시됩니다.</p>';
  return html+'</div></section>';
 }
-/* 수의사 Q&A (2026-11-18): 보호자 공개 질문에 우리 병원 수의사가 답합니다. 수의사 이름은 선택 입력입니다. */
-async function hVetqaLoad(){
- const token=state.hospitalToken;
- if(!token)return;
- const version=(state.hVetqaVersion||0)+1;state.hVetqaVersion=version;
- const current=()=>token===state.hospitalToken&&version===state.hVetqaVersion;
- state.hVetqaLoading=true;state.hVetqaError='';
- try{const r=await api('GET','/api/hospital/vetqa?hospitalId='+encodeURIComponent(state.activeHospital));if(current())state.hVetqa=Array.isArray(r.questions)?r.questions:[]}
- catch(err){if(current())state.hVetqaError=err.message||'질문을 불러오지 못했습니다.'}
- finally{if(current()){state.hVetqaLoading=false;if(state.hTab==='vetqa')render()}}
-}
-async function hVetqaSave(id){
- const body=String(document.getElementById('vq-answer-'+id)?.value||'').trim();
- const vetName=String(document.getElementById('vq-vet-'+id)?.value||'').trim();
- if(body.length<10){toast('답변을 10자 이상 입력해 주세요.');return}
- if(!state.hVetqaDrafts)state.hVetqaDrafts={};
- const token=state.hospitalToken;
- try{const result=await api('PUT','/api/hospital/vetqa/'+encodeURIComponent(id)+'/answer',{hospitalId:state.activeHospital,body,vetName});if(token!==state.hospitalToken)return;delete state.hVetqaDrafts[id];toast(hAnswerNotice(result));await hVetqaLoad()}
- catch(err){toast(err.message)}
-}
-function hVetqaSection(){
- const list=state.hVetqa||[],f=state.hVetqaFilter||'waiting',dr=state.hVetqaDrafts||{};
- const shown=f==='mine'?list.filter(q=>q.myAnswer):f==='all'?list:list.filter(q=>!q.myAnswer);
- const tabs=[['waiting','답변 전 '+list.filter(q=>!q.myAnswer).length],['mine','우리 답변 '+list.filter(q=>q.myAnswer).length],['all','전체 '+list.length]];
- return '<header class="hi-inbox-heading hi-tab-heading"><h2>수의사 Q&A</h2></header>'
- +hWalletLink()
- +'<p class="desc">보호자가 공개로 올린 질문입니다. 답변은 보호자 앱에 병원 이름과 함께 공개되며, 수의사 이름은 적고 싶을 때만 적으면 됩니다. 진단·처방이 아닌 일반 안내로 작성해 주세요.</p>'
- +'<div class="tabs">'+tabs.map(t=>'<button type="button" data-action="vetqa-filter" data-value="'+t[0]+'" class="'+(f===t[0]?'active':'')+'">'+e(t[1])+'</button>').join('')+'</div>'
- +(state.hVetqaError?'<div class="banner warning">'+e(state.hVetqaError)+'</div>':'')
- +(state.hVetqaLoading&&!list.length?'<p class="desc" role="status">불러오는 중…</p>':'')
- +'<div class="grid two">'+(shown.map(q=>{const mine=q.myAnswer,d=dr[q.id]||{};return '<div class="panel"><span class="status '+(mine?'available':'busy')+'">'+(mine?'답변 등록':'답변 전')+'</span><p class="desc" style="margin-top:10px">'+e(q.species)+' · '+e(q.field)+' · 작성 '+dateTime(q.createdAt)+' · 전체 답변 '+q.answerCount+'개</p><h3>'+e(q.title)+'</h3><p class="preline">'+e(q.body)+'</p><div class="divider"></div>'
-  +'<div class="field"><label for="vq-vet-'+e(q.id)+'">수의사 이름 (선택)</label><input id="vq-vet-'+e(q.id)+'" data-vq-draft="'+e(q.id)+'" data-vq-key="vetName" maxlength="20" placeholder="비워 두면 병원 이름만 표시됩니다" value="'+e(d.vetName??(mine?.vetName||''))+'"></div>'
-  +'<div class="field"><label for="vq-answer-'+e(q.id)+'">답변</label><textarea id="vq-answer-'+e(q.id)+'" data-vq-draft="'+e(q.id)+'" data-vq-key="body" maxlength="2000" placeholder="일반적인 안내로 작성해 주세요. 보호자 화면에 \'정확한 진단은 내원 필요\' 문구가 함께 표시됩니다.">'+e(d.body??(mine?.body||''))+'</textarea></div>'
-  +'<button class="btn small" data-action="vetqa-answer" data-id="'+e(q.id)+'">'+(mine?'답변 수정':'답변 등록')+'</button></div>'}).join('')||'<div class="empty">'+(f==='waiting'?'답변할 질문이 없습니다.':'해당하는 질문이 없습니다.')+'</div>')+'</div>';
-}
-['input','change'].forEach(t=>document.addEventListener(t,ev=>{const el=ev.target;const id=el&&el.dataset?el.dataset.vqDraft:'';if(!id)return;if(!state.hVetqaDrafts)state.hVetqaDrafts={};state.hVetqaDrafts[id]={...(state.hVetqaDrafts[id]||{}),[el.dataset.vqKey]:String(el.value||'')}}));
 function connected(h){return !!h.linked}
 /* 제휴(linked)와 ZENO 온라인 예약 가능 여부는 별개 (수동물병원: 2026-11-27 수의사 직접 인터뷰 · 초진 현장 접수, 재진 전화 예약). */
 function onlineBookable(h){return Boolean(h&&h.linked)&&h.onlineBookingEnabled!==false}
@@ -1367,9 +1330,36 @@ function hospitalPage(){
  const chips='<div class="hi-filter-bar"><div class="hi-filter-chips">'+[['all','전체'],['waiting','처리 필요'],['awaiting','보호자 응답 대기'],['confirmed','예약 확정'],['closed','종료']].map(x=>'<button class="'+((state.hBookingFilter||'all')===x[0]?'selected':'')+'" data-action="booking-filter" data-value="'+x[0]+'" aria-pressed="'+String((state.hBookingFilter||'all')===x[0])+'">'+x[1]+'</button>').join('')+'</div><button class="hi-sort-button" data-action="booking-sort">'+hsIcon('filter',16)+(state.hSort==='urgency'?'긴급도순':'최신순')+'</button></div>';
  const inbox='<section class="hi-inbox"><header class="hi-inbox-heading"><h2>예약 관리</h2><span>'+shown.length+'건</span></header>'+(!live.length?'<p class="hi-no-booking">아직 접수된 예약 요청이 없습니다.</p>':'')+chips+hiInboxGroups(shown)+'</section>';
  const current=all.find(x=>x.id===state.hDetailBookingId);
- return topbar('병원 관리','')+header+(state.hTab==='points'?hWalletSection():counts)+(state.hTab==='bookings'?inbox:'')+(state.hTab==='rx'?zpHospitalRxSection():'')+`${state.hTab==='status'?tabTitle('진료 상태')+`<div class="two-col"><div class="panel"><h3>진료 수용 상태</h3><p class="desc">일반 진료와 응급 진료는 따로 설정되며, 변경하면 보호자용 병원 목록에 반영됩니다.</p>${hiStatusRow('normal','일반 진료','change-status',s.status,[['available','현재 접수 가능'],['busy','혼잡'],['check','확인 필요']])}${hiStatusRow('emergency','응급 진료','change-emergency',s.emergencyStatus,[['check','확인 필요'],['available','문의 가능'],['busy','혼잡'],['unavailable','수용 어려움']])}<p class="hi-status-help">상태는 선택하는 즉시 저장됩니다. 응급 진료 상태는 병원이 직접 입력하며, 보호자에게는 전화로 확인하도록 안내됩니다.</p><form id="status-settings" class="hi-guide-form"><h3>보호자 안내 문구</h3><p class="desc">아래 내용은 "안내 문구 저장"을 눌러야 반영됩니다.</p><div class="field"><label>병원 운영 공지</label><textarea name="notice" maxlength="250" placeholder="예: 현재 야간 인력이 제한되어 있습니다.">${e(s.notice||'')}</textarea></div><label class="radio-row" style="margin-bottom:14px"><input type="checkbox" name="emergency" ${s.emergency?'checked':''}>“응급은 전화로 문의해 주세요” 문구 표시</label><p class="hi-checkbox-help">응급 진료 상태와 별개로, 보호자 앱 병원 정보에 전화 문의 안내 문구를 함께 보여줍니다.</p><button class="btn" type="submit">안내 문구 저장</button></form></div><div class="panel"><h3>보호자 화면 미리보기</h3><dl class="hi-preview-list"><div><dt>일반 진료</dt><dd>${statusWidget(h)}</dd></div><div><dt>응급 진료</dt><dd>${e(({available:'문의 가능',busy:'혼잡',unavailable:'수용 어려움'})[s.emergencyStatus]||'표시 안 함 (확인 필요 상태)')}</dd></div><div><dt>응급 안내 문구</dt><dd>${s.emergency?'“응급은 전화로 문의해 주세요” 표시':'표시 안 함'}</dd></div></dl><p class="desc">${s.updatedAt?'마지막 변경 ':''}<span id="hi-status-updated">${updateText(s.updatedAt)}</span></p><p class="desc">${e(s.notice||'병원 공지가 없습니다.')}</p><div class="banner warning">진료 가능 여부는 병원에 전화해 최종 확인해 주세요.</div></div></div>`:''}${state.hTab==='vetqa'?hVetqaSection():''}${state.hTab==='questions'?tabTitle('진료 전 질문')+hWalletLink()+`<div class="grid two">${q.map(x=>`<div class="panel"><span class="status ${x.status==='answered'?'available':'busy'}">${x.status==='answered'?'답변 등록':'답변 대기'}</span><h3 style="margin-top:12px">${e(x.petName||'반려동물')}의 질문</h3><p class="preline">${e(x.text)}</p><p class="desc">작성 ${dateTime(x.createdAt)}</p><div class="divider"></div><div class="field"><label>병원 답변</label><textarea id="answer-${e(x.id)}" maxlength="1200" placeholder="보호자에게 보낼 답변을 입력해 주세요">${e(x.answer||'')}</textarea></div><button class="btn small" data-action="answer" data-id="${e(x.id)}">답변 저장</button></div>`).join('')||'<div class="empty">등록된 질문이 없습니다.</div>'}</div>`:''}${state.hTab==='info'?tabTitle('병원 정보')+hWalletLink()+hiQuestionsLink()+`<div class="grid two"><div class="panel"><h3>병원 기본 정보</h3><dl class="hi-basic-info"><div><dt>주소</dt><dd>${e(h.address)}</dd></div><div><dt>전화</dt><dd>${e(h.phone||'공개 연락처 미확인')}</dd></div></dl><div class="hi-public-note"><span>보호자에게 표시되는 진료시간 안내</span><p>${e(h.hours)}</p></div><div class="banner">공개자료 기반 기본 정보입니다. 실제 병원 확인 전에는 수정된 내용을 검증된 정보로 표시하지 않습니다.</div><div class="divider"></div><h3>진료 가능 과목·진료 동물 등록</h3><form id="hospital-service"><div class="field"><label>추가 진료 항목</label><select name="service">${['일반 진료','내과','피부·귀','안과','치과·구강','정형외과','외과','중성화수술','심장·호흡기','비뇨기','건강검진·접종','토끼','햄스터','기니피그','조류','파충류'].map(x=>`<option>${x}</option>`).join('')}</select></div><button class="btn small" type="submit">진료 분야 추가</button></form><div class="tags hi-service-chips" style="margin-top:12px">${(s.services||[]).map(x=>`<button class="tag blue" data-action="service-remove" data-value="${e(x)}">${e(x)} ×</button>`).join('')}</div>${hiSpecialtySettings()}</div>${hiChangeRequestPanel(h)}</div>${hiCareSettings()}${hiVisitIntakes()}`:''}`+(current&&state.hTab==='bookings'?hiDetailSheet(current):'');
+ return topbar('병원 관리','')+header+(state.hTab==='points'?hWalletSection():counts)+(state.hTab==='bookings'?inbox:'')+(state.hTab==='rx'?zpHospitalRxSection():'')+`${state.hTab==='status'?tabTitle('진료 상태')+`<div class="two-col"><div class="panel"><h3>진료 수용 상태</h3><p class="desc">일반 진료와 응급 진료는 따로 설정되며, 변경하면 보호자용 병원 목록에 반영됩니다.</p>${hiStatusRow('normal','일반 진료','change-status',s.status,[['available','현재 접수 가능'],['busy','혼잡'],['check','확인 필요']])}${hiStatusRow('emergency','응급 진료','change-emergency',s.emergencyStatus,[['check','확인 필요'],['available','문의 가능'],['busy','혼잡'],['unavailable','수용 어려움']])}<p class="hi-status-help">상태는 선택하는 즉시 저장됩니다. 응급 진료 상태는 병원이 직접 입력하며, 보호자에게는 전화로 확인하도록 안내됩니다.</p><form id="status-settings" class="hi-guide-form"><h3>보호자 안내 문구</h3><p class="desc">아래 내용은 "안내 문구 저장"을 눌러야 반영됩니다.</p><div class="field"><label>병원 운영 공지</label><textarea name="notice" maxlength="250" placeholder="예: 현재 야간 인력이 제한되어 있습니다.">${e(s.notice||'')}</textarea></div><label class="radio-row" style="margin-bottom:14px"><input type="checkbox" name="emergency" ${s.emergency?'checked':''}>“응급은 전화로 문의해 주세요” 문구 표시</label><p class="hi-checkbox-help">응급 진료 상태와 별개로, 보호자 앱 병원 정보에 전화 문의 안내 문구를 함께 보여줍니다.</p><button class="btn" type="submit">안내 문구 저장</button></form></div><div class="panel"><h3>보호자 화면 미리보기</h3><dl class="hi-preview-list"><div><dt>일반 진료</dt><dd>${statusWidget(h)}</dd></div><div><dt>응급 진료</dt><dd>${e(({available:'문의 가능',busy:'혼잡',unavailable:'수용 어려움'})[s.emergencyStatus]||'표시 안 함 (확인 필요 상태)')}</dd></div><div><dt>응급 안내 문구</dt><dd>${s.emergency?'“응급은 전화로 문의해 주세요” 표시':'표시 안 함'}</dd></div></dl><p class="desc">${s.updatedAt?'마지막 변경 ':''}<span id="hi-status-updated">${updateText(s.updatedAt)}</span></p><p class="desc">${e(s.notice||'병원 공지가 없습니다.')}</p><div class="banner warning">진료 가능 여부는 병원에 전화해 최종 확인해 주세요.</div></div></div>`:''}${state.hTab==='questions'?tabTitle('진료 전 질문')+hWalletLink()+`<div class="grid two">${q.map(x=>`<div class="panel"><span class="status ${x.status==='answered'?'available':'busy'}">${x.status==='answered'?'답변 등록':'답변 대기'}</span><h3 style="margin-top:12px">${e(x.petName||'반려동물')}의 질문</h3><p class="preline">${e(x.text)}</p><p class="desc">작성 ${dateTime(x.createdAt)}</p><div class="divider"></div><div class="field"><label>병원 답변</label><textarea id="answer-${e(x.id)}" maxlength="1200" placeholder="보호자에게 보낼 답변을 입력해 주세요">${e(x.answer||'')}</textarea></div><button class="btn small" data-action="answer" data-id="${e(x.id)}">답변 저장</button></div>`).join('')||'<div class="empty">등록된 질문이 없습니다.</div>'}</div>`:''}${state.hTab==='info'?tabTitle('병원 정보')+hWalletLink()+hiQuestionsLink()+`<div class="grid two"><div class="panel"><h3>병원 기본 정보</h3><dl class="hi-basic-info"><div><dt>주소</dt><dd>${e(h.address)}</dd></div><div><dt>전화</dt><dd>${e(h.phone||'공개 연락처 미확인')}</dd></div></dl><div class="hi-public-note"><span>보호자에게 표시되는 진료시간 안내</span><p>${e(h.hours)}</p></div><div class="banner">공개자료 기반 기본 정보입니다. 실제 병원 확인 전에는 수정된 내용을 검증된 정보로 표시하지 않습니다.</div><div class="divider"></div><h3>진료 가능 과목·진료 동물 등록</h3><form id="hospital-service"><div class="field"><label>추가 진료 항목</label><select name="service">${['일반 진료','내과','피부·귀','안과','치과·구강','정형외과','외과','중성화수술','심장·호흡기','비뇨기','건강검진·접종','토끼','햄스터','기니피그','조류','파충류'].map(x=>`<option>${x}</option>`).join('')}</select></div><button class="btn small" type="submit">진료 분야 추가</button></form><div class="tags hi-service-chips" style="margin-top:12px">${(s.services||[]).map(x=>`<button class="tag blue" data-action="service-remove" data-value="${e(x)}">${e(x)} ×</button>`).join('')}</div>${hiSpecialtySettings()}</div>${hiChangeRequestPanel(h)}</div>${hiCareSettings()}${hiVisitIntakes()}`:''}`+(current&&state.hTab==='bookings'?hiDetailSheet(current):'');
 }
-function adminPage(){if(!state.adminToken)return `${topbar('제노 관리자용','플랫폼 운영 현황 · 시연 관리자')}<div class="panel" style="max-width:510px;margin:20px auto"><h3>관리자 로그인</h3><form id="admin-login"><div class="field"><label>관리자 비밀번호</label><input name="pin" type="password" required></div><button class="btn full" type="submit">운영 현황 열기</button></form>${state.local?'<p class="notice">로컬 체험 관리자 비밀번호: 0000</p>':''}</div>`;let a=state.adminStats||{bookings:0,questions:0,confirmed:0,hospitals:3};return `${topbar('제노 운영 현황','3개 병원 연동 체험 데이터에 대한 집계')}<div class="dashboard-hero"><div><span class="eyebrow" style="color:#9ed6ff">ZENO ADMIN</span><h2>청주 파일럿 운영 화면</h2><p>병원 참여 → 실제 이용 → 재이용 검증</p></div><button class="btn secondary small" data-action="admin-logout">로그아웃</button></div><div class="metric-grid"><div class="metric"><span class="micon">🏥</span><strong>${a.hospitals}</strong><small>연동 구성 병원</small></div><div class="metric"><span class="micon">📅</span><strong>${a.bookings}</strong><small>데모 예약 수</small></div><div class="metric"><span class="micon">💬</span><strong>${a.questions}</strong><small>데모 질문 수</small></div></div><div class="section"><div class="panel"><h3>서비스 운영 체크리스트</h3>${[['병원 참여','시연 병원 3곳 구성'],['실제 이용','보호자 예약·병원 수락 흐름 테스트'],['재이용 검증','예약 후 기록·질문·혜택 이용 지표 측정']].map((x,i)=>`<div class="row-line"><div><strong>0${i+1} ${x[0]}</strong><div class="sub">${x[1]}</div></div><span class="tag blue">MVP</span></div>`).join('')}</div></div><div class="banner warning">진료·예약 실적은 병원의 실제 운영 자료로 확인해야 합니다.</div>${hiAdminEvidenceSection()}<p style="text-align:center;margin-top:16px"><button class="btn secondary small" data-action="admin-exit">병원 관리 화면으로</button></p>`}
+function adminPage(){if(!state.adminToken)return `${topbar('제노 관리자용','플랫폼 운영 현황 · 시연 관리자')}<div class="panel" style="max-width:510px;margin:20px auto"><h3>관리자 로그인</h3><form id="admin-login"><div class="field"><label>관리자 비밀번호</label><input name="pin" type="password" required></div><button class="btn full" type="submit">운영 현황 열기</button></form>${state.local?'<p class="notice">로컬 체험 관리자 비밀번호: 0000</p>':''}</div>`;let a=state.adminStats||{bookings:0,questions:0,confirmed:0,hospitals:3};return `${topbar('제노 운영 현황','3개 병원 연동 체험 데이터에 대한 집계')}<div class="dashboard-hero"><div><span class="eyebrow" style="color:#9ed6ff">ZENO ADMIN</span><h2>청주 파일럿 운영 화면</h2><p>병원 참여 → 실제 이용 → 재이용 검증</p></div><button class="btn secondary small" data-action="admin-logout">로그아웃</button></div><div class="metric-grid"><div class="metric"><span class="micon">🏥</span><strong>${a.hospitals}</strong><small>연동 구성 병원</small></div><div class="metric"><span class="micon">📅</span><strong>${a.bookings}</strong><small>데모 예약 수</small></div><div class="metric"><span class="micon">💬</span><strong>${a.questions}</strong><small>데모 질문 수</small></div></div><div class="section"><div class="panel"><h3>서비스 운영 체크리스트</h3>${[['병원 참여','시연 병원 3곳 구성'],['실제 이용','보호자 예약·병원 수락 흐름 테스트'],['재이용 검증','예약 후 기록·질문·혜택 이용 지표 측정']].map((x,i)=>`<div class="row-line"><div><strong>0${i+1} ${x[0]}</strong><div class="sub">${x[1]}</div></div><span class="tag blue">MVP</span></div>`).join('')}</div></div><div class="banner warning">진료·예약 실적은 병원의 실제 운영 자료로 확인해야 합니다.</div>${hiAdminEvidenceSection()}${hiAdminCommunitySection()}<p style="text-align:center;margin-top:16px"><button class="btn secondary small" data-action="admin-exit">병원 관리 화면으로</button></p>`}
+/* 보호자 커뮤니티 신고 관리 (2026-12-02): 신고된 메시지를 확인하고 숨김·복구, 작성자 이용 제한을 처리합니다. */
+async function hiAdminCommunityLoad(draw=true){
+ const status=state.adminCmStatus||'open';
+ try{state.adminCm=(await api('GET','/api/admin/community/reports?status='+status,null,true)).reports||[];state.adminCmError=''}
+ catch(err){state.adminCm=null;state.adminCmError=err.message}
+ if(draw)render();
+}
+function hiAdminCommunitySection(){
+ const rows=state.adminCm,status=state.adminCmStatus||'open';
+ const reason={spam:'광고·도배',abuse:'욕설·비방',privacy:'개인정보 노출',medical:'잘못된 의료 정보',other:'기타'};
+ const tabs=[['open','처리 전'],['hidden','숨김 처리'],['dismissed','문제 없음']];
+ let html='<div class="section"><div class="panel hi-adm-cm"><h3>보호자 커뮤니티 신고</h3><p class="desc">같은 메시지에 신고가 3건 쌓이면 자동으로 숨겨집니다. 내용을 확인한 뒤 숨김을 유지하거나 복구해 주세요.</p>'
+  +'<div class="tabs">'+tabs.map(t=>'<button type="button" data-action="adm-cm-tab" data-value="'+t[0]+'" class="'+(status===t[0]?'active':'')+'">'+t[1]+'</button>').join('')+'</div>';
+ if(!Array.isArray(rows))return html+'<p class="desc">'+e(state.adminCmError||'불러오는 중입니다.')+'</p></div></div>';
+ if(!rows.length)return html+'<p class="desc">해당하는 신고가 없습니다.</p></div></div>';
+ html+=rows.map(r=>'<div class="hi-adm-ev"><div class="hi-ev-head"><strong>'+e(r.room)+' · '+e(r.author.nickname)+'</strong><span class="hi-ev-badge">신고 '+r.reports+'건</span></div>'
+  +'<p class="hi-ev-line">'+r.reasons.map(x=>e(reason[x]||x)).join(', ')+' · 작성 '+e(dateTime(r.createdAt))+(r.status==='hidden'?' · 현재 숨김'+(r.hiddenReason==='reports'?'(자동)':''):r.status==='deleted'?' · 작성자가 삭제':' · 현재 공개')+'</p>'
+  +'<p class="preline" style="margin:8px 0">'+(r.body?e(r.body):'<span class="desc">(본문 없음'+(r.hasImage?' · 사진 메시지':'')+')</span>')+'</p>'
+  +(r.details?'<p class="hi-ev-line">신고 내용 · '+e(r.details)+'</p>':'')
+  +(r.author.mutedUntil?'<p class="hi-ev-line">작성자 이용 제한 중 · '+e(dateTime(r.author.mutedUntil))+'까지</p>':'')
+  +'<div class="hi-wallet-actions" style="flex-wrap:wrap">'
+  +(status!=='hidden'?'<button class="btn small" data-action="adm-cm-hide" data-id="'+r.seq+'">숨김</button>':'')
+  +(status!=='dismissed'?'<button class="btn secondary small" data-action="adm-cm-restore" data-id="'+r.seq+'">문제 없음(공개)</button>':'')
+  +'<button class="btn secondary small" data-action="adm-cm-mute" data-id="'+e(r.author.id)+'" data-value="'+(r.author.mutedUntil?0:72)+'">'+(r.author.mutedUntil?'이용 제한 해제':'작성자 3일 이용 제한')+'</button>'
+  +'</div></div>').join('');
+ return html+'</div></div>';
+}
 function hiAdminEvidenceSection(){
  const rows=state.adminEvidence;
  if(!Array.isArray(rows))return '<div class="section"><div class="panel"><h3>대표 특화 근거 검토</h3><p class="desc">'+e(state.adminEvidenceError||'불러오는 중입니다.')+'</p></div></div>';
@@ -1459,7 +1449,7 @@ document.addEventListener('click',async ev=>{let n=ev.target.closest('[data-nav]
 if(a==='close-modal'){state.modal=null;render();return}if(a==='modal-backdrop'){if(ev.target===el){state.modal=null;render()}return}
 if(a==='auth-mode'){state.authMode=val;render();return}
 if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.ownerToken='';state.owner=null;ownerId='';state.pets=[];state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');render();return}
-if(a==='refresh'){await refresh(true);if(state.hTab==='vetqa')await hVetqaLoad();toast('최신 정보를 불러왔습니다.');return}
+if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}
 if(a==='details'||a==='book'){openModal(a==='details'?'details':'book',id);return}
 if(a==='cat-waiting-shortcut'){state.query='';state.specialty='';state.exoticSpecies='';state.filter='고양이 대기실';navTo('search');return}if(a==='filter'){state.filter=val;render();return}if(a==='booking-tab'){state.bookingTab=val;render();return}
 if(a==='search-apply'){state.query=document.getElementById('hospital-search')?.value.trim()||'';render();return}
@@ -1474,7 +1464,7 @@ if(a==='ask'){openModal('ask');return}if(a==='point-calc'){openModal('point');re
 if(a==='owner-cancel'){if(confirm('예약 요청을 취소하시겠습니까?'))await mutate('PATCH','/api/bookings/'+id,{status:'cancelled',side:'owner'},'예약 요청을 취소했습니다.');return}
 if(a==='owner-confirm'){if(confirm('병원이 제안한 시간으로 확정하시겠습니까?'))await mutate('PATCH','/api/bookings/'+id,{status:'confirmed',side:'owner'},'제안된 시간으로 확정했습니다.');return}
 if(a==='hospital-alert-toggle'){await zenoHospitalAlertToggle();render();return}
-if(a==='hospital-logout'){state.hWallet=null;state.hWalletError='';state.hAdConfirm=false;state.hAdSending=false;state.hVetqa=[];state.hVetqaDrafts={};state.hVetqaFilter='waiting';state.hVetqaLoading=false;state.hVetqaError='';document.title=ZENO_H_BASE_TITLE;state.hDemoMode=false;state.hNewCount=0;state.hAlertReady=false;state.hSeenIds=[];state.hospitalToken='';sessionStorage.removeItem('zeno-h-token');sessionStorage.removeItem('zeno-h-hospital');state.hospitalBookings=[];state.hospitalQuestions=[];state.hSpecialtyKeywords=[];render();return}
+if(a==='hospital-logout'){state.hWallet=null;state.hWalletError='';state.hAdConfirm=false;state.hAdSending=false;document.title=ZENO_H_BASE_TITLE;state.hDemoMode=false;state.hNewCount=0;state.hAlertReady=false;state.hSeenIds=[];state.hospitalToken='';sessionStorage.removeItem('zeno-h-token');sessionStorage.removeItem('zeno-h-hospital');state.hospitalBookings=[];state.hospitalQuestions=[];state.hSpecialtyKeywords=[];render();return}
 if(a==='admin-ev'){
  const decision=el.dataset.decision,reviewNote=(document.getElementById('admin-ev-note-'+el.dataset.idx)?.value||'').trim();
  if(decision==='reject'&&reviewNote.length<2){toast('보류 사유를 입력해 주세요.');return}
@@ -1483,8 +1473,11 @@ if(a==='admin-ev'){
  return;
 }
 if(a==='admin-exit'){sessionStorage.removeItem('zeno-admin-mode');window.location.replace('/hospital');return}
+if(a==='adm-cm-tab'){state.adminCmStatus=val;state.adminCm=null;render();await hiAdminCommunityLoad();return}
+if(a==='adm-cm-hide'||a==='adm-cm-restore'){try{await api('PATCH','/api/admin/community/messages/'+encodeURIComponent(id),{action:a==='adm-cm-hide'?'hide':'restore'},true);toast(a==='adm-cm-hide'?'메시지를 숨겼습니다.':'메시지를 공개 상태로 두었습니다.')}catch(err){toast(err.message)}await hiAdminCommunityLoad();return}
+if(a==='adm-cm-mute'){const hours=Number(val);if(hours&&!confirm('이 작성자는 3일 동안 메시지와 사진을 보낼 수 없습니다. 진행할까요?'))return;try{await api('POST','/api/admin/community/users/'+encodeURIComponent(id)+'/mute',{hours},true);toast(hours?'3일 이용 제한을 적용했습니다.':'이용 제한을 해제했습니다.')}catch(err){toast(err.message)}await hiAdminCommunityLoad();return}
 if(a==='admin-logout'){state.adminToken='';sessionStorage.removeItem('zeno-admin-token');render();return}
-if(a==='h-tab'){state.hTab=val;state.hDetailBookingId=null;if(val==='bookings')state.hNewCount=0;if(val==='vetqa')hVetqaLoad();render();return}
+if(a==='h-tab'){state.hTab=val;state.hDetailBookingId=null;if(val==='bookings')state.hNewCount=0;render();return}
 if(a==='h-points'){
  state.hWalletReturn=state.hTab;state.hTab='points';state.hAdConfirm=false;state.hWallet=null;state.hWalletError='';
  render();window.scrollTo(0,0);await hLoadWallet();return;
@@ -1493,8 +1486,6 @@ if(a==='h-points-reload'){await hLoadWallet();return}
 if(a==='h-ad-review'){state.hAdConfirm=true;render();document.querySelector('[data-action="h-ad-start"]')?.focus();return}
 if(a==='h-ad-cancel'){state.hAdConfirm=false;render();document.querySelector('[data-action="h-ad-review"]')?.focus();return}
 if(a==='h-ad-start'){await hStartAd();return}
-if(a==='vetqa-answer'){await hVetqaSave(id);return}
-if(a==='vetqa-filter'){state.hVetqaFilter=val;render();return}
 /* CHANGED: no sample mode button. */
 if(a==='hi-open'){state.hDetailBookingId=id;state.hNewCount=0;render();document.getElementById('hi-close')?.focus();return}
 if(a==='hi-close'){state.hDetailBookingId=null;render();return}

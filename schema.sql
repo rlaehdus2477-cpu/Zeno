@@ -324,3 +324,19 @@ CREATE TABLE IF NOT EXISTS hospital_visit_intakes (
  intake_json TEXT NOT NULL, consent_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_hospital_visit_intakes ON hospital_visit_intakes(hospital_id, consent_at);
+
+-- 보호자 커뮤니티 (2026-12-02): 실시간 그룹 대화방. 기존 테이블은 변경하지 않습니다.
+-- 대화방 기본 8개는 Worker가 처음 실행될 때 INSERT OR IGNORE로 만듭니다. 지역 방은 kind='region' 행을 추가하면 됩니다.
+CREATE TABLE IF NOT EXISTS community_rooms (id TEXT PRIMARY KEY,name TEXT NOT NULL,intro TEXT NOT NULL DEFAULT '',kind TEXT NOT NULL CHECK(kind IN ('general','species','topic','region')),region_code TEXT,notice TEXT NOT NULL DEFAULT '',sort_order INTEGER NOT NULL DEFAULT 100,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS community_profiles (owner_id TEXT PRIMARY KEY,public_id TEXT NOT NULL UNIQUE,nickname TEXT NOT NULL UNIQUE COLLATE NOCASE,avatar_key TEXT,muted_until TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS community_members (room_id TEXT NOT NULL,owner_id TEXT NOT NULL,joined_at TEXT NOT NULL,last_read_seq INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(room_id,owner_id));
+CREATE INDEX IF NOT EXISTS community_members_owner ON community_members(owner_id);
+CREATE TABLE IF NOT EXISTS community_messages (seq INTEGER PRIMARY KEY AUTOINCREMENT,room_id TEXT NOT NULL,owner_id TEXT NOT NULL,client_id TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',image_id TEXT,reply_to INTEGER,status TEXT NOT NULL DEFAULT 'visible' CHECK(status IN ('visible','deleted','hidden')),hidden_reason TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(owner_id,client_id));
+CREATE INDEX IF NOT EXISTS community_messages_room ON community_messages(room_id,seq);
+CREATE INDEX IF NOT EXISTS community_messages_owner ON community_messages(owner_id,created_at);
+CREATE INDEX IF NOT EXISTS community_messages_changed ON community_messages(room_id,updated_at);
+CREATE TABLE IF NOT EXISTS community_images (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,room_id TEXT NOT NULL,r2_key TEXT NOT NULL,bytes INTEGER NOT NULL,message_seq INTEGER,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS community_images_owner ON community_images(owner_id,created_at);
+CREATE TABLE IF NOT EXISTS community_blocks (owner_id TEXT NOT NULL,blocked_owner_id TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(owner_id,blocked_owner_id));
+CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY,message_seq INTEGER NOT NULL,room_id TEXT NOT NULL,reporter_id TEXT NOT NULL,reported_owner_id TEXT NOT NULL,reason TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','hidden','dismissed')),created_at TEXT NOT NULL,handled_at TEXT,UNIQUE(message_seq,reporter_id));
+CREATE INDEX IF NOT EXISTS community_reports_status ON community_reports(status,created_at);
