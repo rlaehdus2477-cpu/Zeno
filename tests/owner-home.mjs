@@ -42,7 +42,6 @@ async function openHome({width,scheme,height=800,origin='http://zeno.test',geo=n
   if(res)return route.fulfill({status:res.status,contentType:'application/json',body:await res.text()});
   if(pn==='/owner')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
   // 로고는 worker.js 안에 base64로 들어 있다 (운영과 같은 파일)
-  if(pn==='/brand-wordmark-home-v5.webp'){const m=fs.readFileSync(path.join(root,'worker.js'),'utf8').match(/BRAND_WORDMARK_HOME\s*=\s*["'`]([A-Za-z0-9+/=]+)/);if(m)return route.fulfill({status:200,body:Buffer.from(m[1],'base64'),contentType:'image/webp'});}
   if(pn==='/brand-wordmark-v4.webp'){const m=fs.readFileSync(path.join(root,'worker.js'),'utf8').match(/BRAND_WORDMARK_ALPHA\s*=\s*["'`]([A-Za-z0-9+/=]+)/);if(m)return route.fulfill({status:200,body:Buffer.from(m[1],'base64'),contentType:'image/webp'});}
   const f=path.join(root,pn);
   if(pn!=='/'&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({status:200,body:fs.readFileSync(f)});
@@ -105,7 +104,7 @@ for(const width of [360,384,390,412,768,1024]){
     overflow:document.documentElement.scrollWidth-innerWidth,homeH:Math.round(box(home).h),
     order,
     bannerBottom:(()=>{const b=q('main.content>.banner');if(!b)return 0;const r=b.getBoundingClientRect();return Math.round(r.bottom+scrollY+parseFloat(cs(b).marginBottom))})(),
-    header:{h:Math.round(box(q('.zh2-header')).h),top:Math.round(box(q('.zh2-header')).top),bottom:Math.round(box(q('.zh2-header')).bottom),logo:(()=>{const b=q('.zh2-header .zh2-brand'),l=b&&b.querySelector('img'),t=b&&b.querySelector('.zh2-brand-tag text');return l?{ok:l.naturalWidth>0,src:l.getAttribute('src'),label:b.getAttribute('aria-label'),w:Math.round(l.getBoundingClientRect().width),tag:t&&t.textContent,tagH:t&&Math.round(t.getBoundingClientRect().height*10)/10,tagW:t&&Math.round(t.getBoundingClientRect().width),markW:Math.round(l.getBoundingClientRect().width)}:null})(),
+    header:{h:Math.round(box(q('.zh2-header')).h),top:Math.round(box(q('.zh2-header')).top),bottom:Math.round(box(q('.zh2-header')).bottom),logo:{visible:qa('.zh2-header img,.zh2-header svg:not(.zh2-region svg)').filter(x=>x.getBoundingClientRect().width>0).length,h1:q('.zh2-header h1')?.textContent.trim(),h1Hidden:(()=>{const h=q('.zh2-header h1');if(!h)return false;const r=h.getBoundingClientRect();return r.width<=1&&r.height<=1})()},regionLeft:Math.round(box(q('.zh2-header .zh2-region')).left),regionFs:cs(q('.zh2-header .zh2-region')).fontSize,
       region:q('.zh2-header .zh2-region')?.textContent.trim(),regionRight:Math.round(box(q('.zh2-header-right')).right),homeRight:Math.round(box(home).right),homeLeft:Math.round(box(home).left)},
     search:{top:Math.round(box(q('.zh2-search')).top),h:Math.round(box(q('.zh2-search')).h),ph:q('#home-hospital-search').placeholder,bg:cs(q('.zh2-search')).backgroundColor,border:cs(q('.zh2-search')).borderTopWidth,shadow:cs(q('.zh2-search')).boxShadow},
     railHead:[...q('.zeno-v10-open-section .zh2-head').children].map(x=>x.textContent.trim()),
@@ -122,14 +121,14 @@ for(const width of [360,384,390,412,768,1024]){
     condLine:(()=>{const st=getComputedStyle(q('.zh2-conditions'),'::before');return st.content!=='none'?{h:parseFloat(st.height),bg:st.backgroundColor}:null})(),
     note:{text:q('.zeno-v10-open-section .zh2-note').textContent,fs:cs(q('.zeno-v10-open-section .zh2-note')).fontSize,color:cs(q('.zeno-v10-open-section .zh2-note')).color},
     starts:['.zh2-header','.zh2-search','.zeno-v10-open-section .zh2-head h2','.zh2-allcare','.zh2-duo-item','.zh2-pass','.zh2-conditions h2','.zh2-row'].map(s=>Math.round(box(q(s)).left)),
-    ends:['.zh2-header-right','.zh2-search','.zeno-v10-open-section .zh2-more','.zh2-allcare','.zh2-pass','.zh2-row'].map(s=>Math.round(box(q(s)).right)),
+    ends:['.zh2-search','.zeno-v10-open-section .zh2-more','.zh2-allcare','.zh2-pass','.zh2-row'].map(s=>Math.round(box(q(s)).right)),
     moreWrap:qa('.zh2-more').map(b=>{const r=document.createRange();r.selectNodeContents(b.firstChild);return r.getBoundingClientRect().height>24}),
     homeOverflow:qa('.zh2-home :is(h2,strong,small,span,button,p)').filter(el=>!el.closest('.zh2-rail')&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().right>innerWidth+.5).map(el=>el.textContent.trim().slice(0,12)),
     pass:{copy:[...pass.querySelector('.zh2-pass-copy').children].map(el=>el.textContent),sizes:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontSize),weights:[...pass.querySelector('.zh2-pass-copy').children].map(el=>cs(el).fontWeight),labelColor:cs(pass.querySelector('small')).color,border:cs(pass).borderTopWidth,chev:pass.querySelectorAll('svg.zh2-chev').length,wraps:[...pass.querySelector('.zh2-pass-copy').children].some(el=>el.getBoundingClientRect().height>24||cs(el).whiteSpace!=='nowrap'),ell:[...pass.querySelector('.zh2-pass-copy').children].every(el=>cs(el).textOverflow==='ellipsis'),inside:[...pass.querySelector('.zh2-pass-copy').children].every(el=>el.getBoundingClientRect().bottom<=pass.getBoundingClientRect().bottom+.5&&el.getBoundingClientRect().top>=pass.getBoundingClientRect().top-.5),count:qa('.zh2-home [data-nav="pass"]').length,h:box(pass).h,w:box(pass).w,pad:cs(pass).padding,mt:cs(pass).marginTop,display:cs(pass).display,bg:cs(pass).backgroundColor,alt:cs(home).getPropertyValue('--h2-alt').trim()},
     smallTaps:qa('.zh2-home :is(button,a,input,[role="button"])').filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('.zeno-care-picker,.zh2-area-menu,[role="listbox"],[role="dialog"]')&&!el.matches('.zh2-search button,.zh2-search input')&&r.height<44}).map(el=>(el.className||el.tagName)+' '+Math.round(el.getBoundingClientRect().height)),
     chevRights:qa('.zh2-home .zh2-chev').filter(c=>c.closest('.zh2-allcare,.zh2-duo-item,.zh2-pass,.zh2-row,.zh2-more')).map(c=>Math.round(c.closest('.zh2-allcare,.zh2-duo-item,.zh2-pass,.zh2-row,.zh2-more').getBoundingClientRect().right-c.getBoundingClientRect().right)),
     chevSizes:[...new Set(qa('.zh2-home .zh2-chev').map(c=>Math.round(c.getBoundingClientRect().width)+'x'+Math.round(c.getBoundingClientRect().height)))],
-    tenPx:qa('.zh2-home *').filter(el=>!el.closest('.zh2-brand')).filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(cs(el).fontSize)<11).map(el=>el.textContent.trim().slice(0,12)),
+    tenPx:qa('.zh2-home *').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(cs(el).fontSize)<11).map(el=>el.textContent.trim().slice(0,12)),
     footer:(()=>{const f=q('main.content>.footer');if(!f)return null;const nb=[...document.querySelectorAll('.mobilebar')].find(n=>n.getBoundingClientRect().height>0);const banner=q('main.content>.banner');const bannerH=banner?banner.getBoundingClientRect().height+parseFloat(cs(banner).marginBottom):0;const contentEnd=Math.round(box(f).bottom-bannerH);window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const fr=f.getBoundingClientRect(),nr=nb?nb.getBoundingClientRect():null;const out={text:f.textContent.trim(),contentEnd,gap:Math.round(box(f).top-box(q('.zh2-list')).bottom),fs:cs(f).fontSize,color:cs(f).color,coveredBy:nr?Math.round(fr.bottom-nr.top):0};window.scrollTo({top:0,behavior:'instant'});return out})(),
     emoji:homeText,
     darkBg:allBg.filter(c=>lum(c)<.06),
@@ -139,21 +138,20 @@ for(const width of [360,384,390,412,768,1024]){
     brokenImgs:qa('.zh2-home img').filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src),
     nav:qa('.mobilebar button').filter(b=>b.getBoundingClientRect().height>0).map(b=>({text:b.textContent.trim(),current:b.getAttribute('aria-current'),nav:b.dataset.nav,svg:!!b.querySelector('svg'),pb:cs(b.parentElement).paddingBottom})),
     // 굵게(700) 허용: 섹션 제목 18px, 병원명 14px, PASS 제목 15px. 그 밖에 600 초과·18px 초과 금지
-    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize)})).filter(x=>(x.w>600||x.s>18)&&!(x.tag==='H2'&&x.w===700&&x.s===17)).map(x=>x.t+' '+x.w+'/'+x.s),
+    weights:qa('.zh2-home :is(h2,strong,button,span,small,p)').filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>({t:el.textContent.trim().slice(0,12),c:el.className,tag:el.tagName,w:Number(cs(el).fontWeight),s:parseFloat(cs(el).fontSize),reg:!!el.closest('.zh2-region')})).filter(x=>(x.w>600||x.s>18)&&!((x.tag==='H2'||x.reg)&&x.w===700&&x.s===17)).map(x=>x.t+' '+x.w+'/'+x.s),
     lowContrast:qa('.zh2-home :is(h2,strong,small,button,p,span)').filter(el=>!el.closest('[aria-hidden="true"]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&el.getBoundingClientRect().height>0).map(el=>{const a=lum(cs(el).color),b=lum(bgOf(el));return {t:el.textContent.trim().slice(0,14),r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.r<4.5).map(x=>x.t+' '+x.r.toFixed(2))
    };
   });
   assert.equal(errors.length,0,tag+' 스크립트 오류 '+errors.join(' | '));
   assert.ok(m.overflow<=0,tag+' 가로 넘침 '+m.overflow+'px');
   assert.deepEqual(m.brokenImgs,[],tag+' 깨진 이미지');
-  // 2026-12-03 로고: 투명 원본에서 잘라낸 워드마크 + 'PET MEDICAL PLATFORM' 벡터 글자(로고 폭 92px, 워드마크 폭에 맞춤)
-  assert.ok(m.header.logo&&m.header.logo.ok&&m.header.logo.src==='/brand-wordmark-home-v5.webp',tag+' 홈 로고 원본 '+JSON.stringify(m.header.logo));
-  assert.equal(m.header.logo.tag,'PET MEDICAL PLATFORM',tag+' 로고 아래 PET MEDICAL PLATFORM');
-  assert.ok(m.header.logo.tagH>=7.5&&m.header.logo.markW===92&&Math.abs(m.header.logo.tagW-m.header.logo.markW)<=6,tag+' 태그라인 읽히는 크기·폭 '+JSON.stringify(m.header.logo));
-  assert.equal(m.header.logo.label,'ZENO PET MEDICAL PLATFORM',tag+' 로고 대체 텍스트');
+    // 2026-12-03: 홈 맨 위에 앱 이름(로고)을 두지 않음. 지역 선택이 왼쪽 위, 화면 낭독용 제목만 숨김으로 유지
+  assert.equal(m.header.logo.visible,0,tag+' 홈 상단 로고 없음');
+  assert.ok(m.header.logo.h1==='ZENO 홈'&&m.header.logo.h1Hidden,tag+' 화면 낭독용 제목(숨김)');
+  assert.equal(m.header.regionLeft,m.header.homeLeft,tag+' 지역 선택 왼쪽 시작선');
+  assert.equal(m.header.regionFs,'17px',tag+' 지역 선택 17px');
   assert.equal(m.header.h,48,tag+' 헤더 높이 48px');
   assert.equal(m.header.region,'청주 전체',tag+' 헤더 지역');
-  assert.ok(m.header.regionRight>=m.header.homeRight-1,tag+' 지역 선택 오른쪽');
   assert.ok(m.fonts.includes('Pretendard'),tag+' 글꼴');
   // 순서
   assert.ok(m.order.every(x=>x!==null),tag+' 섹션 누락 '+JSON.stringify(m.order));

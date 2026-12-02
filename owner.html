@@ -3952,15 +3952,9 @@ html[data-theme="dark"] body #app .zh2-home,html.dark body #app .zh2-home{--zh-p
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home{--zh-press:rgba(255,255,255,.07);--zh-brand-text:var(--h2-brand);--zh-sub:#a3adba;--zh-chev:#6f7a87;--zh-field:#1f2328}}
 html body #app .zh2-home *{-webkit-tap-highlight-color:transparent}
 html body #app .zh2-home .zh2-chev{width:16px!important;height:16px!important;flex:0 0 16px!important;color:var(--zh-chev)!important}
-/* 헤더: 로고(워드마크 + 같은 폭의 태그라인) · 지역 */
-html body #app .zh2-home .zh2-header{height:48px!important;min-height:48px!important;align-items:center!important}
-html body #app .zh2-home .zh2-brand{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:0 0 92px;width:92px;margin:0;padding:0;line-height:0}
-html body #app .zh2-home .zh2-brand-mark{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;object-fit:contain}
-html body #app .zh2-home .zh2-brand-tag{display:block;width:100%;height:auto;overflow:visible}
-html body #app .zh2-home .zh2-brand-tag text{fill:#3d4b63;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:38px;font-weight:600}
-html[data-theme="dark"] body #app .zh2-home .zh2-brand,html.dark body #app .zh2-home .zh2-brand{flex-basis:104px;width:104px;padding:4px 6px;box-sizing:border-box;background:#fff;border-radius:8px}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not(.light) body #app .zh2-home .zh2-brand{flex-basis:104px;width:104px;padding:4px 6px;box-sizing:border-box;background:#fff;border-radius:8px}}
-html body #app .zh2-home .zh2-header-right{flex:0 0 auto!important;max-width:none!important;min-width:0}html body #app .zh2-home .zh2-region{min-height:44px!important;padding:0 0 0 12px!important;margin:0!important;font-size:15px!important;font-weight:500!important;white-space:nowrap!important;max-width:none!important}html body #app .zh2-home .zh2-region>span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important}
+/* 헤더: 홈 맨 위에는 앱 이름 대신 지역 선택만 (일반 앱처럼). 화면 낭독용 제목 'ZENO 홈'은 숨김으로 유지 */
+html body #app .zh2-home .zh2-header{height:48px!important;min-height:48px!important;align-items:center!important;justify-content:flex-start!important}html body #app .zh2-home .zh2-header-right{position:relative}html body #app .zh2-home .zeno-v10-area-menu{left:0!important;right:auto!important}
+html body #app .zh2-home .zh2-header-right{flex:0 0 auto!important;max-width:none!important;min-width:0}html body #app .zh2-home .zh2-region{min-height:44px!important;padding:0 12px 0 0!important;margin:0!important;font-size:17px!important;font-weight:700!important;letter-spacing:-.2px!important;white-space:nowrap!important;max-width:none!important}html body #app .zh2-home .zh2-region>span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important}
 html body #app .zh2-home .zh2-region svg{width:16px!important;height:16px!important;flex:0 0 16px!important;color:var(--zh-sub)!important}
 /* 검색 */
 html body #app .zh2-home .zh2-search-wrap{margin-top:4px!important}
@@ -4782,8 +4776,6 @@ document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof H
  if(img.classList.contains('zeno-global-brand')){const t=document.createElement('span');t.className='zeno-global-brand zeno-brand-text';t.textContent='ZENO';img.replaceWith(t)}
 },true);
 function zenoBrandLogo(){return '<img class="zeno-global-brand" src="/brand-wordmark-v4.webp" alt="ZENO">';}
-/* 2026-12-03 보호자 홈 헤더 로고: 투명 원본(무손실)에서 잘라낸 워드마크 + 벡터 글자 태그라인(작은 화면에서도 읽히도록). 다른 화면 로고(zenoBrandLogo)는 그대로 */
-function zenoHomeBrand(){return '<span class="zh2-brand" role="img" aria-label="ZENO PET MEDICAL PLATFORM"><img class="zh2-brand-mark" src="/brand-wordmark-home-v5.webp" alt="" width="503" height="135" decoding="async"><svg class="zh2-brand-tag" viewBox="0 0 503 44" aria-hidden="true" focusable="false"><text x="251.5" y="34" text-anchor="middle" textLength="495" lengthAdjust="spacing">PET MEDICAL PLATFORM</text></svg></span>';}
 function topbar(title,sub){return '<div class="top zeno-owner-top"><div><div class="mobile-logo">'+zenoBrandLogo()+'</div><h1>'+e(title)+'</h1>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div></div>'}
 
 /* Lucide v0.456.0 (https://github.com/lucide-icons/lucide/tree/0.456.0/icons)
@@ -6509,7 +6501,7 @@ function home(){
  ];
  // 2026-11-30: 특수동물은 홈 외에 들어갈 곳이 없어 다시 넣음. 고양이 친화 인증은 병원 찾기 필터(더 보기)에 있어 홈에서는 뺀 상태 유지
  return '<div class="zeno-home-v10 zh2-home">'
- +'<header class="zh2-header">'+zenoHomeBrand()
+ +'<header class="zh2-header"><h1 class="sr-only">ZENO 홈</h1>'
  +'<div class="zh2-header-right"><button type="button" class="zh2-region" data-action="home-area-toggle" aria-haspopup="listbox" aria-expanded="'+state.homeAreaOpen+'" '+(state.homeAreaOpen?'aria-controls="zeno-v10-area-menu"':'')+'>'
  +'<span>'+e(state.homeArea)+'</span>'+zenoHomeSmallIcon('chevron')+'</button>'+areaMenu+'</div>'
  +'</header>'
