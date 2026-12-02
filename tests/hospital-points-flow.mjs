@@ -1,8 +1,9 @@
-// ZENO 수의사 Q&A 흐름 자동 테스트
+// ZENO 병원 답변 포인트·보호자 홈 광고 흐름 자동 테스트 (2026-12-02: 수의사 Q&A 종료 후)
+// - 수의사 Q&A API가 제거되었는지, 기존 Q&A 적립 내역은 보존되는지 확인합니다.
 // - worker.js를 wrangler dev --local로 띄우고, 로컬 D1(임시 폴더)에서만 실행합니다.
 // - 운영 데이터베이스(--remote)에는 접속하지 않습니다.
 // - 비밀번호·비밀키는 테스트 전용 가짜 값이며 실제 값과 무관합니다.
-// 실행: node tests/vetqa-flow.mjs
+// 실행: node tests/hospital-points-flow.mjs
 import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +15,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const SECRET = 'zeno-test-only-secret-not-production';
 const PINS = {soo: 'soo-test-pin', naeum: 'naeum-test-pin', pub045: 'tplus-test-pin'};
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const PERSIST = fs.mkdtempSync(path.join(os.tmpdir(), 'zeno-vetqa-test-'));
+const PERSIST = fs.mkdtempSync(path.join(os.tmpdir(), 'zeno-points-test-'));
 const WRANGLER = path.join(ROOT, 'node_modules', '.bin', 'wrangler');
 
 // ---------- helpers ----------
@@ -112,74 +113,29 @@ async function main() {
   const soo = (await api('POST', '/api/login', {body: {hospitalId: 'soo', pin: PINS.soo}})).data.token;
   const naeum = (await api('POST', '/api/login', {body: {hospitalId: 'naeum', pin: PINS.naeum}})).data.token;
   expect(soo && naeum, '병원 로그인 실패');
-  let qid = null, privateId = null;
-
-  await check(1, '로그인 없이 질문 작성 불가', async () => {
-    const r = await api('POST', '/api/vetqa', {body: {title: '밥을 안 먹어요', body: '고양이가 이틀째 사료를 안 먹어요.', species: '고양이', field: '내과'}});
-    expect(r.status === 401 || r.status === 403, '비로그인 작성이 허용됨: ' + r.status);
+  let privateId = null;
+  await check(1, '수의사 Q&A API는 모두 제거됨 (보호자·병원·공개)', async () => {
+    const calls = [
+      ['GET', '/api/public/vetqa', {}],
+      ['GET', '/api/public/vetqa/' + legacyQuestion, {}],
+      ['POST', '/api/vetqa', {token: A, body: {title: '밥을 안 먹어요', body: '고양이가 이틀째 사료를 안 먹어요.', species: '고양이', field: '일반'}}],
+      ['GET', '/api/vetqa/mine', {token: A}],
+      ['DELETE', '/api/vetqa/' + legacyQuestion, {token: A}],
+      ['GET', '/api/hospital/vetqa?hospitalId=soo', {token: soo}],
+      ['PUT', '/api/hospital/vetqa/' + legacyQuestion + '/answer', {token: soo, body: {hospitalId: 'soo', body: '이전에 등록한 답변을 수정합니다.'}}],
+    ];
+    for (const [m, u, o] of calls) {
+      const r = await api(m, u, o);
+      expect(r.status === 404, m + ' ' + u + ' 가 아직 응답함: ' + r.status);
+    }
   });
-  await check(2, '입력 검증 (짧은 제목·잘못된 종류)', async () => {
-    const r1 = await api('POST', '/api/vetqa', {token: A, body: {title: '짧', body: '고양이가 이틀째 사료를 안 먹어요.', species: '고양이', field: '내과'}});
-    const r2 = await api('POST', '/api/vetqa', {token: A, body: {title: '밥을 안 먹어요', body: '고양이가 이틀째 사료를 안 먹어요.', species: '공룡', field: '내과'}});
-    expect(r1.status === 400 && r2.status === 400, '검증 실패: ' + r1.status + '/' + r2.status);
+  await check(2, '기존 수의사 Q&A 데이터는 삭제되지 않음', async () => {
+    const r = spawnSync(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--json', '--command',
+      "SELECT (SELECT COUNT(*) FROM vetqa_questions) q, (SELECT COUNT(*) FROM vetqa_answers) a"], {cwd: ROOT, encoding: 'utf8'});
+    const row = JSON.parse(r.stdout)[0].results[0];
+    expect(row.q === 1 && row.a === 1, '기존 Q&A 행이 사라짐: ' + JSON.stringify(row));
   });
-  await check(3, '보호자 A 질문 작성 → 공개 목록에 표시, 작성자 정보 비공개', async () => {
-    const r = await api('POST', '/api/vetqa', {token: A, body: {title: '고양이가 밥을 안 먹어요', body: '5살 고양이가 이틀째 사료를 거의 안 먹어요. 물은 마십니다.', species: '고양이', field: '내과'}});
-    expect(r.status === 201 && r.data.id, '작성 실패: ' + JSON.stringify(r.data));
-    qid = r.data.id;
-    const list = await api('GET', '/api/public/vetqa');
-    const item = (list.data.questions || []).find(q => q.id === qid);
-    expect(item && item.answerCount === 0, '공개 목록에 없음');
-    const raw = JSON.stringify(list.data);
-    expect(!raw.includes('qa_owner_a') && !raw.includes('질문자A') && !raw.includes('owner'), '작성자 정보가 공개 응답에 포함됨');
-  });
-  await check(4, '검색·종류 필터', async () => {
-    const hit = await api('GET', '/api/public/vetqa?q=' + encodeURIComponent('사료'));
-    const miss = await api('GET', '/api/public/vetqa?species=' + encodeURIComponent('강아지'));
-    expect((hit.data.questions || []).some(q => q.id === qid), '검색 결과에 없음');
-    expect(!(miss.data.questions || []).some(q => q.id === qid), '강아지 필터에 고양이 질문이 나옴');
-  });
-  await check(5, '보호자는 답변 불가, 다른 병원 계정으로 남의 병원 답변 불가', async () => {
-    const r1 = await api('PUT', '/api/hospital/vetqa/' + qid + '/answer', {token: A, body: {hospitalId: 'soo', body: '보호자가 답변을 시도합니다.'}});
-    const r2 = await api('PUT', '/api/hospital/vetqa/' + qid + '/answer', {token: naeum, body: {hospitalId: 'soo', body: '나음이 수동물병원으로 답변 시도.'}});
-    expect(r1.status >= 400 && r2.status >= 400, '권한 없는 답변 허용: ' + r1.status + '/' + r2.status);
-  });
-  await check(6, '병원 화면에 질문 표시 → 수의사 이름 선택 입력 답변', async () => {
-    const list = await api('GET', '/api/hospital/vetqa?hospitalId=soo', {token: soo});
-    expect((list.data.questions || []).some(q => q.id === qid && q.myAnswer === null), '병원 목록에 없음');
-    const r1 = await api('PUT', '/api/hospital/vetqa/' + qid + '/answer', {token: soo, body: {hospitalId: 'soo', vetName: '김수의', body: '식욕 저하가 이틀 이상이면 내원을 권합니다. 구토가 있으면 바로 오세요.'}});
-    const r2 = await api('PUT', '/api/hospital/vetqa/' + qid + '/answer', {token: naeum, body: {hospitalId: 'naeum', body: '물을 잘 마신다면 우선 관찰하되, 48시간이 넘으면 진료가 필요합니다.'}});
-    expect(r1.status === 200 && r1.data.vetName === '김수의', '수동물병원 답변 실패');
-    expect(r2.status === 200 && r2.data.vetName === '', '나음 답변(이름 없음) 실패');
-    expect(r1.data.pointsAwarded === 100 && r2.data.pointsAwarded === 100, '병원별 첫 답변 적립 실패');
-  });
-  await check(7, '공개 상세에 답변 2개, 답변 수 반영', async () => {
-    const d = await api('GET', '/api/public/vetqa/' + qid);
-    expect(d.status === 200 && d.data.answers.length === 2, '답변 수 불일치');
-    expect(d.data.answers.some(a => a.hospitalId === 'soo' && a.vetName === '김수의'), '수의사 이름 없음');
-    const list = await api('GET', '/api/public/vetqa');
-    expect(list.data.questions.find(q => q.id === qid).answerCount === 2, '목록 답변 수 미반영');
-  });
-  await check(8, '같은 병원 재답변은 수정으로 처리(중복 없음)', async () => {
-    await api('PUT', '/api/hospital/vetqa/' + qid + '/answer', {token: soo, body: {hospitalId: 'soo', vetName: '김수의', body: '수정: 이틀 이상 식욕 저하면 내원해 주세요.'}});
-    const d = await api('GET', '/api/public/vetqa/' + qid);
-    expect(d.data.answers.length === 2 && d.data.answers.find(a => a.hospitalId === 'soo').body.startsWith('수정'), '수정 처리 실패');
-  });
-  await check(9, '내 질문 목록은 본인 것만, 답변 달린 질문은 삭제 불가', async () => {
-    const mineA = await api('GET', '/api/vetqa/mine', {token: A});
-    const mineB = await api('GET', '/api/vetqa/mine', {token: B});
-    expect(mineA.data.questions.some(q => q.id === qid) && !mineB.data.questions.some(q => q.id === qid), '내 질문 분리 실패');
-    const delB = await api('DELETE', '/api/vetqa/' + qid, {token: B});
-    const delA = await api('DELETE', '/api/vetqa/' + qid, {token: A});
-    expect(delB.status === 404 && delA.status === 409, '삭제 권한 처리 실패: ' + delB.status + '/' + delA.status);
-  });
-  await check(10, '답변 없는 내 질문은 삭제되고 공개 목록에서 사라짐', async () => {
-    const r = await api('POST', '/api/vetqa', {token: B, body: {title: '강아지 산책 거부', body: '3살 강아지가 산책을 나가려 하지 않아요.', species: '강아지', field: '행동·문제행동'}});
-    const del = await api('DELETE', '/api/vetqa/' + r.data.id, {token: B});
-    const list = await api('GET', '/api/public/vetqa');
-    expect(del.status === 200 && !list.data.questions.some(q => q.id === r.data.id), '삭제 실패');
-  });
-  await check(11, '기존 진료 전 질문(/api/questions)은 그대로 동작', async () => {
+  await check(3, '기존 진료 전 질문(/api/questions)은 그대로 동작', async () => {
     const r = await api('POST', '/api/questions', {token: A, body: {hospitalId: 'soo', petName: '나비', text: '내원 전에 금식이 필요한가요?'}});
     expect(r.status === 201, '기존 질문 실패: ' + r.status);
     privateId = r.data.id;
@@ -189,10 +145,9 @@ async function main() {
   const buy = (requestId, token = soo, expectedCost = 300) => api('POST', '/api/hospital/point-ads',
     {token, body: {hospitalId: 'soo', requestId, expectedCost}});
   const ads = () => api('GET', '/api/public/hospital-ads');
-  await check(12, '병원별 잔액·접근 권한과 잔액 부족 처리', async () => {
-    const w = (await wallet()).data;
-    expect(w.balance === 100 && w.history.length === 1 && w.history[0].kind === 'vetqa', '재답변 중복 적립');
-    expect((await wallet('naeum', naeum)).data.balance === 100, '병원별 잔액 불일치');
+  await check(4, '병원별 잔액·접근 권한과 잔액 부족 처리', async () => {
+    expect((await wallet()).data.balance === 0, '신규 병원 잔액이 0이 아님');
+    expect((await wallet('naeum', naeum)).data.balance === 0, '병원별 잔액 불일치');
     for (const token of [A, naeum, null]) {
       expect((await wallet('soo', token)).status === 401, '다른 계정의 잔액 조회 허용');
       expect((await buy(crypto.randomUUID(), token)).status === 401, '권한 없는 광고 구매 허용');
@@ -200,29 +155,25 @@ async function main() {
     expect((await buy(crypto.randomUUID())).status === 409, '잔액 부족 구매 허용');
     expect((await ads()).data.ads.length === 0, '신청 전 광고 노출');
   });
-  await check(13, '기존 공개·비공개 답변 수정은 미적립', async () => {
-    const pub = await api('PUT', '/api/hospital/vetqa/' + legacyQuestion + '/answer',
-      {token: soo, body: {hospitalId: 'soo', body: '이전에 등록한 답변을 수정합니다.'}});
+  await check(5, '기존 비공개 답변 수정은 미적립', async () => {
     const priv = await api('PATCH', '/api/questions/legacy-private', {token: soo, body: {answer: '이전 안내 수정'}});
-    expect(pub.data.pointsAwarded === 0 && priv.data.pointsAwarded === 0 && (await wallet()).data.balance === 100, '기존 답변에 신규 포인트 적립');
+    expect(priv.data.pointsAwarded === 0 && (await wallet()).data.balance === 0, '기존 답변에 신규 포인트 적립');
   });
-  await check(14, '비공개 질문 첫 답변 동시 저장과 수정', async () => {
+  await check(6, '진료 전 질문 첫 답변 동시 저장과 수정', async () => {
     const answer = token => api('PATCH', '/api/questions/' + privateId, {token, body: {answer: '방문 시 진료 기록을 가져와 주세요.'}});
     expect((await answer(naeum)).status === 401, '다른 병원의 비공개 답변 허용');
     const attempts = await Promise.all([answer(soo), answer(soo)]);
     expect(attempts.every(r => r.status === 200) && attempts.map(r => r.data.pointsAwarded).sort().join() === '0,100', '동시 비공개 답변 중복 적립');
-    expect((await answer(soo)).data.pointsAwarded === 0 && (await wallet()).data.balance === 200, '비공개 답변 수정 중복 적립');
+    expect((await answer(soo)).data.pointsAwarded === 0 && (await wallet()).data.balance === 100, '비공개 답변 수정 중복 적립');
   });
-  await check(15, '공개 질문 첫 답변 동시 저장', async () => {
-    const q = await api('POST', '/api/vetqa', {token: B, body: {species:'고양이', field:'일반', title:'방문 준비물 문의', body:'방문할 때 어떤 기록을 가져가야 하나요?'}});
-    const answer = () => api('PUT', '/api/hospital/vetqa/' + q.data.id + '/answer',
-      {token:soo, body:{hospitalId:'soo', body:'방문 시 기존 기록을 지참해 주세요.'}});
-    const attempts = await Promise.all([answer(), answer()]);
-    expect(attempts.every(r => r.status === 200) && attempts.map(r => r.data.pointsAwarded).sort().join() === '0,100', '동시 공개 답변 중복 적립');
-    expect((await wallet()).data.balance === 300, '광고에 사용할 잔액이 다름');
+  await check(7, '이전 수의사 Q&A 적립 내역은 잔액·내역에 그대로 남음', async () => {
+    localSql("INSERT INTO hospital_point_entries(hospital_id,kind,reference,points,created_at) VALUES('soo','vetqa','legacy-q1',100,'2026-11-20T00:00:00.000Z'),('soo','vetqa','legacy-q2',100,'2026-11-21T00:00:00.000Z')");
+    const w = (await wallet()).data;
+    expect(w.balance === 300 && w.history.filter(x => x.kind === 'vetqa').length === 2, '이전 적립 내역 불일치: ' + JSON.stringify(w));
+    expect((await wallet('naeum', naeum)).data.balance === 0, '다른 병원 잔액 변경');
   });
   let paidId;
-  await check(16, '광고 동시 신청·재전송은 한 번만 차감하고 24시간 공개', async () => {
+  await check(8, '광고 동시 신청·재전송은 한 번만 차감하고 24시간 공개', async () => {
     expect((await buy(crypto.randomUUID(), soo, 1)).status === 409, '다른 가격으로 구매 허용');
     const ids = [crypto.randomUUID(), crypto.randomUUID()];
     const attempts = await Promise.all(ids.map(id => buy(id)));
@@ -234,11 +185,11 @@ async function main() {
     expect(Date.parse(ad.expiresAt)-Date.parse(ad.startedAt) === 24*3600000, '광고 기간 오류');
     const w = (await wallet()).data;
     expect(w.balance === 0 && w.activeUntil === ad.expiresAt && w.history.filter(x => x.kind === 'home_ad' && x.points === -300).length === 1, '잔액·광고 내역 불일치');
-    expect((await wallet('naeum', naeum)).data.balance === 100, '다른 병원의 포인트 차감');
+    expect((await wallet('naeum', naeum)).data.balance === 0, '다른 병원의 포인트 차감');
     const feed = (await ads()).data.ads;
     expect(feed.length === 1 && feed[0].hospitalId === 'soo' && Object.keys(feed[0]).sort().join() === 'expiresAt,hospitalId', '보호자 광고 공개 필드 오류');
   });
-  await check(17, '만료 시 광고 종료, 적립 내역 보존 및 새 포인트로 재집행', async () => {
+  await check(9, '만료 시 광고 종료, 적립 내역 보존 및 새 포인트로 재집행', async () => {
     localSql("UPDATE hospital_point_entries SET created_at='2026-01-01T00:00:00.000Z', expires_at='2026-01-02T00:00:00.000Z' WHERE kind='home_ad'");
     expect((await ads()).data.ads.length === 0, '만료 광고가 공개됨');
     expect((await wallet()).data.activeUntil === null && (await buy(paidId)).status === 200, '만료 처리 또는 기존 요청 재전송 오류');
