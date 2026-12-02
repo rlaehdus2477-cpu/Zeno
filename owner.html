@@ -4232,7 +4232,7 @@ function localGet(){try{return {...defaultStore(),...JSON.parse(localStorage.get
 function localSet(x){localStorage.setItem(STOREKEY,JSON.stringify(x));window.dispatchEvent(new Event('zeno-refresh'))}
 /* Presentation preview: use /owner?demo=1, never bypass server-side ownership checks. */
 const ZENO_PREVIEW_MODE=APP_MODE==='owner'&&new URLSearchParams(location.search).get('demo')==='1';
-const state={ownerToken:localStorage.getItem('zeno-owner-auth')||'',owner:null,authMode:'login',serverReady:false,profileLoaded:false,profileSaving:false,page:APP_MODE==='hospital'?'hospital':'home',internalFocusOnly:false,filter:'전체',query:'',specialty:'',exoticSpecies:'',detail:null,modal:null,local:true,settings:{},hospitalSpecialties:{},bookings:[],questions:[],reviews:[],hospitalBookings:[],hospitalQuestions:[],activeHospital:sessionStorage.getItem('zeno-h-hospital')||'soo',hospitalToken:sessionStorage.getItem('zeno-h-token')||'',adminToken:sessionStorage.getItem('zeno-admin-token')||'',pets:[],petPhotos:{},records:[],favorites:[],viewH:'soo',hTab:'bookings',appError:'',loading:false,adminStats:null,bookingTab:'전체',activeFilters:[],petTab:'전체',profileSaveError:'',authError:'',pendingAction:null,pendingPage:'',recoveryCode:'',afterRecoveryAction:null,authNotice:'',priceCategory:'전체 병원',healthCheckSpecies:'강아지',detailTab:'',symptomGuideOpen:false,symptomLabel:'',homeArea:'청주 전체',homeAreaOpen:false,homeShowAllCare:false,homeCarePickerOpen:false,homeCareSelection:'',homeCarePickerQuery:'',searchRegion:'',nearbyPosition:null,nearbyCoordinates:null,nearbyBusy:false,nearbyMissing:0,nearbyError:'',nearbyStage:'',nearbyAccuracy:0,nearbyProcessed:0,nearbyTotal:0};
+const state={ownerToken:ZENO_PREVIEW_MODE?'':(localStorage.getItem('zeno-owner-auth')||''),owner:null,authMode:'login',serverReady:false,profileLoaded:false,profileSaving:false,page:APP_MODE==='hospital'?'hospital':'home',internalFocusOnly:false,filter:'전체',query:'',specialty:'',exoticSpecies:'',detail:null,modal:null,local:true,settings:{},hospitalSpecialties:{},bookings:[],questions:[],reviews:[],hospitalBookings:[],hospitalQuestions:[],activeHospital:sessionStorage.getItem('zeno-h-hospital')||'soo',hospitalToken:sessionStorage.getItem('zeno-h-token')||'',adminToken:sessionStorage.getItem('zeno-admin-token')||'',pets:[],petPhotos:{},records:[],favorites:[],viewH:'soo',hTab:'bookings',appError:'',loading:false,adminStats:null,bookingTab:'전체',activeFilters:[],petTab:'전체',profileSaveError:'',authError:'',pendingAction:null,pendingPage:'',recoveryCode:'',afterRecoveryAction:null,authNotice:'',priceCategory:'전체 병원',healthCheckSpecies:'강아지',detailTab:'',symptomGuideOpen:false,symptomLabel:'',homeArea:'청주 전체',homeAreaOpen:false,homeShowAllCare:false,homeCarePickerOpen:false,homeCareSelection:'',homeCarePickerQuery:'',searchRegion:'',nearbyPosition:null,nearbyCoordinates:null,nearbyBusy:false,nearbyMissing:0,nearbyError:'',nearbyStage:'',nearbyAccuracy:0,nearbyProcessed:0,nearbyTotal:0};
 let toastTimer;
 function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o=document.createElement('div');o.className='toast';o.textContent=message;o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.setAttribute('aria-atomic','true');document.body.appendChild(o);clearTimeout(toastTimer);toastTimer=setTimeout(()=>o.remove(),4500)}
 /* Guest "내 아이" data is device-local and intentionally separate from account data.
@@ -4240,6 +4240,7 @@ function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o
    health records to /api/profile without an explicit account action. */
 const ZENO_GUEST_PROFILE_KEY='zeno-guest-pet-profile-v1';
 function zenoGuestProfileRead(){
+ if(ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  try{
   const data=JSON.parse(localStorage.getItem(ZENO_GUEST_PROFILE_KEY)||'{}');
   return {pets:Array.isArray(data.pets)?data.pets:[],
@@ -4251,6 +4252,7 @@ function zenoGuestProfileRead(){
 /* Backup only personal records, never ZENO authentication tokens or passwords. */
 const ZENO_BACKUP_KIND='zeno-personal-records-v1';
 function zenoCollectBackup(){
+ if(ZENO_PREVIEW_MODE)return {value:'',count:{pets:0,records:0,notes:0},account:false};
  const memorial={};
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i)||'';
@@ -4269,6 +4271,7 @@ function zenoCollectBackup(){
  return {value:JSON.stringify(data),count:{pets:count('pets'),records:count('records'),notes},account:Boolean(state.ownerToken)};
 }
 function zenoImportBackup(source){
+ if(ZENO_PREVIEW_MODE)throw Error('시연 화면에서는 기존 기록을 가져오지 않습니다.');
  if(typeof source!=='string'||source.length<25||source.length>4000000)throw Error('백업 내용을 다시 확인해 주세요.');
  let backup;try{backup=JSON.parse(source)}catch{throw Error('복사한 백업 내용이 올바르지 않습니다.')}
  if(!backup||backup.kind!==ZENO_BACKUP_KIND)throw Error('ZENO 기록 백업이 아닙니다.');
@@ -4315,6 +4318,7 @@ function zenoApplyGuestProfile(){
  state.profileSaveError='';
 }
 function zenoGuestProfileSave(){
+ if(ZENO_PREVIEW_MODE)return; // Demo changes stay in memory, never overwrite a real guest profile.
  try{
   localStorage.setItem(ZENO_GUEST_PROFILE_KEY,JSON.stringify({
    pets:state.pets,records:state.records,favorites:state.favorites
@@ -4328,10 +4332,12 @@ function zenoGuestProfileSave(){
 /* Restore local profiles from older ZENO builds only by explicit user action.
    A signed-in account remains private until the owner signs in again. */
 function zenoLegacyDeviceProfile(){
+ if(ZENO_PREVIEW_MODE)return {pets:[],records:[],favorites:[]};
  const read=key=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
  return {pets:read('zeno-pets-v2'),records:read('zeno-records-v2'),favorites:read('zeno-favorites-v2')};
 }
 function zenoImportDeviceProfile(incoming){
+ if(ZENO_PREVIEW_MODE)return {success:false,reason:'시연 화면에서는 기존 기록을 복사하지 않습니다.'};
  const previous=zenoGuestProfileRead();
  const combine=(left,right,key)=>{const used=new Set(left.map(x=>key(x)));return left.concat(right.filter(x=>{const k=key(x);if(!k||used.has(k))return false;used.add(k);return true}))};
  const merge={
