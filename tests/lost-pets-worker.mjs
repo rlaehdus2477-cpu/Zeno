@@ -14,6 +14,7 @@ let mode='ok';
 globalThis.fetch=async(input)=>{
  const u=new URL(String(input));calls.push(u);
  if(u.hostname==='apis.data.go.kr'){
+  if(u.pathname.endsWith('/sido_v2'))return Response.json({response:{header:{resultCode:'00'},body:{items:{item:[{orgCd:'6110000',orgdownNm:'서울특별시'},{orgCd:'6430000',orgdownNm:'충청북도'}]}}}});
   if(mode==='err')return new Response('<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>',{status:200,headers:{'content-type':'text/xml'}});
   if(mode==='code')return Response.json({response:{header:{resultCode:'22',resultMsg:'LIMIT'}}});
   return Response.json({response:{header:{resultCode:'00'},body:{items:{item:sample},totalCount:4}}});
@@ -34,10 +35,10 @@ const dog=r.items[1];
 assert.equal(dog.photo,'/api/public/lost-pets/photo?u='+encodeURIComponent(sample[0].popfile1));
 assert.equal(dog.sex,'수컷');assert.equal(dog.foundAt,'2026.11.28');assert.equal(dog.species,'개');assert.equal(dog.kind,'믹스견');
 assert.equal(r.items[0].photo,'','허용되지 않은 사진 호스트는 버림');
-const up=calls.find(u=>u.hostname==='apis.data.go.kr');
+const up=calls.find(u=>u.pathname.endsWith('/abandonmentPublic_v2'));
 assert.equal(up.pathname,'/1543061/abandonmentPublicService_v2/abandonmentPublic_v2');
 assert.equal(up.searchParams.get('serviceKey'),KEY,'인증키 원문 전달(이중 인코딩 없음)');
-assert.equal(up.searchParams.get('upr_cd'),'4300000');assert.equal(up.searchParams.get('_type'),'json');
+assert.equal(up.searchParams.get('upr_cd'),'6430000','충청북도 시도 코드(시도 조회로 확인)');assert.equal(up.searchParams.get('_type'),'json');
 assert.ok(!JSON.stringify(r).includes(KEY),'응답에 키가 섞이지 않음');
 // 3) 공공데이터 오류(XML·결과코드) → upstream, 키 노출 없음
 // 같은 서버 인스턴스는 정상 결과를 10분간 기억하므로, 새 인스턴스로 확인

@@ -1722,13 +1722,27 @@ function zenoLostPetItem(a){
   care:String(a.careNm||'').slice(0,40)
  };
 }
+/* 시도 코드는 공공데이터 시도 조회(sido_v2)로 확인. 실패하면 충청북도 기본값 6430000 사용. */
+let zenoChungbukCode=null;
+async function zenoLostPetsSido(env){
+ if(zenoChungbukCode)return zenoChungbukCode;
+ try{
+  const q=new URLSearchParams({serviceKey:env.ANIMAL_API_KEY,_type:'json',numOfRows:'50',pageNo:'1'});
+  const r=await fetch(ZENO_ANIMAL_API.replace(/abandonmentPublic_v2$/,'sido_v2')+'?'+q.toString(),{headers:{accept:'application/json'}});
+  const raw=JSON.parse(await r.text());
+  let list=raw?.response?.body?.items?.item||[];if(!Array.isArray(list))list=[list];
+  const hit=list.find(x=>/충청북도|충북/.test(String(x.orgdownNm||x.orgNm||'')));
+  if(hit&&/^\d{7}$/.test(String(hit.orgCd||'')))zenoChungbukCode=String(hit.orgCd);
+ }catch{}
+ return zenoChungbukCode||'6430000';
+}
 let zenoLostPetsMemo=null; /* 같은 서버 인스턴스 안 10분 메모 (workers.dev에서는 Cache API가 동작하지 않을 수 있음) */
 async function zenoLostPets(env){
  if(!env.ANIMAL_API_KEY)return {ok:false,reason:'not-configured',items:[]};
  const cache=typeof caches!=='undefined'?caches.default:null,key=new Request('https://zeno-cache.internal/lost-pets/v1');
  if(zenoLostPetsMemo&&Date.now()-zenoLostPetsMemo.at<600000)return zenoLostPetsMemo.body;
  if(cache){try{const hit=await cache.match(key);if(hit)return hit.json();}catch{}}
- const q=new URLSearchParams({serviceKey:env.ANIMAL_API_KEY,_type:'json',upr_cd:'4300000',bgnde:zenoKstYmd(60),endde:zenoKstYmd(0),pageNo:'1',numOfRows:'1000'});
+ const q=new URLSearchParams({serviceKey:env.ANIMAL_API_KEY,_type:'json',upr_cd:await zenoLostPetsSido(env),bgnde:zenoKstYmd(60),endde:zenoKstYmd(0),pageNo:'1',numOfRows:'1000'});
  let raw;
  try{const r=await fetch(ZENO_ANIMAL_API+'?'+q.toString(),{headers:{accept:'application/json'}});if(!r.ok)throw Error('http '+r.status);raw=JSON.parse(await r.text())}
  catch(err){console.error('ZENO LOST-PETS upstream',String(err&&err.message||err).replace(env.ANIMAL_API_KEY,'***'));return {ok:false,reason:'upstream',items:[]}}
