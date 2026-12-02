@@ -5271,14 +5271,14 @@ function zenoBookingFlow(h){
  const petChoices=state.pets.filter(p=>p.species===chosenKind).map(p=>'<button class="zeno-book-pet'+(defaultPet?.id===p.id?' selected':'')+'" type="button" data-action="book-pet" data-id="'+e(p.id)+'" aria-pressed="'+(defaultPet?.id===p.id)+'">'+e(p.name)+'</button>').join('');
  const optionHint=chosenKind==='고양이'||chosenKind==='강아지'?'': '<p class="zeno-book-hint">이 동물종의 진료 가능 여부를 예약 전에 병원에 전화로 확인해 주세요.</p>';
  const kindText='<div class="zeno-book-summary"><span>'+e(chosenKind)+' · '+e(selected)+'</span><button type="button" data-action="zeno-book-back">변경</button></div>';
- const body='<form id="booking-form"><p class="zeno-book-step-label"><span>2 / 2</span> 예약 정보</p><div class="zeno-book-progress" aria-label="2단계"><i class="active"></i><i class="active"></i></div>'+kindText
+ const body='<form id="booking-form">'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'<p class="zeno-disclaimer">시연 화면입니다. 입력한 내용은 저장하거나 병원에 전송하지 않습니다.</p>':'')+'<p class="zeno-book-step-label"><span>2 / 2</span> 예약 정보</p><div class="zeno-book-progress" aria-label="2단계"><i class="active"></i><i class="active"></i></div>'+kindText
  +'<p class="zeno-book-intro">병원이 요청을 수락한 뒤 방문 시간이 확정됩니다.</p>'
  +'<input type="hidden" name="hospitalId" value="'+e(h.id)+'"><input type="hidden" name="petId" value="'+e(defaultPet?.id||'')+'">'
  +'<input type="hidden" id="zeno-book-species" name="species" value="'+e(chosenKind)+'">'
  +'<input type="hidden" id="zeno-book-service" name="service" value="'+e(selected)+'">'
  +'<div class="zeno-book-picker"><h3>진료받을 아이</h3><p>등록한 아이를 선택하거나 이름을 입력하세요.</p><div class="zeno-book-pets">'+petChoices+'<button type="button" class="zeno-book-pet" data-action="book-pet" data-id="">직접 입력</button></div></div>'
- +'<div class="formgrid"><div class="field"><label for="zeno-book-owner-name">보호자 이름</label><input id="zeno-book-owner-name" value="'+e(state.owner?.displayName||'로그인 보호자')+'" readonly></div>'
- +'<div class="field"><label for="zeno-book-owner-phone">연락처</label><input id="zeno-book-owner-phone" name="ownerPhone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="15" placeholder="010-1234-5678" pattern="[0-9-]{10,15}"></div>'
+ +'<div class="formgrid"><div class="field"><label for="zeno-book-owner-name">보호자 이름</label><input id="zeno-book-owner-name" value="'+e(state.owner?.displayName||(ZENO_PREVIEW_MODE?'시연 보호자':'로그인 보호자'))+'" readonly></div>'
+ +'<div class="field"><label for="zeno-book-owner-phone">연락처</label><input id="zeno-book-owner-phone" name="ownerPhone" type="tel" inputmode="tel" autocomplete="tel"'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'':' required')+' maxlength="15" placeholder="010-1234-5678" pattern="[0-9-]{10,15}"></div>'
  +'<div class="field"><label for="zeno-book-pet-name">반려동물 이름</label><input id="zeno-book-pet-name" name="petName" required maxlength="30" placeholder="아이 이름" value="'+e(defaultPet?.name||'')+'"></div>'
  +'<details class="zeno-book-optional"><summary>추가 정보 <span>품종 · 나이 · 체중 (선택)</span></summary><div class="zeno-book-optional-grid"><div class="field"><label for="zeno-book-breed">품종 (선택)</label><input id="zeno-book-breed" name="breed" maxlength="35" placeholder="예: 코리안숏헤어" value="'+e(defaultPet?.breed||'')+'"></div>'
  +'<div class="field"><label for="zeno-book-age">나이 (선택)</label><input id="zeno-book-age" name="age" maxlength="20" placeholder="예: 4세" value="'+e(defaultPet?.age||'')+'"></div>'
@@ -5287,7 +5287,7 @@ function zenoBookingFlow(h){
  +'<div class="field"><label for="zeno-book-date">희망 날짜</label><input id="zeno-book-date" name="date" type="date" min="'+today()+'" value="'+defaultBookingDate()+'" required></div>'
  +'<div class="field"><label for="zeno-book-time">희망 시간</label><input id="zeno-book-time" name="time" type="time" value="'+defaultBookingTime()+'" required></div>'
  +zenoIntakeMarkup()
- +'</div>'+optionHint+'<div class="zeno-book-actions"><button class="btn full" type="submit">예약 요청하기</button><p class="zeno-book-action-note">요청만으로 예약이 확정되지는 않습니다.</p></div></form>';
+ +'</div>'+optionHint+'<div class="zeno-book-actions"><button class="btn full" type="submit">'+(ZENO_PREVIEW_MODE&&!state.ownerToken?'예약 화면 확인':'예약 요청하기')+'</button><p class="zeno-book-action-note">요청만으로 예약이 확정되지는 않습니다.</p></div></form>';
  return {title:'예약 정보 · '+h.name,body};
 }
 /* Visible operating hours are independent from "open now" eligibility.
@@ -7840,7 +7840,7 @@ if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('
 if(a==='copy-recovery-code'){const code=state.recoveryCode;if(!code)return;try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요. 안전하게 보관해 주세요.')}catch(err){const input=document.getElementById('zeno-recovery-code-value');if(input){input.focus();input.select();toast('복구 코드를 선택했습니다. 길게 눌러 복사해 주세요.')}}return}
 if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();return}
 if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}
-if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
+if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
 if(a==='zeno-book-kind'||a==='zeno-book-service'){if(!state.modal||state.modal.type!=='book')return;const h=hospitalById(state.modal.id);if(!h)return;if(a==='zeno-book-kind'){if(!zenoBookingAnimals(h).includes(val))return;state.modal.kind=val;state.modal.service='';}else{if(!zenoBookingServices(h,state.modal.kind).some(x=>x[0]===val))return;state.modal.service=val;}render();return}
 if(a==='zeno-book-next'){if(!state.modal||state.modal.type!=='book')return;const h=hospitalById(state.modal.id);if(!h||!zenoBookingAnimals(h).includes(state.modal.kind)||!zenoBookingServices(h,state.modal.kind).some(x=>x[0]===state.modal.service)){toast('동물 종류와 진료 목적을 선택해 주세요.');return}state.modal.step='details';render();return}
 if(a==='zeno-book-back'){if(!state.modal||state.modal.type!=='book')return;state.modal.step='choose';render();return}
@@ -8182,6 +8182,7 @@ if(id==='owner-auth'){
 if(id==='hospital-login'){try{let x=await api('POST','/api/login',{hospitalId:d.hospitalId,pin:d.pin});state.activeHospital=x.hospitalId;state.hospitalToken=x.token;sessionStorage.setItem('zeno-h-token',x.token);sessionStorage.setItem('zeno-h-hospital',x.hospitalId);state.hTab='bookings';await loadHospital();toast('병원 관리 화면으로 연결되었습니다.')}catch(err){toast(err.message)}return}
 if(id==='admin-login'){try{let x=await api('POST','/api/admin/login',{pin:d.pin});state.adminToken=x.token;sessionStorage.setItem('zeno-admin-token',x.token);await loadAdmin();toast('관리자 화면으로 연결되었습니다.')}catch(err){toast(err.message)}return}
 if(id==='booking-form'){
+ if(ZENO_PREVIEW_MODE&&!state.ownerToken){toast('시연 모드: 실제 예약은 병원에 전송되지 않았습니다.');return;}
  if(state.bookingSubmitting)return;
  if(d.date<today()){toast('오늘 또는 이후 날짜를 선택해 주세요.');return}
  if(!hospitalById(d.hospitalId)?.linked){toast('해당 병원은 연동 대상이 아닙니다.');return}
@@ -10211,7 +10212,7 @@ document.addEventListener('click',async ev=>{
  if(a==='details'||a==='book'){
   const id=el.dataset.id,field=el.dataset.field;
   state.specialty=zsSpecialtyFor(field);
-  if(a==='book'){state.symptomLabel=note;if(!state.ownerToken){state.pendingAction={type:'book',id};navTo('login');return}}
+  if(a==='book'){state.symptomLabel=note;if(!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}}
   openModal(a,id);return;
  }
  if(a==='search'){state.symptomGuideOpen=false;state.symptomLabel=note;state.specialty=v;state.exoticSpecies='';state.query='';state.filter='전체';state.activeFilters=zs().species==='고양이'&&z.catRoom?['고양이 대기실']:[];zenoNewSearch=true;navTo('search');return}
@@ -10402,7 +10403,7 @@ function zenoCommunityPage(){
  if(!zc.loaded&&!zc.loading)setTimeout(()=>{zcLoadRooms();zcStartListTimer()},0);
  if(zc.pendingRoom&&state.ownerToken&&!zc.room){const id=zc.pendingRoom;zc.pendingRoom=null;setTimeout(()=>zcOpen(id),0)}
  return '<section class="zc-page" aria-label="보호자 커뮤니티"><div class="zc-head"><h1>보호자 커뮤니티</h1>'+(state.ownerToken?'<button type="button" data-cm="profile">내 프로필</button>':'')+'</div>'
-  +(state.ownerToken?'':'<div class="zc-login"><span>로그인하면 대화를 읽고 참여할 수 있어요.</span><button type="button" data-cm="login">로그인</button></div>')
+  +(state.ownerToken?'':ZENO_PREVIEW_MODE?'<div class="zc-login"><span>시연 중에는 대화방 목록만 공개됩니다. 메시지 열람과 참여는 계정으로 보호됩니다.</span></div>':'<div class="zc-login"><span>로그인하면 대화를 읽고 참여할 수 있어요.</span><button type="button" data-cm="login">로그인</button></div>')
   +'<div id="zc-list-box">'+zcListHtml()+'</div>'
   +'<p class="zc-note">보호자끼리 경험을 나누는 무료 공간이에요. 광고·욕설·도배, 전화번호·주소 같은 개인정보는 보낼 수 없고, 문제가 되는 메시지는 신고할 수 있어요.</p></section>';
 }
@@ -10411,7 +10412,7 @@ function zenoCommunityPage(){
 function zcRoomMeta(id){return zc.rooms.find(r=>r.id===id)||null}
 async function zcOpen(id){
  zcSyncToken();
- if(!state.ownerToken){zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
+ if(!state.ownerToken){if(ZENO_PREVIEW_MODE){toast('시연 중 대화방 목록만 볼 수 있습니다. 개인 메시지는 열리지 않습니다.');return}zc.pendingRoom=id;toast('대화방은 로그인 후 볼 수 있어요.');state.pendingPage='community';navTo('login');return}
  zcClose(true);
  const token=++zc.openToken;
  Object.assign(zc,{ready:false,room:id,info:zcRoomMeta(id),joined:!!zcRoomMeta(id)?.joined,msgs:[],bySeq:new Map(),lastSeq:0,since:'',hasMore:false,replyTo:null,attach:null,newBelow:0,readSent:0});
