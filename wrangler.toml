@@ -26,7 +26,8 @@ class_name = "CommunityRoom"
 tag = "community-v1"
 new_sqlite_classes = ["CommunityRoom"]
 
-# 대화방 사진·프로필 사진 저장소. 배포 전에 Cloudflare 대시보드에서 같은 이름의 R2 버킷을 먼저 만들어야 합니다.
-[[r2_buckets]]
-binding = "COMMUNITY_MEDIA"
-bucket_name = "zeno-community-media"
+# 대화방 사진·프로필 사진 저장소(R2)는 아직 연결하지 않았습니다. 연결 전에는 사진 기능만 꺼지고 채팅은 정상 동작합니다.
+# 켜는 방법: Cloudflare에서 R2 버킷 "zeno-community-media"를 만든 뒤 아래 세 줄의 주석(#)을 지우고 배포합니다.
+# [[r2_buckets]]
+# binding = "COMMUNITY_MEDIA"
+# bucket_name = "zeno-community-media"

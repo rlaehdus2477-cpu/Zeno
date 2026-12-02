@@ -50,14 +50,24 @@ function run(cmd, args) {
   return r.stdout;
 }
 function localSql(sql) {
-  return JSON.parse(run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--json', '--command', sql]))[0].results;
+  return JSON.parse(run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--config', path.join(PERSIST, 'wrangler.test.toml'), '--local', '--persist-to', PERSIST, '--json', '--command', sql]))[0].results;
+}
+// 사진 기능까지 검사하도록 로컬 전용 R2 바인딩을 더한 임시 설정으로 실행합니다 (운영 wrangler.toml은 건드리지 않음).
+function testConfig() {
+  let toml = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')
+    .replace(/^main = "worker.js"$/m, `main = ${JSON.stringify(path.join(ROOT, 'worker.js'))}`)
+    .replace(/^directory = "\.\/images\/feeds"$/m, `directory = ${JSON.stringify(path.join(ROOT, 'images', 'feeds'))}`);
+  if (!/binding = "COMMUNITY_MEDIA"/.test(toml.replace(/^#.*$/gm, ''))) toml += '\n[[r2_buckets]]\nbinding = "COMMUNITY_MEDIA"\nbucket_name = "zeno-community-media-test"\n';
+  const file = path.join(PERSIST, 'wrangler.test.toml');
+  fs.writeFileSync(file, toml);
+  return file;
 }
 let server;
 async function startServer() {
-  run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--file=schema.sql']);
+  run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--config', testConfig(), '--local', '--persist-to', PERSIST, '--file=schema.sql']);
   const vars = [['SESSION_SECRET', SECRET], ['ADMIN_PIN', ADMIN_PIN], ['HOSPITAL_SOO_PIN', 'soo-test-pin'], ['HOSPITAL_NAEUM_PIN', 'naeum-test-pin'], ['HOSPITAL_TPLUS_PIN', 'tplus-test-pin']]
     .flatMap(([k, v]) => ['--var', `${k}:${v}`]);
-  server = spawn(WRANGLER, ['dev', '--local', '--persist-to', PERSIST, '--ip', '127.0.0.1', '--port', String(PORT), ...vars],
+  server = spawn(WRANGLER, ['dev', '--config', path.join(PERSIST, 'wrangler.test.toml'), '--local', '--persist-to', PERSIST, '--ip', '127.0.0.1', '--port', String(PORT), ...vars],
     {cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
   let log = '';
   server.stdout.on('data', d => { log += d; });

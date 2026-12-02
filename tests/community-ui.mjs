@@ -22,15 +22,25 @@ const WRANGLER = path.join(ROOT, 'node_modules', '.bin', 'wrangler');
 const SHOTS = process.env.SCREENSHOT_DIR || 'screenshots';
 fs.mkdirSync(SHOTS, {recursive: true});
 
+// 사진 기능까지 검사하도록 로컬 전용 R2 바인딩을 더한 임시 설정으로 실행합니다 (운영 wrangler.toml은 건드리지 않음).
+function testConfig() {
+  let toml = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8')
+    .replace(/^main = "worker.js"$/m, `main = ${JSON.stringify(path.join(ROOT, 'worker.js'))}`)
+    .replace(/^directory = "\.\/images\/feeds"$/m, `directory = ${JSON.stringify(path.join(ROOT, 'images', 'feeds'))}`);
+  if (!/binding = "COMMUNITY_MEDIA"/.test(toml.replace(/^#.*$/gm, ''))) toml += '\n[[r2_buckets]]\nbinding = "COMMUNITY_MEDIA"\nbucket_name = "zeno-community-media-test"\n';
+  const file = path.join(PERSIST, 'wrangler.test.toml');
+  fs.writeFileSync(file, toml);
+  return file;
+}
 let server;
 function run(cmd, args) {
   const r = spawnSync(cmd, args, {cwd: ROOT, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} 실패\n${r.stdout}\n${r.stderr}`);
 }
 async function startServer() {
-  run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--local', '--persist-to', PERSIST, '--file=schema.sql']);
+  run(WRANGLER, ['d1', 'execute', 'zeno-live-db', '--config', testConfig(), '--local', '--persist-to', PERSIST, '--file=schema.sql']);
   const vars = [['SESSION_SECRET', 'zeno-test-only-secret'], ['HOSPITAL_SOO_PIN', 'a'], ['HOSPITAL_NAEUM_PIN', 'b'], ['HOSPITAL_TPLUS_PIN', 'c']].flatMap(([k, v]) => ['--var', `${k}:${v}`]);
-  server = spawn(WRANGLER, ['dev', '--local', '--persist-to', PERSIST, '--ip', '127.0.0.1', '--port', String(PORT), ...vars], {cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
+  server = spawn(WRANGLER, ['dev', '--config', path.join(PERSIST, 'wrangler.test.toml'), '--local', '--persist-to', PERSIST, '--ip', '127.0.0.1', '--port', String(PORT), ...vars], {cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
   let log = ''; server.stdout.on('data', d => { log += d; }); server.stderr.on('data', d => { log += d; });
   for (let i = 0; i < 90; i++) {
     await new Promise(r => setTimeout(r, 1000));
