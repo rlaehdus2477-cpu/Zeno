@@ -1233,6 +1233,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .zeno-pet-settings .zeno-pet-hospital-setting select{width:100%;min-height:44px!important;border:1px solid #d8e1ea;border-radius:10px!important;background:#fff;font-size:14px!important;padding:10px 11px!important;color:#2b465b}
 .zeno-pet-settings .zeno-pet-hospital-setting p{margin:0;font-size:11.5px!important;color:#8794a1}
 .zeno-pet-settings .zeno-pet-sex-setting{display:flex;flex-direction:column;gap:7px}
+.zeno-pet-settings .zeno-pet-basic-setting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.zeno-pet-settings .zeno-pet-basic-setting>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.zeno-pet-settings .zeno-pet-basic-setting label{font-size:14px!important;font-weight:750;color:#304f66}
+.zeno-pet-settings .zeno-pet-basic-setting input{width:100%;min-width:0;min-height:44px!important;border:1px solid #d8e1ea;border-radius:10px!important;background:#fff;font-size:16px!important;padding:10px 11px!important;color:#2b465b}
+.zeno-pet-settings .zeno-pet-basic-setting p{grid-column:1/-1;margin:0;font-size:11.5px!important;color:#8794a1}
 .zeno-pet-settings .zeno-pet-sex-setting label{font-size:14px!important;font-weight:750;color:#304f66}
 .zeno-pet-settings .zeno-pet-sex-setting select{width:100%;min-height:44px!important;border:1px solid #d8e1ea;border-radius:10px!important;background:#fff;font-size:14px!important;padding:10px 11px!important;color:#2b465b}
 .zeno-pet-settings .zeno-pet-more{border-top:1px solid #edf0f4;margin-top:1px}
@@ -7603,6 +7608,10 @@ if(m.type==='pet-settings'){
   const hospitalOptions=HOSPITALS.map(h=>'<option value="'+e(h.id)+'"'+(pet.homeHospitalId===h.id?' selected':'')+'>'+e(h.name)+'</option>').join('');
   body='<section class="zeno-pet-settings">'+zenoPetPhotoPickerMarkup(pet)
    +'<button type="button" class="zeno-pet-record-action" data-action="record" data-id="'+e(pet.id)+'"><span aria-hidden="true">＋</span> 건강 기록 추가</button>'
+   // 2026-12-02: 등록 후에도 나이·체중을 고칠 수 있도록 입력 칸 추가(기존 age·weight 필드 그대로 사용, 입력을 마치면 저장)
+   +'<div class="zeno-pet-basic-setting"><div><label for="zeno-pet-age">나이</label><input id="zeno-pet-age" data-pet-id="'+e(pet.id)+'" type="text" maxlength="22" placeholder="예: 4살" value="'+e(pet.age||'')+'" autocomplete="off"></div>'
+   +'<div><label for="zeno-pet-weight">체중</label><input id="zeno-pet-weight" data-pet-id="'+e(pet.id)+'" type="text" inputmode="decimal" maxlength="16" placeholder="예: 3.2kg" value="'+e(pet.weight||'')+'" autocomplete="off"></div>'
+   +'<p>입력을 마치면 자동으로 저장돼요. 체중 변화는 건강 기록에도 남길 수 있어요.</p></div>'
    +'<div class="zeno-pet-sex-setting"><label for="zeno-pet-sex">성별</label><select id="zeno-pet-sex" data-pet-id="'+e(pet.id)+'">'+[['','미입력'],['male','수컷'],['female','암컷']].map(([v,l])=>'<option value="'+v+'"'+(zenoPetSexValue(pet.sex)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
    +'<div class="zeno-pet-hospital-setting"><label for="zeno-pet-hospital">단골병원</label><select id="zeno-pet-hospital" data-pet-id="'+e(pet.id)+'"><option value="">설정하지 않음</option>'+hospitalOptions+'</select><p>선택하면 자동으로 저장돼요.</p></div>'
    +'<details class="zeno-pet-more"><summary>추가 설정</summary><div class="zeno-pet-more-content">'
@@ -8048,6 +8057,14 @@ document.addEventListener('change',ev=>{
   if(!pet||state.modal?.type!=='pet-settings'||state.modal.id!==pet.id)return;
   const sex=zenoPetSexValue(input.value);
   if(zenoPetSexValue(pet.sex)!==sex){if(sex)pet.sex=sex;else delete pet.sex;savePersonal();}
+  return;
+ }
+ if(input?.id==='zeno-pet-age'||input?.id==='zeno-pet-weight'){
+  const pet=state.pets.find(p=>p.id===input.dataset.petId);
+  if(!pet||state.modal?.type!=='pet-settings'||state.modal.id!==pet.id)return;
+  const field=input.id==='zeno-pet-age'?'age':'weight';
+  const value=String(input.value||'').trim().slice(0,field==='age'?22:16);
+  if(String(pet[field]||'')!==value){pet[field]=value;savePersonal();toast(field==='age'?'나이를 저장했어요.':'체중을 저장했어요.');}
   return;
  }
  if(input?.id==='zeno-pet-hospital'){
