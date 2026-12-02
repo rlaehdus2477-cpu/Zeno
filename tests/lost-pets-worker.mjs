@@ -19,7 +19,12 @@ globalThis.fetch=async(input)=>{
   if(mode==='code')return Response.json({response:{header:{resultCode:'22',resultMsg:'LIMIT'}}});
   return Response.json({response:{header:{resultCode:'00'},body:{items:{item:sample},totalCount:4}}});
  }
- if(u.hostname==='openapi.animal.go.kr')return new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'image/jpeg'}});
+ if(u.hostname==='openapi.animal.go.kr'){
+  if(u.pathname.endsWith('octet.jpeg'))return new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'application/octet-stream'}});
+  if(u.pathname.endsWith('httpfail.jpeg'))return u.protocol==='https:'?new Response(new Uint8Array([4]),{headers:{'content-type':'image/jpg'}}):new Response('blocked',{status:403});
+  if(u.pathname.endsWith('page.jpeg'))return new Response('<html>',{headers:{'content-type':'text/html'}});
+  return new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'image/jpeg'}});
+ }
  throw Error('unexpected fetch '+u);
 };
 const get=(path,env)=>worker.fetch(new Request('https://zeno.test'+path),env);
@@ -53,6 +58,12 @@ for(mode of ['err','code']){
 // 4) 사진 중계: 허용 호스트만
 let p=await get(dog.photo,{});
 assert.equal(p.status,200);assert.equal(p.headers.get('content-type'),'image/jpeg');
+// 형식이 octet-stream이어도 확장자로 판정, http 거절 시 https 재시도, 이미지가 아닌 응답은 거절
+const ph=n=>get('/api/public/lost-pets/photo?u='+encodeURIComponent('http://openapi.animal.go.kr/files/shelter/'+n),{});
+p=await ph('octet.jpeg');assert.equal(p.status,200);assert.equal(p.headers.get('content-type'),'image/jpeg');
+p=await ph('httpfail.jpeg');assert.equal(p.status,200);assert.equal(p.headers.get('content-type'),'image/jpeg');
+p=await ph('page.jpeg');assert.equal(p.status,404);
+assert.ok(calls.some(u=>u.hostname==='openapi.animal.go.kr'&&u.protocol==='https:'),'https 재시도');
 p=await get('/api/public/lost-pets/photo?u='+encodeURIComponent('https://evil.example.com/x.jpg'),{});
 assert.equal(p.status,404);
 p=await get('/api/public/lost-pets/photo?u='+encodeURIComponent('http://169.254.169.254/'),{});

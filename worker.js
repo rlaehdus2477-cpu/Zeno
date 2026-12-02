@@ -1761,10 +1761,20 @@ async function zenoLostPets(env){
 async function zenoLostPetPhoto(url){
  const target=zenoAnimalPhotoUrl(url.searchParams.get('u'));
  if(!target)return new Response('Not found',{status:404});
- let r;try{r=await fetch(target,{cf:{cacheTtl:86400,cacheEverything:true}})}catch{return new Response('Bad gateway',{status:502})}
- const type=r.headers.get('content-type')||'';
- if(!r.ok||!/^image\/(jpeg|png|gif|webp)/i.test(type))return new Response('Not found',{status:404});
- return new Response(r.body,{headers:{'content-type':type,'cache-control':'public, max-age=86400','x-content-type-options':'nosniff'}});
+ /* 2026-12-02: 국가동물보호정보시스템 사진 서버는 이미지 형식을 image/jpg·octet-stream 등으로 주거나
+    브라우저가 아닌 요청을 거절할 수 있어, 일반 브라우저 요청 머리글과 확장자 기준 형식 판정을 함께 씀 */
+ const headers={'user-agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36','accept':'image/avif,image/webp,image/apng,image/*,*/*;q=0.8','referer':'https://www.animal.go.kr/'};
+ const tries=[target];
+ if(target.startsWith('http://'))tries.push('https://'+target.slice(7));
+ for(const t of tries){
+  let r;try{r=await fetch(t,{headers,redirect:'follow',cf:{cacheTtl:86400,cacheEverything:true}})}catch(err){console.error('ZENO LOST-PETS photo fetch',t,String(err&&err.message||err));continue}
+  const raw=(r.headers.get('content-type')||'').toLowerCase();
+  const ext=(t.match(/\.(jpe?g|png|gif|webp)(?:$|\?)/i)||[])[1]?.toLowerCase();
+  const type=/^image\/(jpe?g|png|gif|webp)/.test(raw)?raw.replace('image/jpg','image/jpeg'):ext?{jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'}[ext]:'';
+  if(!r.ok||!type||/text\/html|json|xml/.test(raw)){console.error('ZENO LOST-PETS photo',t,r.status,raw);continue}
+  return new Response(r.body,{headers:{'content-type':type,'cache-control':'public, max-age=86400','x-content-type-options':'nosniff'}});
+ }
+ return new Response('Not found',{status:404});
 }
 /* >>> COMMUNITY (2026-12-02)
    보호자 커뮤니티: 실시간 그룹 대화방.
