@@ -3953,18 +3953,7 @@ html body .zeno-pets-page .zeno-pets-head{display:flex;align-items:center;justif
 html body .zeno-pets-page .section-title.zeno-pets-head{margin-bottom:0!important}
 .zeno-pets-add{min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0;background:transparent;color:#1A7CFF;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .zeno-pets-list,.zeno-pets-manage-list{list-style:none;margin:0;padding:0}
-.zeno-pets-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid #f0f2f4}
-.zeno-pets-row:last-child{border-bottom:0}
-.zeno-pets-row-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer;font:inherit}
-html body .zeno-pets-page .zeno-pets-row-avatar{position:relative;flex:0 0 44px;width:44px!important;height:44px!important;font-size:17px!important;margin:0!important;grid-column:auto;grid-row:auto}
-.zeno-pets-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.zeno-pets-row-text strong{font-size:15px;font-weight:600;color:#191f28;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zeno-pets-row-meta{font-size:13px;color:#6b7684;line-height:1.4}
-.zeno-pets-row-hospital{font-size:12px;color:#8b95a1;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zeno-pets-row-chevron{flex:0 0 auto;color:#b0b8c1;font-size:20px;line-height:1;padding:0 4px}
-.zeno-pets-row-record{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 0 0 8px;border:0;background:transparent;cursor:pointer;white-space:nowrap}
-.zeno-pets-row-record span{display:inline-flex;align-items:center;height:30px;padding:0 10px;border:1px solid #e5e8eb;border-radius:8px;background:#fff;color:#4e5968;font-size:13px;font-weight:500}
-.zeno-pets-row-main:focus-visible,.zeno-pets-row-record:focus-visible,.zeno-pets-add:focus-visible,.zeno-pets-manage-row:focus-visible{outline:2px solid #1A7CFF;outline-offset:2px;border-radius:8px}
+.zeno-hb-main:focus-visible,.zeno-hb-record:focus-visible,.zeno-tl-delete:focus-visible,.zeno-pets-add:focus-visible,.zeno-pets-manage-row:focus-visible{outline:2px solid #1A7CFF;outline-offset:2px;border-radius:8px}
 html body .zeno-pets-page .zeno-pets-manage .section-title{margin-bottom:4px}
 .zeno-pets-manage-list li{border-bottom:1px solid #f0f2f4}
 .zeno-pets-manage-list li:last-child{border-bottom:0}
@@ -3975,6 +3964,52 @@ html body .zeno-pets-page .zeno-pets-manage .section-title{margin-bottom:4px}
 .zeno-pets-manage-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:#8b95a1;word-break:keep-all}
 .zeno-pets-manage-note+.zeno-pets-manage-note{margin-top:4px}
 html body .zeno-pets-page .zeno-pets-manage{margin-bottom:0}
+/* 2026-12-02 건강수첩 카드 · 기록 타임라인 */
+html body .zeno-pets-page .zeno-pets-booking-next{padding:10px 12px!important;gap:2px!important}
+.zeno-pets-booking-status i{font-style:normal;font-weight:500;opacity:.75;margin-right:4px}
+.zeno-pets-booking-sub{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;min-width:0}
+html body .zeno-pets-page .zeno-pets-booking-sub .zeno-pets-booking-when{min-width:0;font-size:13px!important}
+html body .zeno-pets-page .zeno-pets-booking-sub small{flex:0 0 auto;font-size:12px;color:#1A7CFF}
+html body .zeno-pets-page .zeno-pets-head{margin-bottom:8px!important}
+.zeno-hb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.zeno-hb-card{position:relative;background:#fff;border:1px solid #e5e8eb;border-radius:12px;min-width:0}
+.zeno-hb-main{display:flex;flex-direction:column;gap:10px;width:100%;padding:12px;border:0;background:transparent;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.zeno-hb-head{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding-right:84px}
+html body .zeno-pets-page .zeno-hb-avatar{position:relative;flex:0 0 56px;width:56px!important;height:56px!important;font-size:20px!important;margin:0!important;grid-column:auto;grid-row:auto;overflow:hidden}
+.zeno-hb-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.zeno-hb-name{font-size:16px;font-weight:600;line-height:1.35;color:#191f28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zeno-hb-meta{font-size:13px;line-height:1.4;color:#4e5968;overflow-wrap:anywhere}
+.zeno-hb-hospital{font-size:12px;line-height:1.4;color:#8b95a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zeno-hb-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-top:1px solid #f0f2f4;padding-top:10px}
+.zeno-hb-fact{display:flex;flex-direction:column;gap:1px;min-width:0;padding:0 8px;border-left:1px solid #f0f2f4}
+.zeno-hb-fact:first-child{padding-left:0;border-left:0}
+.zeno-hb-fact-label{font-size:12px;line-height:1.4;color:#8b95a1}
+.zeno-hb-fact-value{font-size:13px;font-weight:600;line-height:1.4;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zeno-hb-fact-value.is-empty{font-weight:400;color:#b0b8c1}
+.zeno-hb-fact-sub{font-size:12px;line-height:1.4;color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zeno-hb-record{position:absolute;top:6px;right:6px;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;cursor:pointer;white-space:nowrap}
+.zeno-hb-record span{display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:8px;background:#eaf3ff;color:#1A7CFF;font-size:13px;font-weight:600}
+.zeno-tl{list-style:none;margin:0;padding:4px 12px;background:#fff;border:1px solid #e5e8eb;border-radius:12px}
+.zeno-tl-item{position:relative;display:flex;align-items:flex-start;gap:8px;padding:12px 0 12px 18px;border-bottom:1px solid #f0f2f4}
+.zeno-tl-item:last-child{border-bottom:0}
+.zeno-tl-item:before{content:'';position:absolute;left:3px;top:0;bottom:0;width:1px;background:#e5e8eb}
+.zeno-tl-item:first-child:before{top:18px}
+.zeno-tl-item:last-child:before{bottom:calc(100% - 18px)}
+.zeno-tl-item:only-child:before{display:none}
+.zeno-tl-dot{position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:50%;background:#1A7CFF}
+.zeno-tl-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.zeno-tl-meta{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:12px;line-height:1.4;color:#8b95a1}
+.zeno-tl-date{flex:0 0 auto;color:#4e5968;font-weight:600}
+.zeno-tl-pet{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zeno-tl-pet:before{content:'·';margin-right:6px;color:#b0b8c1}
+.zeno-tl-main{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.zeno-tl-kind{flex:0 0 auto;font-size:12px;line-height:1;font-weight:600;padding:4px 6px;margin-top:1px;border-radius:6px;background:#f2f4f6;color:#4e5968}
+.zeno-tl-kind.is-visit{background:#eaf3ff;color:#1A7CFF}
+.zeno-tl-kind.is-vaccine{background:#e8f6f4;color:#0b7f74}
+.zeno-tl-title{min-width:0;font-size:14px;font-weight:500;line-height:1.45;color:#191f28;overflow-wrap:anywhere}
+.zeno-tl-delete{flex:0 0 auto;min-height:44px;min-width:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0;background:transparent;color:#8b95a1;font-size:13px;cursor:pointer}
+html body .zeno-pets-page .zeno-tl-empty{padding:24px 16px}
+html body .zeno-pets-page .zeno-pet-tabs button{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head><body><div id="app" class="app"></div><script>
 'use strict';
@@ -6578,40 +6613,77 @@ function zenoPetPhotoPickerMarkup(pet){
  return '<div class="field zeno-pet-photo-field"><label for="'+id+'">프로필 사진 (선택)</label><div class="zeno-pet-photo-picker">'+preview+
   '<div class="zeno-pet-photo-input"><input id="'+id+'" type="file" name="petPhoto" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label="반려동물 프로필 사진 선택"><small>사진을 선택하면 정사각형으로 맞춰 저장해요.</small></div></div></div>';
 }
+/* 2026-12-02 내 아이 건강수첩: 표시 전용 도우미. 저장 데이터는 바꾸지 않고, 해석할 수 없는 값은 입력한 그대로 보여 줌 */
+function zenoPetKgValue(raw){
+ const m=String(raw||'').trim().match(/(\d+(?:[.,]\d+)?)\s*(kg|㎏|킬로그램|킬로|g|그램)?/i);
+ if(!m)return null;
+ const n=parseFloat(m[1].replace(',','.'));if(!isFinite(n))return null;
+ const u=(m[2]||'').toLowerCase();
+ if(u==='g'||u==='그램')return n/1000;
+ if(u)return n;
+ return n<100?n:null; // 단위 없는 값은 입력 안내(예: 3.2kg)에 따라 kg로 보되, 100 이상은 단위를 알 수 없어 변환하지 않음
+}
+function zenoPetKgFormat(n){return (Math.round(n*100)/100).toString()+'kg'}
+function zenoPetKgText(raw){const t=String(raw||'').trim();if(!t)return '';const n=zenoPetKgValue(t);return n===null?t:zenoPetKgFormat(n)}
+function zenoPetDate(d){const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'.'+m[2]+'.'+m[3]:String(d||'')}
+function zenoPetLatestRecord(list,kinds){return list.filter(r=>kinds.includes(r.kind)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0]||null}
+function zenoPetWeightTrend(list){
+ const ws=list.filter(r=>r.kind==='체중 변화').map(r=>({r,kg:zenoPetKgValue(r.memo)})).filter(x=>x.kg!==null)
+  .sort((a,b)=>String(b.r.date||'').localeCompare(String(a.r.date||'')));
+ if(!ws.length)return null;
+ const latest=zenoPetKgFormat(ws[0].kg);
+ if(ws.length<2)return {latest,sub:zenoPetDate(ws[0].r.date)};
+ const diff=Math.round((ws[0].kg-ws[1].kg)*100)/100;
+ return {latest,sub:diff===0?'변화 없음':(diff>0?'+':'−')+Math.abs(diff)+'kg 변화'};
+}
 /* UX 2026-11-08 [2][3][4][6][7][8]: tap-anywhere pet cards, letter avatar, compact separate records. */
 function petsPage(){
  const selected=state.pets.some(p=>p.id===state.petTab)?state.petTab:'전체';
+ // 2026-12-02 건강수첩 카드: 저장된 아이 정보·건강 기록만 읽어서 표시(없으면 '미등록'). 상세(pet-settings)·기록 추가(record) 동작은 그대로 유지
  const cards=state.pets.map(p=>{
   const initial=Array.from(String(p.name||'?'))[0]||'?';
   const photoUrl=zenoPetPhotoSource(state.petPhotos[p.id]||p.photoUrl);
   const avatarPhoto='<img class="zeno-pet-avatar-img"'+(photoUrl?' src="'+e(photoUrl)+'" alt="'+e(p.name)+' 사진"':' alt="" hidden')+'>';
-  const age=String(p.age||'나이 미입력').trim();
-  const weight=String(p.weight||'체중 미입력').trim();
-  // 2026-12-02: 반복 카드 대신 간결한 리스트 행. 상세(pet-settings)·기록 추가(record) 동작은 그대로 유지
-  const meta=[p.species,age,weight].map(v=>String(v||'').trim()).filter(Boolean).join(' · ');
-  return '<li class="zeno-pets-row">'+
-   '<button type="button" class="zeno-pets-row-main" data-action="pet-settings" data-id="'+e(p.id)+'" aria-label="'+e(p.name)+' 아이 정보 열기">'+
-   '<span class="petavatar zeno-pet-avatar zeno-pets-row-avatar" aria-hidden="true"><span>'+e(initial)+'</span>'+avatarPhoto+'</span>'+
-   '<span class="zeno-pets-row-text"><strong>'+e(p.name)+'</strong>'+
-   '<span class="zeno-pets-row-meta">'+e(meta)+'</span>'+
-   (p.homeHospitalId?'<span class="zeno-pets-row-hospital">단골병원 · '+e(hospitalById(p.homeHospitalId)?.name||'병원 확인 필요')+'</span>':'')+
+  const age=String(p.age||'').trim()||'나이 미등록';
+  const weight=zenoPetKgText(p.weight)||'체중 미등록';
+  const meta=[String(p.species||'').trim(),age,weight].filter(Boolean).join(' · ');
+  const home=p.homeHospitalId?(hospitalById(p.homeHospitalId)?.name||'병원 확인 필요'):'';
+  const pr=state.records.filter(r=>r.petId===p.id);
+  const visit=zenoPetLatestRecord(pr,['진료 기록','건강검진']);
+  const vaccine=zenoPetLatestRecord(pr,['예방접종']);
+  const w=zenoPetWeightTrend(pr);
+  const fact=(label,value,sub)=>'<span class="zeno-hb-fact"><span class="zeno-hb-fact-label">'+label+'</span>'+
+   (value?'<span class="zeno-hb-fact-value">'+e(value)+'</span>'+(sub?'<span class="zeno-hb-fact-sub">'+e(sub)+'</span>':''):'<span class="zeno-hb-fact-value is-empty">미등록</span>')+'</span>';
+  return '<li class="zeno-hb-card">'+
+   '<button type="button" class="zeno-hb-main" data-action="pet-settings" data-id="'+e(p.id)+'" aria-label="'+e(p.name)+' 아이 정보 열기">'+
+   '<span class="zeno-hb-head"><span class="petavatar zeno-pet-avatar zeno-hb-avatar" aria-hidden="true"><span>'+e(initial)+'</span>'+avatarPhoto+'</span>'+
+   '<span class="zeno-hb-id"><strong class="zeno-hb-name">'+e(p.name)+'</strong>'+
+   '<span class="zeno-hb-meta">'+e(meta)+'</span>'+
+   '<span class="zeno-hb-hospital">'+(home?'단골병원 · '+e(home):'단골병원 미등록')+'</span></span></span>'+
+   '<span class="zeno-hb-facts">'+
+   fact('최근 진료',visit?zenoPetDate(visit.date):'',visit?String(visit.kind||''):'')+
+   fact('예방접종',vaccine?zenoPetDate(vaccine.date):'',vaccine?String(vaccine.memo||'').trim().split('\n')[0]:'')+
+   fact('최근 체중',w?w.latest:'',w?w.sub:'')+
    '</span></button>'+
-   '<button type="button" class="zeno-pets-row-record" data-action="record" data-id="'+e(p.id)+'" aria-label="'+e(p.name)+' 건강 기록 추가"><span>기록 추가</span></button>'+
+   '<button type="button" class="zeno-hb-record" data-action="record" data-id="'+e(p.id)+'" aria-label="'+e(p.name)+' 건강 기록 추가"><span>기록 추가</span></button>'+
    '</li>';
  }).join('');
  const records=state.records.filter(r=>selected==='전체'||r.petId===selected)
   .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ // 2026-12-02 건강 기록 타임라인: 최신순, 날짜·아이·유형·제목. 삭제는 기존 확인 모달(delete-record → confirm-delete-record) 유지
+ const kindTone=k=>({'진료 기록':'visit','건강검진':'visit','예방접종':'vaccine','체중 변화':'weight','투약 기록':'med','건강 메모':'memo'})[k]||'memo';
  const recordCards=records.map(r=>{
   const pet=state.pets.find(p=>p.id===r.petId);
   const title=String(r.memo||'').trim()||String(r.kind||'건강 기록');
-  const date=String(r.date||'날짜 미입력');
-  return '<article class="zeno-record-card">'+
-   '<div class="zeno-record-content">'+
-   '<strong class="zeno-record-title">'+e(title)+'</strong>'+
-   '<div class="zeno-record-date">'+e(date)+(r.kind?' · '+e(r.kind):'')+'</div>'+
-   '<span class="zeno-record-pet">'+e(pet?.name||'등록 해제된 아이')+'</span>'+
-   '</div><button type="button" class="zeno-record-delete-button" data-action="delete-record" data-id="'+e(r.id)+'">삭제</button>'+
-   '</article>';
+  const date=r.date?zenoPetDate(r.date):'날짜 미입력';
+  return '<li class="zeno-tl-item">'+
+   '<span class="zeno-tl-dot" aria-hidden="true"></span>'+
+   '<div class="zeno-tl-body">'+
+   '<div class="zeno-tl-meta"><span class="zeno-tl-date">'+e(date)+'</span><span class="zeno-tl-pet">'+e(pet?.name||'등록 해제된 아이')+'</span></div>'+
+   '<div class="zeno-tl-main">'+(r.kind?'<span class="zeno-tl-kind is-'+kindTone(r.kind)+'">'+e(r.kind)+'</span>':'')+
+   '<strong class="zeno-tl-title">'+e(title)+'</strong></div>'+
+   '</div><button type="button" class="zeno-tl-delete" data-action="delete-record" data-id="'+e(r.id)+'" aria-label="'+e(date)+' 기록 삭제">삭제</button>'+
+   '</li>';
  }).join('');
  // 2026-12-02: 기록 관리 기능은 화면 맨 아래 한 리스트로 모음. 노출 조건(로그인·아이 수)은 기존과 동일
  const mgRow=(attr,title,sub)=>'<li><button type="button" class="zeno-pets-manage-row" '+attr+'><span><strong>'+title+'</strong><small>'+sub+'</small></span><span class="zeno-pets-row-chevron" aria-hidden="true">›</span></button></li>';
@@ -6628,11 +6700,11 @@ function petsPage(){
   +(state.profileSaveError?'<div class="banner warning">'+e(state.profileSaveError)+' <button class="btn small" data-action="retry-profile">다시 저장</button></div>':state.profileSaving?'<p class="zeno-save-status" role="status">저장 중…</p>':'')
   +zenoPetsBookingSummary()
   +'<section class="section zeno-pet-section"><div class="section-title zeno-pets-head"><h2>등록한 아이 '+state.pets.length+'마리</h2><button type="button" class="zeno-pets-add" data-action="add-pet">+ 아이 등록</button></div>'+
-  (cards?'<ul class="zeno-pets-list">'+cards+'</ul>':'<div class="empty">등록한 아이가 없어요. 아이를 먼저 등록해 주세요.</div>')+'</section>'
+  (cards?'<ul class="zeno-hb-list">'+cards+'</ul>':'<div class="empty">등록한 아이가 없어요. 아이를 먼저 등록해 주세요.</div>')+'</section>'
   +'<section class="section zeno-record-section"><div class="section-title"><h2>건강 기록</h2></div>'+
   '<div class="zeno-pet-tabs"><button data-action="pet-tab" data-value="전체" class="'+(selected==='전체'?'active':'')+'">전체</button>'+
   state.pets.map(p=>'<button data-action="pet-tab" data-value="'+e(p.id)+'" class="'+(selected===p.id?'active':'')+'">'+e(p.name)+'</button>').join('')+
-  '</div><div class="zeno-record-list">'+(recordCards||'<div class="empty">이 아이의 건강 기록이 아직 없어요.</div>')+'</div></section>'
+  '</div>'+(recordCards?'<ol class="zeno-tl">'+recordCards+'</ol>':'<div class="empty zeno-tl-empty">'+(selected==='전체'?'아직 건강 기록이 없어요.':'이 아이의 건강 기록이 아직 없어요.')+'</div>')+'</section>'
   +'<section class="section zeno-saved-hospitals"><div class="section-title"><h2>저장한 병원 <span class="zeno-saved-total">'+state.favorites.length+'곳</span></h2></div>'+
   (state.favorites.length?'<div class="zeno-saved-list">'+HOSPITALS.filter(h=>state.favorites.includes(h.id)).map(zenoSavedHospitalCard).join('')+'</div>':'<div class="empty"><strong>아직 저장한 병원이 없어요.</strong><p>병원 상세에서 ♡를 눌러 저장해 보세요.</p><button class="btn secondary small" data-nav="search">병원 찾기</button></div>')+
   '</section>'
@@ -6780,7 +6852,7 @@ function zenoPetsBookingSummary(){
  const next=upcoming[0]||null,h=next?hospitalById(next.hospitalId):null;
  const tone={pending:'wait',accepted:'wait',suggested:'action',confirmed:'done',in_progress:'done'};
  return '<section class="zeno-pets-bookings" aria-label="내 예약"><header><h2>내 예약</h2><button type="button" data-nav="bookings">전체 보기 ›</button></header>'
- +(next?'<button type="button" class="zeno-pets-booking-next" data-nav="bookings"><span class="zeno-pets-booking-top"><strong>'+e(h?.name||'병원')+'</strong><span class="zeno-pets-booking-status is-'+(tone[next.status]||'wait')+'">'+e(STATUS[next.status]||next.status)+'</span></span><span class="zeno-pets-booking-when">'+e(zenoPetsBookingWhen(next))+(next.petName?' · '+e(next.petName):'')+'</span>'+(upcoming.length>1?'<small>다가오는 예약 '+upcoming.length+'건</small>':'')+'</button>':'<p class="zeno-pets-booking-empty">예정된 예약이 없어요.</p>')+'</section>';
+ +(next?'<button type="button" class="zeno-pets-booking-next" data-nav="bookings"><span class="zeno-pets-booking-top"><strong>'+e(h?.name||'병원')+'</strong><span class="zeno-pets-booking-status is-'+(tone[next.status]||'wait')+'" aria-label="예약 상태 '+e(STATUS[next.status]||next.status)+'"><i>예약</i>'+e(STATUS[next.status]||next.status)+'</span></span><span class="zeno-pets-booking-sub"><span class="zeno-pets-booking-when">'+e(zenoPetsBookingWhen(next))+(next.petName?' · '+e(next.petName):'')+'</span>'+(upcoming.length>1?'<small>다가오는 예약 '+upcoming.length+'건</small>':'')+'</span></button>':'<p class="zeno-pets-booking-empty">예정된 예약이 없어요.</p>')+'</section>';
 }
 function zenoPetsBookingWhen(b){
  const raw=zenoVisitAt(b).trim(),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);
