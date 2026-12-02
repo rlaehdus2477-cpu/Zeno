@@ -7520,7 +7520,7 @@ function zenoLostPetPhotos(){
  const card=(a,i)=>{
   const title=[a.species,a.kind].filter(Boolean).join(' · ')||'보호 동물';
   return '<li class="zeno-lost-pet" aria-label="'+(i+1)+' / '+n+'">'
-   +(a.photo?'<img src="'+e(a.photo)+'" alt="'+e(title+' 사진')+'" loading="'+(i<2?'eager':'lazy')+'" decoding="async">':'<span class="zeno-lost-pet-nophoto">사진 없음</span>')
+   +(a.photo?'<img src="'+e(a.photo)+'"'+(Array.isArray(a.photos)&&a.photos.length>1?' data-alt="'+e(a.photos.slice(1).join(' '))+'"':'')+' alt="'+e(title+' 사진')+'" referrerpolicy="no-referrer" loading="'+(i<2?'eager':'lazy')+'" decoding="async">':'<span class="zeno-lost-pet-nophoto">사진 없음</span>')
    +'<span class="zeno-lost-pet-copy"><strong>'+e(title)+'</strong>'
    +(a.sex||a.age?'<small>'+e([a.sex,a.age].filter(Boolean).join(' · '))+'</small>':'')
    +(a.foundAt?'<small>발견 '+e(a.foundAt)+'</small>':'')
@@ -7561,6 +7561,8 @@ document.addEventListener('scroll',ev=>{const ul=ev.target;if(!(ul instanceof El
  const b=ul.closest('.zeno-lost-step')?.querySelector('.zeno-lost-count b');if(!b||!ul.clientWidth)return;
  const i=String(Math.min(ul.children.length,Math.round(ul.scrollLeft/ul.clientWidth)+1));if(b.textContent!==i)b.textContent=i;},true);
 document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof HTMLImageElement)||!img.closest('.zeno-lost-pet'))return;
+ const alt=(img.dataset.alt||'').split(' ').filter(Boolean);
+ if(alt.length){img.dataset.alt=alt.slice(1).join(' ');img.src=alt[0];return}
  const t=document.createElement('span');t.className='zeno-lost-pet-nophoto';t.textContent='사진 없음';img.replaceWith(t);},true);
 function morePage(){
  const items=[
