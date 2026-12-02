@@ -94,11 +94,11 @@ async function main() {
       tab: document.querySelector('.mobilebar button[data-nav="community"]').innerText.trim(),
     };
   });
-  assert.equal(g.names.length, 8, '대화방 8개');
+  assert.deepEqual(g.names, ['고양이 보호자방', '강아지 보호자방', '특수동물 보호자방', '동물병원 정보 공유방'], '대화방 4개·순서');
   assert.ok(g.intro && g.empty && g.badges === 0 && g.login, '비로그인 목록 실제 데이터 표시');
   assert.ok(g.grad === 0 && g.dark === 0 && !g.emoji, '그라데이션·네이비·이모지 없음');
   assert.ok(g.h1 <= 18, '제목 크기 ' + g.h1);
-  assert.ok(g.fully >= 6, '한 화면 대화방 수 ' + g.fully);
+  assert.equal(g.fully, 4, '한 화면 대화방 수 ' + g.fully);
   assert.equal(g.tab, '커뮤니티');
   await guest.page.screenshot({path: path.join(SHOTS, 'community-list-guest-390.png')});
   await guest.page.locator('.zc-row[data-id="cat"]').click();
@@ -216,6 +216,30 @@ async function main() {
   await B.page.waitForFunction(() => !document.getElementById('zc-room'));
   await B.page.waitForFunction(() => /참여 1명/.test(document.querySelector('.zc-row[data-id="cat"] .zc-row-intro')?.textContent || ''), null, {timeout: 10000});
   report.push('B 나가기 → 고양이 보호자방 참여 1명');
+
+  // 13) 새로고침 후 참여 상태 유지, 360px 화면에서도 4개 방이 한 화면에 보임
+  await A.page.reload({waitUntil: 'domcontentloaded'});
+  await A.page.waitForFunction(() => typeof navTo === 'function');
+  await A.page.evaluate(() => navTo('community'));
+  await A.page.waitForSelector('.zc-row[data-id="cat"]');
+  assert.ok(/참여 중/.test(await A.page.locator('.zc-row[data-id="cat"] .zc-row-name').innerText()), '새로고침 후 참여 중 표시 유지');
+  const fit360 = await B.page.evaluate(() => {
+    const bar = document.querySelector('.mobilebar').getBoundingClientRect().top;
+    const rows = [...document.querySelectorAll('.zc-row')];
+    return {n: rows.length, fully: rows.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= Math.min(innerHeight, bar); }).length, overflow: document.documentElement.scrollWidth > innerWidth};
+  });
+  assert.ok(fit360.n === 4 && fit360.fully === 4 && !fit360.overflow, '360px 한 화면 4개·가로 넘침 없음 ' + JSON.stringify(fit360));
+  await B.page.screenshot({path: path.join(SHOTS, 'community-list-360.png')});
+  report.push('새로고침 후 참여 중 유지, 360px 화면에서도 대화방 4개 모두 보임·가로 넘침 없음');
+
+  // 14) 동물병원 정보 공유방 안내 문구
+  await A.page.locator('.zc-row[data-id="vet-review"]').click();
+  await A.page.waitForSelector('#zc-room .zc-notice');
+  assert.equal(await A.page.locator('#zc-room .zc-notice').innerText(), '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.');
+  const otherNotice = await A.page.evaluate(() => zc.rooms.filter(r => r.id !== 'vet-review' && r.notice).length);
+  assert.equal(otherNotice, 0, '다른 방에는 안내 문구 없음');
+  await A.page.screenshot({path: path.join(SHOTS, 'community-vet-room-390.png')});
+  report.push('동물병원 정보 공유방 안에 안내 문구 표시');
 
   for (const u of [A, B]) assert.deepEqual(u.errors, [], '페이지 오류');
   await browser.close();

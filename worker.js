@@ -1793,16 +1793,17 @@ async function zenoLostPetPhoto(url){
      메시지 본문은 항상 이 API(차단·권한 확인 포함)로만 읽습니다. DO 바인딩이 없으면 화면이 주기적으로 새로 확인합니다.
    - 사진은 R2(COMMUNITY_MEDIA)가 연결되어 있으면 R2에, 없으면 D1(community_media, BLOB)에 저장합니다 (2026-12-02).
    - 대화방 목록은 비로그인도 볼 수 있고, 메시지 읽기·쓰기는 보호자 로그인이 필요합니다. */
+/* 2026-12-02 대화방 4개로 통합: 초기 이용자가 흩어지지 않도록 동물별 3개 + 병원 정보 1개만 노출합니다.
+   - 'vet-review'는 ID·참여자·메시지를 그대로 두고 이름만 '동물병원 정보 공유방'으로 바꿉니다.
+   - CM_RETIRED_ROOMS는 목록에서만 빠집니다(active=0). 행·참여자·메시지는 지우지 않고 다른 방으로 옮기지도 않습니다.
+     cmRoom()이 active=1만 찾으므로 이 방들은 참여·나가기·읽기·쓰기·실시간 연결이 모두 404로 막힙니다. */
 const CM_ROOMS=[
- ['all','전체 보호자 소통방','반려동물 보호자 누구나 자유롭게 이야기하는 방','general',null,'',10],
- ['cat','고양이 보호자방','고양이와 함께 사는 보호자들의 대화방','species',null,'',20],
- ['dog','강아지 보호자방','강아지와 함께 사는 보호자들의 대화방','species',null,'',30],
- ['exotic','특수동물 보호자방','토끼·햄스터·조류·파충류 등 특수동물 보호자 대화방','species',null,'',40],
- ['health','건강·질환 정보 공유방','질환 관리와 투병 경험을 나누는 방','topic',null,'보호자 간 경험 공유 공간이며 수의사의 진단 및 진료를 대체하지 않습니다.',50],
- ['food','사료·영양 정보 공유방','사료·간식·영양 관리 경험을 나누는 방','topic',null,'',60],
- ['vet-review','동물병원 경험 공유방','동물병원 이용 경험을 나누는 방','topic',null,'특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.',70],
- ['region-cheongju','청주 보호자 소통방','청주 지역 보호자들의 동네 대화방','region','cheongju','',100]
+ ['cat','고양이 보호자방','고양이 일상·건강·사료·질환 정보 공유','species',null,'',10],
+ ['dog','강아지 보호자방','강아지 일상·건강·사료·질환 정보 공유','species',null,'',20],
+ ['exotic','특수동물 보호자방','토끼·햄스터·조류·파충류 등 특수동물 정보 공유','species',null,'',30],
+ ['vet-review','동물병원 정보 공유방','병원 이용 경험·진료비·입원·수술 정보 공유','topic',null,'보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.',40]
 ];
+const CM_RETIRED_ROOMS=['all','health','food','region-cheongju'];
 const CM_REPORT_REASONS=new Set(['spam','abuse','privacy','medical','other']);
 const CM_LIMITS={bodyMax:500,burstWindowMs:30e3,burstMax:5,windowMs:10*60e3,windowMax:30,dupWindowMs:2*60e3,imageMaxBytes:1000000,d1MediaMaxBytes:2e9,avatarMaxBytes:200000,imagePerHour:10,reportPerDay:20,autoHideReports:3,pageSize:50};
 let cmInit=null;
@@ -1826,6 +1827,9 @@ function cmEnsure(db){
   ].map(q=>db.prepare(q));
   const t=now();
   for(const r of CM_ROOMS)stmts.push(db.prepare('INSERT OR IGNORE INTO community_rooms(id,name,intro,kind,region_code,notice,sort_order,active,created_at) VALUES(?,?,?,?,?,?,?,1,?)').bind(...r,t));
+  // 이미 만들어진 방도 현재 이름·설명·안내·순서로 맞추고, 통합으로 빠진 방은 숨기기만 합니다(삭제 없음).
+  for(const [id,name,intro,kind,region,notice,order] of CM_ROOMS)stmts.push(db.prepare('UPDATE community_rooms SET name=?,intro=?,kind=?,region_code=?,notice=?,sort_order=?,active=1 WHERE id=?').bind(name,intro,kind,region,notice,order,id));
+  stmts.push(db.prepare(`UPDATE community_rooms SET active=0 WHERE id IN (${CM_RETIRED_ROOMS.map(()=>'?').join(',')}) AND active<>0`).bind(...CM_RETIRED_ROOMS));
   cmInit=db.batch(stmts).catch(err=>{cmInit=null;throw err});
  }
  return cmInit;

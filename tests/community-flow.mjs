@@ -97,28 +97,43 @@ function openSocket(room, ticket) {
     setTimeout(() => reject(new Error('WebSocket 연결 시간 초과')), 8000);
   });
 }
+// 2026-12-02 대화방 4개 통합 전 운영 상태(8개 방 + 기존 참여자·메시지)를 로컬 D1에 먼저 만들어 둡니다.
+// 첫 커뮤니티 요청 때 worker가 방 정보를 맞추므로, 그 전에 넣어야 실제 운영 전환과 같은 순서가 됩니다.
+const LEGACY = {owner: 'legacy-owner-1', vetText: '예전 병원 후기 메시지', healthText: '예전 건강방 메시지', retired: ['all', 'health', 'food', 'region-cheongju']};
+function seedLegacyRooms() {
+  const t = '2026-11-30T00:00:00.000Z';
+  const rooms = [['all', '전체 보호자 소통방', 'general', 10], ['cat', '고양이 보호자방', 'species', 20], ['dog', '강아지 보호자방', 'species', 30], ['exotic', '특수동물 보호자방', 'species', 40],
+    ['health', '건강·질환 정보 공유방', 'topic', 50], ['food', '사료·영양 정보 공유방', 'topic', 60], ['vet-review', '동물병원 경험 공유방', 'topic', 70], ['region-cheongju', '청주 보호자 소통방', 'region', 100]];
+  localSql(`INSERT INTO community_rooms(id,name,intro,kind,region_code,notice,sort_order,active,created_at) VALUES ${rooms.map(([id, n, k, o]) => `('${id}','${n}','old','${k}',NULL,'',${o},1,'${t}')`).join(',')};`
+    + `INSERT INTO community_profiles(owner_id,public_id,nickname,created_at,updated_at) VALUES('${LEGACY.owner}','ulegacyowner01','예전보호자','${t}','${t}');`
+    + `INSERT INTO community_members(room_id,owner_id,joined_at,last_read_seq) VALUES('vet-review','${LEGACY.owner}','${t}',0),('health','${LEGACY.owner}','${t}',0);`
+    + `INSERT INTO community_messages(room_id,owner_id,client_id,body,status,created_at,updated_at) VALUES('vet-review','${LEGACY.owner}','legacy-1','${LEGACY.vetText}','visible','${t}','${t}'),('health','${LEGACY.owner}','legacy-2','${LEGACY.healthText}','visible','${t}','${t}');`);
+}
 // 전송 제한 창을 지나간 것으로 만들어 다음 검사가 앞선 검사의 제한에 걸리지 않게 합니다.
 const cool = () => localSql("UPDATE community_messages SET created_at='2026-01-01T00:00:00.000Z'");
 const waitFor = async (fn, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
 
 async function main() {
   await startServer();
-  console.log('로컬 서버 준비 완료 (로컬 D1·DO·R2 전용)\n');
+  seedLegacyRooms();
+  console.log('로컬 서버 준비 완료 (로컬 D1·DO·R2 전용, 통합 전 8개 대화방 데이터 준비)\n');
   const A = await register('cm_owner_a'), B = await register('cm_owner_b'), C = await register('cm_owner_c'), D = await register('cm_owner_d');
   let pa, pb, firstSeq;
 
-  await check(1, '비로그인: 대화방 8개 목록 열람, 실제 데이터만 표시 (인원 0·메시지 없음)', async () => {
+  await check(1, '비로그인: 대화방 4개만 정해진 순서로 노출, 실제 데이터만 표시', async () => {
     const r = await api('GET', '/api/community/rooms');
     expect(r.status === 200, 'status ' + r.status);
-    const names = r.data.rooms.map(x => x.name);
-    expect(JSON.stringify(names) === JSON.stringify(['전체 보호자 소통방','고양이 보호자방','강아지 보호자방','특수동물 보호자방','건강·질환 정보 공유방','사료·영양 정보 공유방','동물병원 경험 공유방','청주 보호자 소통방']), '방 이름·순서: ' + names);
-    expect(r.data.rooms.every(x => x.memberCount === 0 && x.lastMessage === null && x.unread === 0), '가짜 인원·메시지가 있음');
-    const health = r.data.rooms.find(x => x.id === 'health');
-    expect(health.notice === '보호자 간 경험 공유 공간이며 수의사의 진단 및 진료를 대체하지 않습니다.', '건강방 안내 문구 누락');
-    expect(r.data.rooms.find(x => x.id === 'region-cheongju').kind === 'region', '지역방 구분 누락');
+    expect(JSON.stringify(r.data.rooms.map(x => x.id)) === JSON.stringify(['cat', 'dog', 'exotic', 'vet-review']), '방 ID·순서 불일치: ' + r.data.rooms.map(x => x.id).join(','));
+    expect(JSON.stringify(r.data.rooms.map(x => x.name)) === JSON.stringify(['고양이 보호자방', '강아지 보호자방', '특수동물 보호자방', '동물병원 정보 공유방']), '방 이름 불일치');
+    expect(JSON.stringify(r.data.rooms.map(x => x.intro)) === JSON.stringify(['고양이 일상·건강·사료·질환 정보 공유', '강아지 일상·건강·사료·질환 정보 공유', '토끼·햄스터·조류·파충류 등 특수동물 정보 공유', '병원 이용 경험·진료비·입원·수술 정보 공유']), '방 설명 불일치');
+    const fresh = r.data.rooms.filter(x => x.id !== 'vet-review');
+    expect(fresh.every(x => x.memberCount === 0 && x.lastMessage === null && x.unread === 0), '가짜 인원·메시지가 있음');
+    const vet = r.data.rooms.find(x => x.id === 'vet-review');
+    expect(vet.notice === '보호자 개인의 경험을 공유하는 공간입니다. 정확한 진단과 치료는 수의사에게 상담해 주세요. 특정 병원·의료진에 대한 비방이나 확인되지 않은 사실은 올리지 말아 주세요.', '병원방 안내 문구 누락');
+    expect(vet.memberCount === 1 && vet.lastMessage?.preview === LEGACY.vetText, '이름 바뀐 병원방의 기존 참여자·메시지 유실: ' + JSON.stringify(vet));
   });
   await check(2, '비로그인: 메시지 읽기·쓰기·입장권 모두 차단 (401)', async () => {
-    for (const [m, u] of [['GET', '/api/community/rooms/all/messages'], ['POST', '/api/community/rooms/all/messages'], ['POST', '/api/community/rooms/all/join'], ['POST', '/api/community/rooms/all/ws-ticket'], ['GET', '/api/community/me']]) {
+    for (const [m, u] of [['GET', '/api/community/rooms/cat/messages'], ['POST', '/api/community/rooms/cat/messages'], ['POST', '/api/community/rooms/cat/join'], ['POST', '/api/community/rooms/cat/ws-ticket'], ['GET', '/api/community/me']]) {
       const r = await api(m, u, {body: m === 'POST' ? {body: 'x', clientId: uid()} : undefined});
       expect(r.status === 401, `${m} ${u} → ${r.status}`);
     }
@@ -306,6 +321,29 @@ async function main() {
       const media = localSql("SELECT COUNT(*) n, MAX(bytes) b FROM community_media")[0];
       expect(media.n >= 2 && media.b > 0 && media.b <= 1000000, '사진이 D1에 저장되지 않음: ' + JSON.stringify(media));
     }
+  });
+  await check(18, '통합: 빠진 4개 방은 숨김만, 데이터 보존·신규 참여/작성 차단, 병원방은 ID·기록 유지', async () => {
+    const rows = localSql(`SELECT id,active FROM community_rooms ORDER BY id`);
+    expect(rows.length === 8, '대화방 행이 삭제됨: ' + rows.length);
+    for (const id of LEGACY.retired) expect(rows.find(x => x.id === id)?.active === 0, id + ' 비노출 처리 안 됨');
+    const kept = localSql(`SELECT (SELECT COUNT(*) FROM community_messages WHERE room_id='health' AND body='${LEGACY.healthText}') msg,(SELECT COUNT(*) FROM community_members WHERE room_id='health') mem`)[0];
+    expect(kept.msg === 1 && kept.mem === 1, '빠진 방의 메시지·참여자 삭제됨: ' + JSON.stringify(kept));
+    for (const id of LEGACY.retired) {
+      for (const [m, u, b] of [['GET', `/api/community/rooms/${id}/messages`], ['POST', `/api/community/rooms/${id}/join`, {}], ['POST', `/api/community/rooms/${id}/messages`, {body: '통합 후 전송', clientId: uid()}], ['POST', `/api/community/rooms/${id}/ws-ticket`, {}], ['POST', `/api/community/rooms/${id}/images`]]) {
+        const r = b === undefined && m === 'POST' ? await api(m, u, {token: A, raw: EXIF_JPEG}) : await api(m, u, {token: A, body: b});
+        expect(r.status === 404, `${m} ${u} → ${r.status}`);
+      }
+    }
+    expect(localSql(`SELECT COUNT(*) n FROM community_messages WHERE room_id IN ('all','health','food','region-cheongju') AND body='통합 후 전송'`)[0].n === 0, '빠진 방에 메시지가 저장됨');
+    expect(localSql(`SELECT COUNT(*) n FROM community_members WHERE room_id IN ('all','health','food','region-cheongju') AND owner_id<>'${LEGACY.owner}'`)[0].n === 0, '빠진 방에 새 참여자가 생김');
+    expect((await api('POST', '/api/community/rooms/vet-review/join', {token: A})).status === 200, '병원방 참여 실패');
+    const msgs = (await api('GET', '/api/community/rooms/vet-review/messages', {token: A})).data.messages;
+    expect(msgs.some(x => x.body === LEGACY.vetText), '병원방 기존 메시지가 보이지 않음');
+    await cool();
+    const sent = await send(A, 'vet-review', '병원방 새 메시지');
+    expect(sent.status === 201, '병원방 전송 실패 ' + sent.status + ' ' + JSON.stringify(sent.data));
+    expect((await api('POST', '/api/community/rooms/vet-review/leave', {token: A})).data.memberCount === 1, '병원방 나가기 후 인원 불일치');
+    expect(localSql(`SELECT COUNT(*) n FROM community_members WHERE room_id='vet-review' AND owner_id='${LEGACY.owner}'`)[0].n === 1, '병원방 기존 참여자 유실');
   });
   try { sock?.ws.close(); } catch {}
   const failed = results.filter(r => !r.ok);
