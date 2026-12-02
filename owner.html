@@ -7613,7 +7613,6 @@ const ZENO_ETIQUETTE=Object.freeze({
  summary:'모두가 안전하고 편안한 진료 환경을 만들어요.',
  items:Object.freeze(['이동장 사용 및 안전한 이동','대기실 내 반려동물 간 접촉 방지','고양이의 소음 및 스트레스 최소화','보호자의 반려동물 통제와 배려','병원별 대기실 이용 수칙 준수'])
 });
-let zenoEtiquetteFromMore=false;
 function zenoEtiquettePage(){
  const T=ZENO_ETIQUETTE;
  return '<div class="zeno-more-page zeno-more-v2 zeno-etiquette-page">'
@@ -7625,9 +7624,14 @@ function zenoEtiquettePage(){
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-action="etiquette-open"],[data-action="etiquette-back"]');
  if(!el)return;
- if(el.dataset.action==='etiquette-open'){zenoEtiquetteFromMore=state.page==='more';navTo('etiquette');return}
- if(zenoEtiquetteFromMore&&history.state?.zenoPage==='etiquette'){zenoEtiquetteFromMore=false;history.back();return}
- zenoEtiquetteFromMore=false;navTo('more');
+ /* 더 보기에서 연 기록인지는 그 history 항목에 표시해 둠 → 다른 탭·뒤로·앞으로를 거쳐도 앱 내 뒤로가 엉뚱한 화면으로 가지 않음 */
+ if(el.dataset.action==='etiquette-open'){
+  const fromMore=state.page==='more';navTo('etiquette');
+  if(fromMore&&history.state?.zenoPage==='etiquette')history.replaceState({...history.state,zenoFromMore:true},'',location.href);
+  return;
+ }
+ if(history.state?.zenoPage==='etiquette'&&history.state.zenoFromMore){history.back();return}
+ navTo('more');
 });
 function morePage(){
  const items=[
