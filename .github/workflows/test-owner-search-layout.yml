@@ -6,6 +6,8 @@ on:
       - 'tests/owner-search-card.mjs'
       - 'tests/owner-home.mjs'
       - 'tests/soo-interview-ui.mjs'
+      - 'tests/community-ui.mjs'
+      - 'worker.js'
       - 'hospital.html'
       - '.github/workflows/test-owner-search-layout.yml'
 permissions:
@@ -91,6 +93,13 @@ jobs:
         env:
           SCREENSHOT_DIR: screenshots
         run: node tests/soo-interview-ui.mjs
+      - name: Guardian community screens with two real users (local D1/DO/R2 only, 360/390px, keyboard)
+        env:
+          SCREENSHOT_DIR: screenshots
+          NO_PROXY: "127.0.0.1,localhost"
+        run: |
+          npm install --no-audit --no-fund
+          node tests/community-ui.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
