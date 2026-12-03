@@ -216,15 +216,15 @@ for(const [w,h] of [[320,640],[360,780],[384,832],[390,844],[430,932]]){
   assert.deepEqual(await page.evaluate(()=>({token:state.ownerToken,modal:state.modal,page:state.page,stored:localStorage.getItem('zeno-owner-auth')})),
    {token:'',modal:null,page:'home',stored:null},'로그아웃: 토큰·저장값 삭제, 창 닫힘, 홈');
   assert.equal(await page.locator('.modalbg').count(),0,'로그아웃 후 창 없음');
-  assert.deepEqual(api,[],'데이터 변경 API 호출 없음');
+  assert.deepEqual(api,['POST /api/auth/guest'],'로그아웃 후에는 체험 계정 자동 연결(2026-12-03)만 호출, 그 외 데이터 변경 API 호출 없음');
   assert.deepEqual(errors,[],'페이지 오류');
   await context.close();
  }
- // ── 시연 모드 (?demo=1, 로그인 없음)
+ // ── 예전 시연 링크(?demo=1): 2026-12-03부터 시연 모드를 끄고 일반 화면과 같게 동작(체험 계정 자동 연결)
  {
   const {context,page,errors}=await open(w,h,'?demo=1');
-  assert.equal(await page.evaluate(()=>ZENO_PREVIEW_MODE),true);
-  assert.deepEqual(await checkLayout(page,w,w+' 시연',h),['서비스 안내','이용약관','개인정보 처리방침']);
+  assert.equal(await page.evaluate(()=>ZENO_PREVIEW_MODE),false);
+  assert.deepEqual(await checkLayout(page,w,w+' 시연',h),['서비스 안내','로그인','이용약관','개인정보 처리방침']);
   await page.screenshot({path:`${shots}/more-demo-${w}.png`});
   await page.click('[data-action="etiquette-open"]');assert.equal(await page.evaluate(()=>state.page),'etiquette','시연 모드 에티켓');
   assert.deepEqual(errors,[],'페이지 오류');
