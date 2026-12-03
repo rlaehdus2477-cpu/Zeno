@@ -105,7 +105,8 @@ async function main() {
     };
   });
   assert.deepEqual(g.names, ['고양이 보호자방', '강아지 보호자방', '특수동물 보호자방', '동물병원 정보 공유방'], '대화방 4개·순서');
-  assert.ok(g.intro && g.empty && g.badges === 0 && g.login, '비로그인 목록 실제 데이터 표시');
+  // 2026-12-03: 로그인하지 않은 기기도 체험 계정이 자동 연결되므로 '로그인하면…' 안내가 보이지 않아야 함
+  assert.ok(g.intro && g.empty && g.badges === 0 && !g.login, '로그인 없이 목록 실제 데이터 표시(로그인 안내 없음)');
   assert.ok(g.grad === 0 && g.dark === 0 && !g.emoji, '그라데이션·네이비·이모지 없음');
   assert.ok(g.h1 <= 20 && g.h1Text === '커뮤니티' && g.sub === '보호자들과 일상과 경험을 나눠보세요.', '상단 ' + JSON.stringify([g.h1, g.h1Text, g.sub]));
   assert.ok(g.rowHs.every(h => h >= 80 && h <= 88), '대화방 높이 80~88px ' + g.rowHs);
@@ -123,8 +124,10 @@ async function main() {
   await guest.page.screenshot({path: path.join(SHOTS, 'community-guide-390.png')});
   await guest.page.locator('[data-cm="sheet-close"]').click();
   await guest.page.locator('.zc-row[data-id="cat"]').click();
-  await guest.page.waitForFunction(() => state.page === 'login');
-  report.push(`비로그인 390px: 대화방 ${g.names.length}개, 한 화면에 ${g.fully}개 완전히 보임(행 높이 ${g.rowH}px), 대화방 누르면 로그인 화면`);
+  await guest.page.waitForTimeout(1500);
+  assert.notEqual(await guest.page.evaluate(() => state.page), 'login', '체험 계정인데 로그인 화면으로 이동');
+  await guest.page.screenshot({path: path.join(SHOTS, 'community-guest-open-390.png')});
+  report.push(`로그인 없이(체험 계정) 390px: 대화방 ${g.names.length}개, 한 화면에 ${g.fully}개 완전히 보임(행 높이 ${g.rowH}px), 대화방 누르면 로그인 화면 없이 열림`);
   await guest.ctx.close();
 
   // 1-1) 갤럭시 S25+ (384×832): 겹침·가로 넘침 없이 4개 방이 한 화면에
