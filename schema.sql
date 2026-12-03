@@ -341,3 +341,14 @@ CREATE TABLE IF NOT EXISTS community_blocks (owner_id TEXT NOT NULL,blocked_owne
 CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY,message_seq INTEGER NOT NULL,room_id TEXT NOT NULL,reporter_id TEXT NOT NULL,reported_owner_id TEXT NOT NULL,reason TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','hidden','dismissed')),created_at TEXT NOT NULL,handled_at TEXT,UNIQUE(message_seq,reporter_id));
 CREATE INDEX IF NOT EXISTS community_reports_status ON community_reports(status,created_at);
 CREATE TABLE IF NOT EXISTS community_media (key TEXT PRIMARY KEY,data BLOB NOT NULL,bytes INTEGER NOT NULL,created_at TEXT NOT NULL);
+
+-- 2026-12-03 잃어버린 아이 찾기 게시판 (worker.js가 처음 호출될 때 자동으로 만듭니다. 기존 테이블 변경 없음)
+CREATE TABLE IF NOT EXISTS lost_posts (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('missing','protecting')),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','reunited','deleted')),species TEXT NOT NULL CHECK(species IN ('cat','dog','other')),name TEXT NOT NULL DEFAULT '',breed TEXT NOT NULL DEFAULT '',sex TEXT NOT NULL DEFAULT 'unknown',neutered TEXT NOT NULL DEFAULT 'unknown',age TEXT NOT NULL DEFAULT '',event_date TEXT NOT NULL,sido TEXT NOT NULL,sigungu TEXT NOT NULL DEFAULT '',place TEXT NOT NULL DEFAULT '',features TEXT NOT NULL DEFAULT '',behavior TEXT NOT NULL DEFAULT '',wear TEXT NOT NULL DEFAULT 'unknown',description TEXT NOT NULL DEFAULT '',photos_json TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL,updated_at TEXT NOT NULL,resolved_at TEXT);
+CREATE INDEX IF NOT EXISTS lost_posts_list ON lost_posts(status,kind,created_at);
+CREATE INDEX IF NOT EXISTS lost_posts_owner ON lost_posts(owner_id,created_at);
+CREATE TABLE IF NOT EXISTS lost_sightings (id TEXT PRIMARY KEY,post_id TEXT NOT NULL,owner_id TEXT NOT NULL,seen_date TEXT NOT NULL,seen_time TEXT NOT NULL DEFAULT '',place TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',contact TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'visible' CHECK(status IN ('visible','deleted')),created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS lost_sightings_post ON lost_sightings(post_id,created_at);
+CREATE INDEX IF NOT EXISTS lost_sightings_owner ON lost_sightings(owner_id,created_at);
+CREATE TABLE IF NOT EXISTS lost_media (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,post_id TEXT,data BLOB NOT NULL,bytes INTEGER NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS lost_media_owner ON lost_media(owner_id,created_at);
+CREATE INDEX IF NOT EXISTS lost_media_post ON lost_media(post_id);
