@@ -85,9 +85,19 @@ async function main() {
       names: rows.map(r => r.querySelector('.zc-row-name').textContent),
       fully: rows.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= Math.min(vh, bar); }).length,
       rowH: Math.round(rows[0].getBoundingClientRect().height),
+      rowHs: rows.map(r => Math.round(r.getBoundingClientRect().height)),
       h1: parseFloat(getComputedStyle(document.querySelector('.zc-head h1')).fontSize),
-      intro: rows.every(r => /참여 0명/.test(r.querySelector('.zc-row-intro').textContent)),
-      empty: rows.every(r => r.querySelector('.zc-row-last').textContent === '아직 대화가 없어요'),
+      h1Text: document.querySelector('.zc-head h1').textContent,
+      sub: document.querySelector('.zc-sub')?.textContent,
+      intro: rows.every(r => /참여 0명/.test(r.querySelector('.zc-row-meta').textContent)) && !document.querySelector('.zc-row-intro'),
+      empty: rows.every(r => r.querySelector('.zc-row-last').textContent === '첫 대화를 시작해 보세요.'),
+      ava: rows.map(r => { const a = r.querySelector('.zc-ava'), b = a.getBoundingClientRect(), cs = getComputedStyle(a); return {w: Math.round(b.width), h: Math.round(b.height), round: cs.borderRadius === '50%', shadow: cs.boxShadow, border: cs.borderTopWidth, photo: a.tagName === 'IMG' && a.src.startsWith('data:image/webp') && a.naturalWidth === a.naturalHeight}; }),
+      font: (() => { const q = (sel) => getComputedStyle(rows[0].querySelector(sel)); return {name: q('.zc-row-name').fontSize + '/' + q('.zc-row-name').fontWeight, last: q('.zc-row-last').fontSize, meta: q('.zc-row-meta').fontSize, time: q('.zc-row-time').fontSize}; })(),
+      pad: (() => { const r = rows[0].getBoundingClientRect(), a = rows[0].querySelector('.zc-ava').getBoundingClientRect(), t = rows[0].querySelector('.zc-row-main').getBoundingClientRect(); return {left: Math.round(a.left - r.left), right: Math.round(r.right - t.right), gap: Math.round(t.left - a.right)}; })(),
+      guide: document.querySelector('.zc-guide')?.textContent, longNote: !!document.querySelector('.zc-page .zc-note'),
+      infoText: document.body.innerText.includes('병원 사정에 따라 정보가 변경될 수 있어요.'),
+      overlap: rows.some(r => { const n = r.querySelector('.zc-row-name').getBoundingClientRect(), t = r.querySelector('.zc-row-time').getBoundingClientRect(); return n.right > t.left + 0.5; }),
+      overflow: document.documentElement.scrollWidth > innerWidth,
       badges: document.querySelectorAll('.zc-badge').length,
       login: !!document.querySelector('.zc-login'), grad, dark,
       emoji: /\p{Extended_Pictographic}/u.test(sec.innerText),
@@ -97,14 +107,44 @@ async function main() {
   assert.deepEqual(g.names, ['고양이 보호자방', '강아지 보호자방', '특수동물 보호자방', '동물병원 정보 공유방'], '대화방 4개·순서');
   assert.ok(g.intro && g.empty && g.badges === 0 && g.login, '비로그인 목록 실제 데이터 표시');
   assert.ok(g.grad === 0 && g.dark === 0 && !g.emoji, '그라데이션·네이비·이모지 없음');
-  assert.ok(g.h1 <= 18, '제목 크기 ' + g.h1);
+  assert.ok(g.h1 <= 20 && g.h1Text === '커뮤니티' && g.sub === '보호자들과 일상과 경험을 나눠보세요.', '상단 ' + JSON.stringify([g.h1, g.h1Text, g.sub]));
+  assert.ok(g.rowHs.every(h => h >= 80 && h <= 88), '대화방 높이 80~88px ' + g.rowHs);
+  assert.ok(g.ava.every(a => a.w >= 50 && a.w <= 52 && a.w === a.h && a.round && a.shadow === 'none' && a.border === '0px'), '원형 프로필 ' + JSON.stringify(g.ava));
+  assert.ok(g.ava.filter(a => a.photo).length >= 2, '프로젝트 내부 사진 사용 ' + JSON.stringify(g.ava));
+  assert.deepEqual(g.font, {name: '16px/600', last: '14px', meta: '12px', time: '12px'}, '글자 크기');
+  assert.deepEqual(g.pad, {left: 16, right: 16, gap: 12}, '여백');
+  assert.ok(g.guide === '커뮤니티 이용 안내' && !g.longNote && !g.infoText, '하단 정리');
+  assert.ok(!g.overlap && !g.overflow, '겹침·가로 넘침 없음');
   assert.equal(g.fully, 4, '한 화면 대화방 수 ' + g.fully);
   assert.equal(g.tab, '커뮤니티');
   await guest.page.screenshot({path: path.join(SHOTS, 'community-list-guest-390.png')});
+  await guest.page.locator('.zc-guide').click();
+  assert.ok(/개인정보/.test(await guest.page.locator('.zc-sheet').innerText()), '이용 안내 시트');
+  await guest.page.screenshot({path: path.join(SHOTS, 'community-guide-390.png')});
+  await guest.page.locator('[data-cm="sheet-close"]').click();
   await guest.page.locator('.zc-row[data-id="cat"]').click();
   await guest.page.waitForFunction(() => state.page === 'login');
   report.push(`비로그인 390px: 대화방 ${g.names.length}개, 한 화면에 ${g.fully}개 완전히 보임(행 높이 ${g.rowH}px), 대화방 누르면 로그인 화면`);
   await guest.ctx.close();
+
+  // 1-1) 갤럭시 S25+ (384×832): 겹침·가로 넘침 없이 4개 방이 한 화면에
+  {
+    const s25 = await open(384);
+    await s25.page.setViewportSize({width: 384, height: 832});
+    await s25.page.locator('.mobilebar button[data-nav="community"]').click();
+    await s25.page.waitForSelector('.zc-row');
+    const r = await s25.page.evaluate(() => {
+      const bar = document.querySelector('.mobilebar').getBoundingClientRect().top, rows = [...document.querySelectorAll('.zc-row')];
+      const clip = el => el.scrollWidth > el.clientWidth + 1;
+      return {fully: rows.filter(x => { const b = x.getBoundingClientRect(); return b.top >= 0 && b.bottom <= bar; }).length, overflow: document.documentElement.scrollWidth > innerWidth,
+        overlap: rows.some(x => x.querySelector('.zc-row-name').getBoundingClientRect().right > x.querySelector('.zc-row-time').getBoundingClientRect().left + 0.5),
+        clipped: rows.filter(x => clip(x.querySelector('.zc-row-name'))).length, headTop: Math.round(document.querySelector('.zc-head').getBoundingClientRect().top)};
+    });
+    assert.ok(r.fully === 4 && !r.overflow && !r.overlap && r.clipped === 0, '갤럭시 S25+ ' + JSON.stringify(r));
+    await s25.page.screenshot({path: path.join(SHOTS, 'community-list-s25plus-384.png')});
+    report.push(`갤럭시 S25+ 384×832: 4개 방 한 화면, 제목 위 여백 ${r.headTop}px, 겹침·가로 넘침 없음`);
+    await s25.ctx.close();
+  }
 
   // 2) A·B 로그인, 닉네임 정하고 참여
   const A = await open(390, await register('ui_owner_a'));
@@ -119,6 +159,7 @@ async function main() {
     await u.page.locator('#zc-profile [type=submit]').click();
     await u.page.waitForSelector('#zc-input');
   }
+  assert.ok(/고양이 일상/.test(await A.page.locator('#zc-room .zc-intro').innerText()), '대화방 소개는 대화방 안에 표시');
   await A.page.screenshot({path: path.join(SHOTS, 'community-room-joined-390.png')});
 
   // 3) A → B 실시간 전송 (B는 아무것도 누르지 않음)
@@ -214,7 +255,7 @@ async function main() {
   B.page.once('dialog', d => d.accept());
   await B.page.locator('[data-cm="r-leave"]').click();
   await B.page.waitForFunction(() => !document.getElementById('zc-room'));
-  await B.page.waitForFunction(() => /참여 1명/.test(document.querySelector('.zc-row[data-id="cat"] .zc-row-intro')?.textContent || ''), null, {timeout: 10000});
+  await B.page.waitForFunction(() => /참여 1명/.test(document.querySelector('.zc-row[data-id="cat"] .zc-row-meta')?.textContent || ''), null, {timeout: 10000});
   report.push('B 나가기 → 고양이 보호자방 참여 1명');
 
   // 13) 새로고침 후 참여 상태 유지, 360px 화면에서도 4개 방이 한 화면에 보임
@@ -222,7 +263,8 @@ async function main() {
   await A.page.waitForFunction(() => typeof navTo === 'function');
   await A.page.evaluate(() => navTo('community'));
   await A.page.waitForSelector('.zc-row[data-id="cat"]');
-  assert.ok(/참여 중/.test(await A.page.locator('.zc-row[data-id="cat"] .zc-row-name').innerText()), '새로고침 후 참여 중 표시 유지');
+  assert.ok(/참여 중/.test(await A.page.locator('.zc-row[data-id="cat"] .zc-row-meta').innerText()), '새로고침 후 참여 중 표시 유지');
+  assert.equal(await A.page.evaluate(() => { const x = document.querySelector('.zc-row[data-id="cat"] .zc-joined'); return x && getComputedStyle(x).backgroundColor; }), 'rgba(0, 0, 0, 0)', '참여 중은 배경 없는 텍스트');
   const fit360 = await B.page.evaluate(() => {
     const bar = document.querySelector('.mobilebar').getBoundingClientRect().top;
     const rows = [...document.querySelectorAll('.zc-row')];
