@@ -40,7 +40,7 @@ for(const scenario of ['ok','off','error','empty']){
   await page.waitForSelector('.zl3-shelter .zeno-lost-pet');
   assert.equal(await page.locator('.zl3-shelter .zeno-lost-pet').count(),8,'공고 8건');
   const row=await page.$eval('.zl3-shelter .zeno-lost-pet',li=>{const ph=li.querySelector('.zl3-photo').getBoundingClientRect();return {w:ph.width,h:ph.height,href:li.querySelector('a').getAttribute('href'),t:li.innerText.replace(/\s+/g,' ').trim()}});
-  assert.equal(row.w,86);assert.equal(row.h,86);
+  assert.equal(row.w,80);assert.equal(row.h,80);
   assert.equal(row.href,'https://www.animal.go.kr/front/awtis/public/publicList.do');
   assert.ok(row.t.startsWith('보호센터 믹스견')&&row.t.includes('2026.11.29 발견'),'행 '+row.t);
   // 앞 주소 두 개가 실패해도 다음 주소로 사진이 나옴, 모두 실패하면 '사진 없음'

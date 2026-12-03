@@ -1878,36 +1878,37 @@ html:has(.zl3),html:has(.zl3) body,html body #app .app:has(>main.content>.zl3),h
 .zl3-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:22px;background:transparent;color:var(--zl-text);cursor:pointer}
 .zl3-back:active{background:var(--zl-line)}
 .zl3-bar h1{flex:1 1 auto;min-width:0;font-size:17px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 안내 (90px 이내, 배경 카드 없음) */
-.zl3-intro{padding:4px 0 16px;max-height:90px;overflow:hidden}
-.zl3-lead{font-size:20px;font-weight:600;line-height:1.4;color:var(--zl-text)}
-.zl3-desc{margin-top:4px!important;font-size:14px;font-weight:400;line-height:1.5;color:var(--zl-sub)}
-/* 탭 */
-.zl3-tabs{display:grid;grid-template-columns:1fr 1fr;margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--zl-line)}
-.zl3-tab{position:relative;min-height:44px;margin:0;padding:0 4px;border:0;background:transparent;color:var(--zl-mute);font-size:15px;font-weight:500;line-height:1.4;cursor:pointer}
+/* 안내 (2026-12-03 압축: 18px/13px, 배경 카드 없음) */
+.zl3-intro{padding:0 0 8px}
+.zl3-lead{font-size:18px;font-weight:600;line-height:1.35;color:var(--zl-text)}
+.zl3-desc{margin-top:2px!important;font-size:13px;font-weight:400;line-height:1.5;color:var(--zl-sub)}
+/* 탭 (2026-12-03 압축: 보이는 높이 36px, 밑줄은 글자 너비, 터치 영역은 ::before로 44px) */
+.zl3-tabs{display:flex;gap:20px;height:36px;margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--zl-line)}
+.zl3-tab{position:relative;flex:0 0 auto;height:36px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--zl-mute);font-size:14px;font-weight:400;line-height:36px;white-space:nowrap;cursor:pointer}
+.zl3-tab::before{content:"";position:absolute;left:-10px;right:-10px;top:-8px;bottom:0}
 .zl3-tab[aria-selected="true"]{color:var(--zl-blue);font-weight:600}
 .zl3-tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--zl-blue)}
-/* 필터 한 줄 */
-.zl3-filters{display:flex;gap:8px;margin:12px 0 0;min-width:0}
-.zl3-select{position:relative;flex:1 1 0;min-width:0}
-.zl3-select.is-region{flex:0 0 76px}
-.zl3-select.is-sort{flex:0 0 120px}
-.zl3-select select{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0 24px 0 10px;border:1px solid var(--zl-border);border-radius:8px;background:#fff;color:var(--zl-text);font:inherit;font-size:13px;font-weight:500;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}
-.zl3-select.is-on select{border-color:#bcd3f5;color:var(--zl-blue)}
-.zl3-select svg{position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;color:var(--zl-mute);pointer-events:none}
-@media(max-width:340px){.zl3-select.is-region{flex-basis:64px}.zl3-select.is-sort{flex-basis:106px}.zl3-select select{padding:0 20px 0 8px;font-size:12px}.zl3-select svg{right:6px}}
-/* 건수 + 등록 버튼 */
-.zl3-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;min-height:44px}
-.zl3-count{min-width:0;font-size:14px;font-weight:500;line-height:1.4;color:var(--zl-sub);font-variant-numeric:tabular-nums}
-.zl3-count b{font-weight:600;color:var(--zl-text)}
-.zl3-add{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:44px;margin:0;padding:0 14px;border:0;border-radius:8px;background:var(--zl-blue);color:#fff;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
-.zl3-add:active{background:#1b64da}
+/* 필터 한 줄 (2026-12-03 압축: 보이는 칩 32px·글자 너비, 투명 select가 44px 터치 영역) */
+.zl3-filters{display:flex;gap:6px;height:32px;margin:8px 0 0;min-width:0}
+.zl3-select{position:relative;flex:0 1 auto;display:inline-flex;align-items:center;height:44px;margin:-6px 0;min-width:0}
+.zl3-select-face{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:32px;padding:0 8px 0 10px;border:1px solid var(--zl-border);border-radius:6px;background:#fff;color:var(--zl-text);font-size:13px;font-weight:500;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.zl3-select-face svg{flex:0 0 12px;width:12px;height:12px;color:var(--zl-mute)}
+.zl3-select.is-on .zl3-select-face{border-color:#bcd3f5;color:var(--zl-blue)}
+.zl3-select select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.zl3 .zl3-select select:focus-visible{outline:none}
+.zl3-select:has(select:focus-visible) .zl3-select-face{outline:2px solid var(--zl-blue);outline-offset:2px}
+@media(max-width:340px){.zl3-select-face{padding:0 6px 0 8px;font-size:12px}}
+/* 건수 + 등록 버튼 (2026-12-03 압축: 한 줄, 회색 건수 + 작은 블루 텍스트 버튼) */
+.zl3-meta{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;height:20px;margin:8px 0 0}
+.zl3-count{min-width:0;font-size:13px;font-weight:400;line-height:1.4;color:var(--zl-mute);font-variant-numeric:tabular-nums}
+.zl3-add{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:44px;margin:-24px -8px 0 0;padding:24px 8px 0;border:0;border-radius:6px;background:transparent;box-shadow:none;color:var(--zl-blue);font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.zl3-add:active{opacity:.6}
 /* 목록 */
 .zl3-list{margin:0;padding:0;list-style:none}
 .zl3-list>li+li{border-top:1px solid var(--zl-line)}
 .zl3-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:12px 0;border:0;background:transparent;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .zl3-item:active{background:#f9fafb}
-.zl3-photo{flex:0 0 86px;width:86px;height:86px;border-radius:8px;overflow:hidden;background:var(--zl-line);display:flex;align-items:center;justify-content:center;color:var(--zl-mute);font-size:12px}
+.zl3-photo{flex:0 0 80px;width:80px;height:80px;border-radius:8px;overflow:hidden;background:var(--zl-line);display:flex;align-items:center;justify-content:center;color:var(--zl-mute);font-size:12px}
 .zl3-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .zl3-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .zl3-titleline{display:flex;align-items:baseline;gap:6px;min-width:0}
@@ -1916,31 +1917,36 @@ html:has(.zl3),html:has(.zl3) body,html body #app .app:has(>main.content>.zl3),h
 .zl3-state.is-protecting{color:var(--zl-blue)}
 .zl3-state.is-shelter{color:var(--zl-sub)}
 .zl3-state.is-reunited{color:var(--zl-green)}
-.zl3-name{min-width:0;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl3-name{min-width:0;font-size:15px;font-weight:600;line-height:1.4;color:var(--zl-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zl3-mine{flex:0 0 auto;font-size:12px;font-weight:500;color:var(--zl-mute)}
 .zl3-sub{font-size:13px;line-height:1.4;color:var(--zl-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zl3-when{font-size:12.5px;line-height:1.4;color:var(--zl-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zl3-when{font-size:12px;line-height:1.4;color:var(--zl-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .zl3-feat{font-size:12px;line-height:1.4;color:var(--zl-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zl3-chev{flex:0 0 16px;width:16px;height:16px;color:#b0b8c1}
 /* 상태 메시지 (빈 화면·불러오기 실패 구분) */
 .zl3-empty{padding:32px 0;text-align:center}
 .zl3-empty p{text-align:center;font-size:14px;line-height:1.5;color:var(--zl-sub)}
 .zl3-empty .zl3-ghost{margin-top:8px}
+/* 목록 안 빈 상태는 짧게 (2026-12-03): 13px, 위아래 12px, 카드·그림 없음 */
+.zl3-list-view>.zl3-empty,.zl3-shelter .zl3-empty{padding:12px 0;text-align:left}
+.zl3-list-view>.zl3-empty p,.zl3-shelter .zl3-empty p{text-align:left;font-size:13px;color:var(--zl-mute)}
+.zl3-list-view>.zl3-empty .zl3-ghost,.zl3-shelter .zl3-empty .zl3-ghost{margin:0 0 0 -12px;min-height:44px;font-size:13px}
 .zl3-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 12px;border:0;background:transparent;color:var(--zl-blue);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none}
 .zl3-more{display:flex;justify-content:center;border-top:1px solid var(--zl-line)}
 .zl3-skel{display:flex;gap:12px;padding:12px 0}
 .zl3-skel i{display:block;border-radius:6px;background:var(--zl-line)}
-.zl3-skel>i{flex:0 0 86px;height:86px;border-radius:8px}
+.zl3-skel>i{flex:0 0 80px;height:80px;border-radius:8px}
 .zl3-skel span{flex:1;display:flex;flex-direction:column;gap:8px;padding-top:6px}
 .zl3-skel span i{height:13px;width:60%}.zl3-skel span i+i{width:40%}
-/* 보호센터 공고 (공공데이터) */
-.zl3-shelter{margin-top:24px}
-.zl3-shelter-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 4px;border-bottom:1px solid var(--zl-line)}
-.zl3-shelter-head h2{font-size:15px;font-weight:600;line-height:1.4}
-.zl3-shelter-head span{font-size:12px;color:var(--zl-mute)}
+/* 보호센터 공고 (공공데이터) — 2026-12-03 압축 + 적용 범위 한 줄 */
+.zl3-shelter{margin-top:12px;padding-top:16px;border-top:8px solid var(--zl-line);margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+.zl3-shelter-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0}
+.zl3-shelter-head h2{font-size:16px;font-weight:600;line-height:1.4}
+.zl3-shelter-head span{flex:0 0 auto;font-size:11px;color:var(--zl-mute)}
+.zl3-shelter-scope{margin:2px 0 4px!important;font-size:12px;line-height:1.5;color:var(--zl-mute)}
 .zl3 .zeno-lost-pet-nophoto{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;color:var(--zl-mute)}
 /* 하단 안내 */
-.zl3-help{margin-top:32px;padding-top:16px;border-top:1px solid var(--zl-line)}
+.zl3-help{margin-top:24px;padding-top:16px;border-top:1px solid var(--zl-line)}
 .zl3-help h2{font-size:14px;font-weight:600;line-height:1.4;color:var(--zl-sub)}
 .zl3-help-list{margin:4px 0 0;padding:0;list-style:none}
 .zl3-help-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;color:var(--zl-text);text-decoration:none}
@@ -7885,8 +7891,8 @@ const ZL_SPECIES={cat:'고양이',dog:'강아지',other:'기타'};
 const ZL_SEX={male:'수컷',female:'암컷'};
 const ZL_NEUTER={yes:'했어요',no:'안 했어요'};
 const ZL_WEAR={none:'착용하지 않음',collar:'목걸이 착용',harness:'하네스 착용',both:'목걸이·하네스 착용'};
-const ZL_KIND={missing:{tab:'찾고 있는 아이',add:'실종된 아이 등록',state:'실종',date:'실종 날짜',place:'마지막 목격 장소',empty:'현재 찾고 있는 아이가 없어요.',title:'실종된 아이'},
- protecting:{tab:'보호 중인 아이',add:'보호 중인 아이 등록',state:'보호 중',date:'발견 날짜',place:'발견 장소',empty:'현재 등록된 보호 중인 아이가 없어요.',title:'보호 중인 아이'}};
+const ZL_KIND={missing:{tab:'찾고 있는 아이',add:'실종된 아이 등록',state:'실종',date:'실종 날짜',place:'마지막 목격 장소',empty:'아직 등록된 아이가 없어요.',title:'실종된 아이'},
+ protecting:{tab:'보호 중인 아이',add:'보호 중인 아이 등록',state:'보호 중',date:'발견 날짜',place:'발견 장소',empty:'아직 등록된 아이가 없어요.',title:'보호 중인 아이'}};
 const zl={tab:'missing',species:'',region:'',sort:'recent',list:{key:'',status:'idle',total:0,items:[],next:null,more:false},
  view:'list',id:'',detail:{id:'',status:'idle',data:null,error:''},form:null,report:null,busy:false};
 const zlSvg=(d,s,cls)=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -7997,7 +8003,7 @@ function zlShelterSection(){
    +'</span>'+zlChev()+'</a></li>';
  }).join('')+'</ul>'+(items.length>10?'<div class="zl3-more"><a class="zl3-ghost" href="'+e(L.shelterListUrl)+'" target="_blank" rel="noopener noreferrer">보호센터 공고 '+items.length+'건 전체 보기</a></div>':'');
  if(!body)return '';
- return '<section class="zl3-shelter" aria-labelledby="zl3-shelter-title"><div class="zl3-shelter-head"><h2 id="zl3-shelter-title">청주시 보호센터 공고</h2><span>국가동물보호정보시스템</span></div>'+body+'</section>';
+ return '<section class="zl3-shelter" aria-labelledby="zl3-shelter-title"><div class="zl3-shelter-head"><h2 id="zl3-shelter-title">청주시 보호센터 공고</h2><span>국가동물보호정보시스템</span></div><p class="zl3-shelter-scope">청주시 보호센터 공고만 보여요. 지역 필터는 보호자 등록 글에 적용돼요.</p>'+body+'</section>';
 }
 function zlHelp(){
  const L=ZENO_LOST_PET;
@@ -8008,7 +8014,9 @@ function zlHelp(){
   +'<p class="zl3-note">공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></section>';
 }
 function zlSelect(name,label,value,options,cls){
- return '<label class="zl3-select'+(cls?' '+cls:'')+(value?' is-on':'')+'"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">'+e(label)+'</span><select data-zl-filter="'+name+'" aria-label="'+e(label)+'">'+options+'</select>'+zlDown+'</label>';
+ /* 2026-12-03 압축: 선택된 항목 글자 길이만큼만 보이는 32px 칩 + 그 위를 덮는 투명 select(터치 44px). 옵션 값·변경 처리는 기존 그대로 */
+ const m=options.match(/<option[^>]*\sselected[^>]*>([^<]*)<\/option>/)||options.match(/<option[^>]*>([^<]*)<\/option>/);
+ return '<label class="zl3-select'+(cls?' '+cls:'')+(value?' is-on':'')+'"><span class="zl3-select-face" aria-hidden="true">'+(m?m[1]:'')+zlDown+'</span><select data-zl-filter="'+name+'" aria-label="'+e(label)+'">'+options+'</select></label>';
 }
 function zlRegionOptions(v){
  const o=(val,t)=>'<option value="'+e(val)+'"'+(val===v?' selected':'')+'>'+e(t)+'</option>';
@@ -8027,14 +8035,14 @@ function zlListView(){
  else list='<ul class="zl3-list" aria-label="'+e(K.tab)+' 목록">'+L.items.map(zlListRow).join('')+'</ul>'+(L.next!=null?'<div class="zl3-more"><button type="button" class="zl3-ghost" data-zl="more"'+(L.more?' disabled':'')+'>'+(L.more?'불러오는 중':'더 보기')+'</button></div>':'');
  return '<div class="zeno-lost-page zl3 zl3-list-view">'
   +'<header class="zl3-bar"><button type="button" class="zl3-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">'+zlSvg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+e(ZENO_LOST_PET.title)+'</h1></header>'
-  +'<section class="zl3-intro"><p class="zl3-lead">다시 가족의 품으로</p><p class="zl3-desc">소중한 아이가 가족에게 돌아갈 수 있도록<br>함께 찾아주세요.</p></section>'
+  +'<section class="zl3-intro"><p class="zl3-lead">다시 가족의 품으로</p><p class="zl3-desc">소중한 아이가 가족에게 돌아갈 수 있도록 함께 찾아주세요.</p></section>'
   +'<div class="zl3-tabs" role="tablist" aria-label="게시글 종류">'+['missing','protecting'].map(k=>'<button type="button" class="zl3-tab" role="tab" data-zl="tab" data-value="'+k+'" aria-selected="'+(zl.tab===k)+'">'+ZL_KIND[k].tab+'</button>').join('')+'</div>'
   +'<div class="zl3-filters" role="group" aria-label="검색 조건">'
   +zlSelect('region','지역',zl.region,zlRegionOptions(zl.region),'is-region')
   +zlSelect('species','동물 종류',zl.species,o('','동물 전체',zl.species)+o('cat','고양이',zl.species)+o('dog','강아지',zl.species)+o('other','기타',zl.species))
-  +zlSelect('sort','정렬',zl.sort==='event'?'event':'',o('recent','최근 등록 순',zl.sort)+o('event',zl.tab==='missing'?'최근 실종 순':'최근 발견 순',zl.sort),'is-sort')
+  +zlSelect('sort','정렬',zl.sort==='event'?'event':'',o('recent','최신순',zl.sort)+o('event',zl.tab==='missing'?'실종일순':'발견일순',zl.sort),'is-sort')
   +'</div>'
-  +'<div class="zl3-meta"><p class="zl3-count" aria-live="polite">'+(L.status==='ok'?e(K.tab)+' <b>'+L.total+'</b>':'')+'</p><button type="button" class="zl3-add" data-zl="new">'+zlSvg('<path d="M12 5v14M5 12h14"/>',16)+e(K.add)+'</button></div>'
+  +'<div class="zl3-meta"><p class="zl3-count" aria-live="polite">'+(L.status==='ok'?'보호자 등록 '+L.total+'건':'')+'</p><button type="button" class="zl3-add" data-zl="new" aria-label="'+e(K.add)+'">+ 아이 등록</button></div>'
   +list
   +(zl.tab==='protecting'?zlShelterSection():'')
   +zlHelp()+'</div>';

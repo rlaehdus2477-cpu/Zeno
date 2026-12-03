@@ -39,8 +39,8 @@ for(const [w,h] of [[360,780],[384,832],[390,844]]){
  await page.waitForSelector('.zl3-list-view .zl3-empty');
  assert.equal(await page.locator('.zl3 .zl3-bar h1').innerText(),'잃어버린 아이 찾기');
  assert.equal(await page.locator('.zl3 .mobile-logo,.zl3 .zeno-owner-top').count(),0,'ZENO 로고 없음');
- assert.equal(await page.locator('.zl3-empty').innerText(),'현재 찾고 있는 아이가 없어요.');
- assert.equal(await page.locator('.zl3-count').innerText(),'찾고 있는 아이 0');
+ assert.equal(await page.locator('.zl3-empty').innerText(),'아직 등록된 아이가 없어요.');
+ assert.equal(await page.locator('.zl3-count').innerText(),'보호자 등록 0건');
  assert.ok(asked.some(q=>q.includes('kind=missing')),'실제 목록 요청');
  const links=await page.$$eval('.zl3-help a',as=>as.map(a=>[a.querySelector('strong').textContent,a.getAttribute('href'),a.target]));
  assert.deepEqual(links,[['동물보호센터 문의','tel:0432012298',''],['공식 실종 신고 안내','https://www.animal.go.kr','_blank']]);
