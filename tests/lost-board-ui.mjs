@@ -66,7 +66,7 @@ async function main() {
   const errors = [];
 
   const guest = await (await ctx()).newPage(); guest.on('pageerror', e => errors.push(String(e)));
-  await step('비로그인 첫 화면: 안내 90px 이내·문구·탭·빈 화면 문구·실제 건수 0', async () => {
+  await step('비로그인 첫 화면: 안내 64px 이내·탭 36px·필터 32px·텍스트 등록 버튼·빈 화면 문구·실제 건수 0', async () => {
     await openLost(guest);
     await guest.waitForSelector('.zl3-empty');
     const m = await guest.evaluate(() => {
@@ -76,23 +76,30 @@ async function main() {
       return {intro: q('.zl3-intro').getBoundingClientRect().height, lead: [cs('.zl3-lead').fontSize, cs('.zl3-lead').fontWeight, q('.zl3-lead').textContent],
         desc: [cs('.zl3-desc').fontSize, q('.zl3-desc').textContent], title: q('.zl3-bar h1').textContent, tabs, tabText: [...document.querySelectorAll('.zl3-tab')].map(t => t.textContent),
         sel: q('.zl3-tab[aria-selected="true"]').textContent, selColor: cs('.zl3-tab[aria-selected="true"]').color,
-        add: [add.height, cs('.zl3-add').borderRadius, q('.zl3-add').textContent.trim()], empty: q('.zl3-empty').textContent.trim(), count: q('.zl3-count').textContent.trim(),
+        add: [add.height, cs('.zl3-add').backgroundColor, q('.zl3-add').textContent.trim(), q('.zl3-add').getAttribute('aria-label')], empty: q('.zl3-empty').textContent.trim(), count: q('.zl3-count').textContent.trim(),
         filters: [...document.querySelectorAll('.zl3-filters select')].map(s => [s.getBoundingClientRect().top, s.getBoundingClientRect().height, s.options[s.selectedIndex].text]),
+        faces: [...document.querySelectorAll('.zl3-select-face')].map(f => [f.getBoundingClientRect().height, cs('.zl3-select-face').borderRadius, f.textContent]),
+        tabBox: [q('.zl3-tabs').getBoundingClientRect().height, cs('.zl3-tab').fontSize, cs('.zl3-tab[aria-selected="true"]').fontWeight, cs('.zl3-tab:not([aria-selected="true"])').fontWeight],
+        underline: [q('.zl3-tab[aria-selected="true"]').getBoundingClientRect().width, getComputedStyle(q('.zl3-tab[aria-selected="true"]'), '::after').width, getComputedStyle(q('.zl3-tab[aria-selected="true"]'), '::after').height],
+        countStyle: [cs('.zl3-count').fontSize, cs('.zl3-count').color],
         bg: getComputedStyle(document.body).backgroundColor, grad: [...document.querySelectorAll('.zl3 *')].some(n => getComputedStyle(n).backgroundImage.includes('gradient')), font: cs('.zl3').fontFamily};
     });
     assert.equal(m.title, '잃어버린 아이 찾기');
-    assert.ok(m.intro <= 90, '안내 영역 높이 ' + m.intro);
-    assert.deepEqual(m.lead, ['20px', '600', '다시 가족의 품으로']);
-    assert.ok(['13px', '14px'].includes(m.desc[0]) && m.desc[1] === '소중한 아이가 가족에게 돌아갈 수 있도록함께 찾아주세요.', '보조 문구 ' + m.desc);
+    assert.ok(m.intro <= 64, '안내 영역 높이 ' + m.intro);
+    assert.deepEqual(m.lead, ['18px', '600', '다시 가족의 품으로']);
+    assert.ok(m.desc[0] === '13px' && m.desc[1] === '소중한 아이가 가족에게 돌아갈 수 있도록 함께 찾아주세요.', '보조 문구 ' + m.desc);
     assert.deepEqual(m.tabText, ['찾고 있는 아이', '보호 중인 아이']);
-    assert.ok(Math.abs(m.tabs[0] - m.tabs[1]) < 1, '탭 너비 ' + m.tabs);
+    assert.ok(m.tabs.every(w => w < 120), '탭은 글자 너비 ' + m.tabs);
+    assert.deepEqual(m.tabBox, [36, '14px', '600', '400'], '탭 크기');
+    assert.ok(Math.abs(parseFloat(m.underline[1]) - m.underline[0]) < 1, '밑줄 = 글자 너비 ' + m.underline); assert.equal(m.underline[2], '2px');
     assert.equal(m.sel, '찾고 있는 아이'); assert.equal(m.selColor, 'rgb(35, 118, 229)');
-    assert.deepEqual(m.add, [44, '8px', '실종된 아이 등록']);
-    assert.equal(m.empty, '현재 찾고 있는 아이가 없어요.');
-    assert.equal(m.count, '찾고 있는 아이 0', '실제 건수');
+    assert.deepEqual(m.add, [44, 'rgba(0, 0, 0, 0)', '+ 아이 등록', '실종된 아이 등록']);
+    assert.equal(m.empty, '아직 등록된 아이가 없어요.');
+    assert.equal(m.count, '보호자 등록 0건', '실제 건수'); assert.deepEqual(m.countStyle, ['13px', 'rgb(139, 149, 161)']);
     assert.equal(new Set(m.filters.map(f => Math.round(f[0]))).size, 1, '필터 한 줄');
     assert.ok(m.filters.every(f => f[1] >= 44), '필터 터치 영역');
-    assert.deepEqual(m.filters.map(f => f[2]), ['전국', '동물 전체', '최근 등록 순']);
+    assert.ok(m.faces.every(f => f[0] === 32 && f[1] === '6px'), '필터 보이는 높이 ' + JSON.stringify(m.faces));
+    assert.deepEqual(m.filters.map(f => f[2]), ['전국', '동물 전체', '최신순']); assert.deepEqual(m.faces.map(f => f[2]), ['전국', '동물 전체', '최신순']);
     assert.equal(m.bg, 'rgb(255, 255, 255)'); assert.equal(m.grad, false, '그라데이션');
     assert.ok(/Pretendard/.test(m.font), '글꼴 ' + m.font);
     assert.ok(await noOverflow(guest), '가로 스크롤');
@@ -103,14 +110,14 @@ async function main() {
   });
   await step('탭 전환: 보호 중인 아이 — 목록·등록 버튼·빈 문구 연동', async () => {
     await guest.locator('.zl3-tab[data-value="protecting"]').click();
-    await guest.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호 중인 아이 0');
-    assert.equal((await guest.locator('.zl3-add').innerText()).trim(), '보호 중인 아이 등록');
-    assert.equal((await guest.locator('.zl3-list-view > .zl3-empty').innerText()).trim(), '현재 등록된 보호 중인 아이가 없어요.');
+    await guest.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 0건');
+    assert.equal((await guest.locator('.zl3-add').getAttribute('aria-label')), '보호 중인 아이 등록');
+    assert.equal((await guest.locator('.zl3-list-view > .zl3-empty').innerText()).trim(), '아직 등록된 아이가 없어요.');
     await guest.screenshot({path: path.join(SHOTS, 'lost-02-protecting-empty.png'), fullPage: true});
   });
   await step('작은 화면(360px)에서도 필터 한 줄·가로 스크롤 없음·글자 잘림 없음', async () => {
     await guest.setViewportSize({width: 360, height: 780});
-    const r = await guest.evaluate(() => ({tops: [...document.querySelectorAll('.zl3-filters select')].map(s => Math.round(s.getBoundingClientRect().top)), sortFits: [...document.querySelectorAll('.zl3-filters select')].every(s => { const c = document.createElement('canvas').getContext('2d'); const st = getComputedStyle(s); c.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily; return c.measureText(s.options[s.selectedIndex].text).width <= s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) + 0.5; }), add: document.querySelector('.zl3-add').scrollWidth <= document.querySelector('.zl3-add').clientWidth + 1}));
+    const r = await guest.evaluate(() => ({tops: [...document.querySelectorAll('.zl3-filters select')].map(s => Math.round(s.getBoundingClientRect().top)), sortFits: [...document.querySelectorAll('.zl3-select-face')].every(f => f.scrollWidth <= f.clientWidth + 1), add: document.querySelector('.zl3-add').scrollWidth <= document.querySelector('.zl3-add').clientWidth + 1}));
     assert.equal(new Set(r.tops).size, 1, '필터 한 줄'); assert.ok(r.sortFits, '필터 글자 잘림'); assert.ok(r.add, '등록 버튼 글자 잘림');
     assert.ok(await noOverflow(guest), '가로 스크롤');
     await guest.screenshot({path: path.join(SHOTS, 'lost-02b-360.png')});
@@ -165,14 +172,14 @@ async function main() {
     await pa.waitForFunction(() => document.querySelector('.zl3-gallery img')?.naturalWidth > 0);
     await pa.screenshot({path: path.join(SHOTS, 'lost-05-detail-author.png')});
   });
-  await step('A: 뒤로 가기 → 목록 1건, 사진 중심 행(86px·8px)·글자 크기', async () => {
+  await step('A: 뒤로 가기 → 목록 1건, 사진 중심 행(80px·8px)·글자 크기', async () => {
     await pa.locator('.zl3-detail-view [data-zl="back"]').click();
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 1');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 1건');
     const r = await pa.evaluate(() => { const q = s => document.querySelector(s), cs = s => getComputedStyle(q(s)), ph = q('.zl3-photo').getBoundingClientRect();
       return {ph: [ph.width, ph.height, cs('.zl3-photo').borderRadius], name: [cs('.zl3-name').fontSize, cs('.zl3-name').fontWeight], sub: cs('.zl3-sub').fontSize, when: cs('.zl3-when').fontSize, feat: cs('.zl3-feat').fontSize,
         txt: q('.zl3-item').innerText.replace(/\s+/g, ' ').trim(), row: q('.zl3-item').getBoundingClientRect().height, chev: !!q('.zl3-item .zl3-chev'), icons: q('.zl3-when').querySelectorAll('svg').length}; });
-    assert.deepEqual(r.ph, [86, 86, '8px']); assert.deepEqual(r.name, ['16px', '600']);
-    assert.equal(r.sub, '13px'); assert.equal(r.when, '12.5px'); assert.equal(r.feat, '12px');
+    assert.deepEqual(r.ph, [80, 80, '8px']); assert.deepEqual(r.name, ['15px', '600']);
+    assert.equal(r.sub, '13px'); assert.equal(r.when, '12px'); assert.equal(r.feat, '12px');
     assert.ok(r.chev && r.icons === 0, '화살표/장식 아이콘');
     assert.ok(r.txt.startsWith('실종 노아 내 글 코리안 숏헤어 · 수컷') && r.txt.includes('실종 · 청주시') && r.txt.includes('회색 줄무늬'), '행 ' + r.txt);
     assert.ok(!r.txt.includes('복대동'), '목록에 상세 장소 노출');
@@ -182,15 +189,15 @@ async function main() {
   });
   await step('필터 연동: 강아지 → 0건(조건 초기화), 청주시 → 1건', async () => {
     await pa.selectOption('[data-zl-filter="species"]', 'dog');
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 0');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 0건');
     assert.ok((await pa.locator('.zl3-empty').innerText()).includes('조건에 맞는 아이가 없어요'));
     await pa.locator('[data-zl="reset"]').click();
     await pa.selectOption('[data-zl-filter="region"]', '충청북도|청주시');
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 1');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 1건');
     await pa.selectOption('[data-zl-filter="region"]', '서울특별시');
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 0');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 0건');
     await pa.selectOption('[data-zl-filter="region"]', '');
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 1');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 1건');
   });
 
   const pb = await (await ctx(B)).newPage(); pb.on('pageerror', e => errors.push(String(e)));
@@ -226,8 +233,8 @@ async function main() {
     assert.ok((await pa.locator('.zl3-head .zl3-state').innerText()).includes('가족에게 돌아갔어요'));
     await pa.screenshot({path: path.join(SHOTS, 'lost-10-reunited.png'), fullPage: true});
     await pa.locator('.zl3-detail-view [data-zl="back"]').click();
-    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '찾고 있는 아이 0');
-    assert.equal((await pa.locator('.zl3-list-view > .zl3-empty').innerText()).trim(), '현재 찾고 있는 아이가 없어요.');
+    await pa.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.trim() === '보호자 등록 0건');
+    assert.equal((await pa.locator('.zl3-list-view > .zl3-empty').innerText()).trim(), '아직 등록된 아이가 없어요.');
   });
   await step('뒤로 가기: 목록 → 더 보기, 하단 탭은 더 보기 유지', async () => {
     assert.equal(await pa.locator('.mobilebar [aria-current="page"]').getAttribute('data-nav'), 'more');
