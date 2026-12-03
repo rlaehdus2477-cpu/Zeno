@@ -134,9 +134,12 @@ async function main() {
     await guest.locator('[data-zl="retry"]').click();
     await guest.waitForFunction(() => document.querySelector('.zl3-count')?.textContent.includes('0'));
   });
-  await step('비로그인 등록 버튼 → 로그인 화면', async () => {
+  // 2026-12-03: 로그인하지 않은 기기도 체험 계정이 자동 연결되어 바로 등록 화면이 열림
+  await step('로그인 없이 등록 버튼 → 체험 계정으로 등록 화면', async () => {
+    await guest.waitForFunction(() => !!state.ownerToken && !!state.owner?.guest);
     await guest.locator('.zl3-add').click();
-    await guest.waitForFunction(() => state.page === 'login');
+    await guest.waitForSelector('#zl3-form');
+    assert.notEqual(await guest.evaluate(() => state.page), 'login', '로그인 화면으로 이동함');
   });
 
   const pa = await (await ctx(A)).newPage(); pa.on('pageerror', e => errors.push(String(e)));
