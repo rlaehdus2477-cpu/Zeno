@@ -1863,69 +1863,154 @@ html:has(.zeno-more-v3),html:has(.zeno-more-v3) body,html body #app .app:has(>ma
 @media(max-width:750px){
  html body #app main.content:has(>.zeno-more-v3){padding-left:20px!important;padding-right:20px!important}
 }
-</style><style id="zeno-lost-v2-20261203">
-/* 2026-12-03 잃어버린 아이 찾기 v2: 범위는 .zeno-lost-v2(이 화면)만 — 다른 화면·전역 스타일 영향 없음.
-   여백 4px 단위: 좌우 16 · 섹션 간격 24 · 사진·정보 간격 12 · 헤더 56 · 제목 19/600 · 품종 16/600 · 보조 13 · 출처 12 */
-html:has(.zeno-lost-v2),html:has(.zeno-lost-v2) body,html body #app .app:has(>main.content>.zeno-lost-v2),html body #app:has(main.content>.zeno-lost-v2),html body #app main.content:has(>.zeno-lost-v2){background:#fff!important}
-.zeno-lost-v2{--zl-text:#191f28;--zl-sub:#4e5968;--zl-mute:#8b95a1;--zl-line:#f2f4f6;--zl-blue:#1b64da;--zl-blue-bg:#edf5ff;display:flex;flex-direction:column;color:var(--zl-text);word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
-.zeno-lost-v2 h1,.zeno-lost-v2 h2{margin:0;letter-spacing:-.2px;text-align:left}
-/* 헤더: 뒤로가기 + 제목 한 줄, 높이 56 */
-.zeno-lost-v2 .zl-head{display:flex;align-items:center;gap:4px;min-height:56px;margin:0 0 4px -10px;padding:0}
-.zeno-lost-v2 .zl-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:22px;background:transparent;color:var(--zl-text);cursor:pointer}
-.zeno-lost-v2 .zl-back:active{background:#f2f4f6}
-.zeno-lost-v2 .zl-head h1{font-size:19px;font-weight:600;line-height:1.4;color:var(--zl-text)}
-/* 섹션 */
-.zeno-lost-v2 .zl-sec{margin:0;padding:0}
-.zeno-lost-v2 .zl-sec+.zl-sec{margin-top:24px}
-.zeno-lost-v2 .zl-sec h2{font-size:17px;font-weight:600;line-height:1.4;color:var(--zl-text)}
-.zeno-lost-v2 .zl-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.zeno-lost-v2 .zl-region{flex:0 0 auto;font-size:13px;font-weight:500;line-height:1.4;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;font-size:13px;line-height:1.45;color:var(--zl-mute)}
-.zeno-lost-v2 .zeno-lost-count{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--zl-mute)}
-.zeno-lost-v2 .zeno-lost-count b{font-weight:600;color:var(--zl-text)}
-.zeno-lost-v2 .zl-note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--zl-sub)}
-/* 동물 슬라이드: 카드 배경 없이 사진 + 정보, 다음 동물이 살짝 보여 옆으로 넘길 수 있음을 알림 */
-.zeno-lost-v2 .zeno-lost-pets{display:flex;gap:16px;margin:0 -16px;padding:0 16px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.zeno-lost-v2 .zeno-lost-pets::-webkit-scrollbar{display:none}
-.zeno-lost-v2 .zeno-lost-pet{flex:0 0 calc(100% - 32px);min-width:0;display:flex;align-items:flex-start;gap:12px;margin:0;padding:0;background:transparent;scroll-snap-align:start;scroll-snap-stop:always}
-.zeno-lost-v2 .zeno-lost-pet img,.zeno-lost-v2 .zeno-lost-pet-nophoto{flex:0 0 112px;width:112px;height:112px;object-fit:cover;border-radius:10px;background:#f2f4f6}
-.zeno-lost-v2 .zeno-lost-pet-nophoto{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--zl-mute)}
-.zeno-lost-v2 .zl-pet-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:2px}
-.zeno-lost-v2 .zl-pet-copy strong{display:block;margin:0 0 2px;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text)}
-.zeno-lost-v2 .zl-pet-sub{display:block;font-size:13px;line-height:1.45;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-pet-place{display:block;font-size:12.5px;line-height:1.45;color:var(--zl-mute)}
-.zeno-lost-v2 .zl-skeleton{display:flex;gap:12px;margin:12px 0 0}
-.zeno-lost-v2 .zl-skel-photo{flex:0 0 112px;height:112px;border-radius:10px;background:#f2f4f6}
-.zeno-lost-v2 .zl-skel-lines{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
-.zeno-lost-v2 .zl-skel-lines i{display:block;height:14px;width:70%;border-radius:4px;background:#f2f4f6}
-.zeno-lost-v2 .zl-skel-lines i+i{width:45%}
-/* 전체 보기: 연한 블루 배경 + 블루 글자, 높이 44 */
-.zeno-lost-v2 .zl-all{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:44px;margin:16px 0 0;padding:0 16px;border:0;border-radius:10px;background:var(--zl-blue-bg);color:var(--zl-blue);font-size:15px;font-weight:600;line-height:1;text-decoration:none;box-shadow:none}
-.zeno-lost-v2 .zl-all:active{background:#e2eeff}
-/* 실종·분실 도움: 목록형 두 행, 얇은 구분선 */
-.zeno-lost-v2 .zl-help h2{margin-bottom:4px}
-.zeno-lost-v2 .zl-list{display:flex;flex-direction:column}
-.zeno-lost-v2 .zl-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;color:inherit;text-decoration:none}
-.zeno-lost-v2 .zl-row+.zl-row{border-top:1px solid var(--zl-line)}
-.zeno-lost-v2 .zl-row:active{background:#f9fafb}
-.zeno-lost-v2 .zl-row-icon{flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-row-copy{flex:1 1 auto;min-width:0;display:block}
-.zeno-lost-v2 .zl-row-copy strong{display:block;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text)}
-.zeno-lost-v2 .zl-row-copy span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-chevron{flex:0 0 18px;color:#b0b8c1}
-/* 하단 안내 · 출처 */
-.zeno-lost-v2 .zl-guide{margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--zl-line)}
-.zeno-lost-v2 .zl-guide h2{font-size:13px;font-weight:600;line-height:1.4;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-guide ul{margin:8px 0 0;padding:0;list-style:none}
-.zeno-lost-v2 .zl-guide li{position:relative;margin:0;padding:0 0 0 12px;font-size:13px;line-height:1.55;color:var(--zl-sub)}
-.zeno-lost-v2 .zl-guide li+li{margin-top:4px}
-.zeno-lost-v2 .zl-guide li::before{content:"";position:absolute;left:2px;top:.72em;width:3px;height:3px;border-radius:50%;background:var(--zl-mute)}
-.zeno-lost-v2 .zl-source{margin:20px 0 8px;padding:0}
-.zeno-lost-v2 .zl-source p{margin:0;font-size:12px;line-height:1.5;color:var(--zl-mute)}
-.zeno-lost-v2 a:focus-visible,.zeno-lost-v2 button:focus-visible{outline:2px solid #3182f6;outline-offset:2px;border-radius:6px}
+</style><style id="zeno-lost-v3-20261203">
+/* 2026-12-03 잃어버린 아이 찾기 v3 (보호자 게시판): 범위는 .zl3(이 화면)만 — 다른 화면·전역 스타일 영향 없음.
+   흰 배경 · ZENO 블루 · Pretendard · 4px 여백 체계 · 좌우 16px · 그라데이션/이모지/장식 없음 */
+html:has(.zl3),html:has(.zl3) body,html body #app .app:has(>main.content>.zl3),html body #app:has(main.content>.zl3),html body #app main.content:has(>.zl3){background:#fff!important}
+.zl3{--zl-text:#191f28;--zl-sub:#4e5968;--zl-mute:#8b95a1;--zl-line:#f2f4f6;--zl-border:#e5e8eb;--zl-blue:#2376e5;--zl-blue-bg:#eef5ff;--zl-red:#d63c4a;--zl-green:#1f8a4c;
+ display:flex;flex-direction:column;color:var(--zl-text);font-family:var(--zeno-ui-font,"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif);word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;min-width:0}
+.zl3 *{box-sizing:border-box}
+.zl3 h1,.zl3 h2,.zl3 h3,.zl3 p{margin:0;letter-spacing:-.2px;text-align:left}
+.zl3 button{font-family:inherit}
+.zl3 a:focus-visible,.zl3 button:focus-visible,.zl3 select:focus-visible,.zl3 input:focus-visible,.zl3 textarea:focus-visible{outline:2px solid var(--zl-blue);outline-offset:2px}
+/* 머리줄 */
+.zl3-bar{display:flex;align-items:center;gap:4px;min-height:48px;margin:0 0 0 -10px}
+.zl3-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:22px;background:transparent;color:var(--zl-text);cursor:pointer}
+.zl3-back:active{background:var(--zl-line)}
+.zl3-bar h1{flex:1 1 auto;min-width:0;font-size:17px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 안내 (90px 이내, 배경 카드 없음) */
+.zl3-intro{padding:4px 0 16px;max-height:90px;overflow:hidden}
+.zl3-lead{font-size:20px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+.zl3-desc{margin-top:4px!important;font-size:14px;font-weight:400;line-height:1.5;color:var(--zl-sub)}
+/* 탭 */
+.zl3-tabs{display:grid;grid-template-columns:1fr 1fr;margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--zl-line)}
+.zl3-tab{position:relative;min-height:44px;margin:0;padding:0 4px;border:0;background:transparent;color:var(--zl-mute);font-size:15px;font-weight:500;line-height:1.4;cursor:pointer}
+.zl3-tab[aria-selected="true"]{color:var(--zl-blue);font-weight:600}
+.zl3-tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--zl-blue)}
+/* 필터 한 줄 */
+.zl3-filters{display:flex;gap:8px;margin:12px 0 0;min-width:0}
+.zl3-select{position:relative;flex:1 1 0;min-width:0}
+.zl3-select.is-region{flex:0 0 76px}
+.zl3-select.is-sort{flex:0 0 120px}
+.zl3-select select{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0 24px 0 10px;border:1px solid var(--zl-border);border-radius:8px;background:#fff;color:var(--zl-text);font:inherit;font-size:13px;font-weight:500;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}
+.zl3-select.is-on select{border-color:#bcd3f5;color:var(--zl-blue)}
+.zl3-select svg{position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;color:var(--zl-mute);pointer-events:none}
+@media(max-width:340px){.zl3-select.is-region{flex-basis:64px}.zl3-select.is-sort{flex-basis:106px}.zl3-select select{padding:0 20px 0 8px;font-size:12px}.zl3-select svg{right:6px}}
+/* 건수 + 등록 버튼 */
+.zl3-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;min-height:44px}
+.zl3-count{min-width:0;font-size:14px;font-weight:500;line-height:1.4;color:var(--zl-sub);font-variant-numeric:tabular-nums}
+.zl3-count b{font-weight:600;color:var(--zl-text)}
+.zl3-add{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:44px;margin:0;padding:0 14px;border:0;border-radius:8px;background:var(--zl-blue);color:#fff;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.zl3-add:active{background:#1b64da}
+/* 목록 */
+.zl3-list{margin:0;padding:0;list-style:none}
+.zl3-list>li+li{border-top:1px solid var(--zl-line)}
+.zl3-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:12px 0;border:0;background:transparent;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.zl3-item:active{background:#f9fafb}
+.zl3-photo{flex:0 0 86px;width:86px;height:86px;border-radius:8px;overflow:hidden;background:var(--zl-line);display:flex;align-items:center;justify-content:center;color:var(--zl-mute);font-size:12px}
+.zl3-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.zl3-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.zl3-titleline{display:flex;align-items:baseline;gap:6px;min-width:0}
+.zl3-state{flex:0 0 auto;font-size:12px;font-weight:600;line-height:1.4}
+.zl3-state.is-missing{color:var(--zl-red)}
+.zl3-state.is-protecting{color:var(--zl-blue)}
+.zl3-state.is-shelter{color:var(--zl-sub)}
+.zl3-state.is-reunited{color:var(--zl-green)}
+.zl3-name{min-width:0;font-size:16px;font-weight:600;line-height:1.4;color:var(--zl-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl3-mine{flex:0 0 auto;font-size:12px;font-weight:500;color:var(--zl-mute)}
+.zl3-sub{font-size:13px;line-height:1.4;color:var(--zl-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl3-when{font-size:12.5px;line-height:1.4;color:var(--zl-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zl3-feat{font-size:12px;line-height:1.4;color:var(--zl-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl3-chev{flex:0 0 16px;width:16px;height:16px;color:#b0b8c1}
+/* 상태 메시지 (빈 화면·불러오기 실패 구분) */
+.zl3-empty{padding:32px 0;text-align:center}
+.zl3-empty p{text-align:center;font-size:14px;line-height:1.5;color:var(--zl-sub)}
+.zl3-empty .zl3-ghost{margin-top:8px}
+.zl3-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 12px;border:0;background:transparent;color:var(--zl-blue);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none}
+.zl3-more{display:flex;justify-content:center;border-top:1px solid var(--zl-line)}
+.zl3-skel{display:flex;gap:12px;padding:12px 0}
+.zl3-skel i{display:block;border-radius:6px;background:var(--zl-line)}
+.zl3-skel>i{flex:0 0 86px;height:86px;border-radius:8px}
+.zl3-skel span{flex:1;display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.zl3-skel span i{height:13px;width:60%}.zl3-skel span i+i{width:40%}
+/* 보호센터 공고 (공공데이터) */
+.zl3-shelter{margin-top:24px}
+.zl3-shelter-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 4px;border-bottom:1px solid var(--zl-line)}
+.zl3-shelter-head h2{font-size:15px;font-weight:600;line-height:1.4}
+.zl3-shelter-head span{font-size:12px;color:var(--zl-mute)}
+.zl3 .zeno-lost-pet-nophoto{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;color:var(--zl-mute)}
+/* 하단 안내 */
+.zl3-help{margin-top:32px;padding-top:16px;border-top:1px solid var(--zl-line)}
+.zl3-help h2{font-size:14px;font-weight:600;line-height:1.4;color:var(--zl-sub)}
+.zl3-help-list{margin:4px 0 0;padding:0;list-style:none}
+.zl3-help-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;color:var(--zl-text);text-decoration:none}
+.zl3-help-row+.zl3-help-row{border-top:1px solid var(--zl-line)}
+.zl3-help-row strong{display:block;font-size:15px;font-weight:500;line-height:1.4}
+.zl3-help-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--zl-mute)}
+.zl3-note{margin-top:8px!important;font-size:12px;line-height:1.55;color:var(--zl-mute)}
+/* 상세 */
+.zl3-gallery{display:flex;margin:0 -16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:var(--zl-line)}
+.zl3-gallery::-webkit-scrollbar{display:none}
+.zl3-gallery img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;display:block}
+.zl3-gallery-count{margin:8px 0 0!important;font-size:12px;color:var(--zl-mute);text-align:right!important;font-variant-numeric:tabular-nums}
+.zl3-head{padding:16px 0 12px}
+.zl3-head .zl3-state{font-size:13px}
+.zl3-head h2{margin-top:2px;font-size:20px;font-weight:600;line-height:1.4}
+.zl3-head p{margin-top:4px!important;font-size:14px;line-height:1.5;color:var(--zl-sub)}
+.zl3-reunited{margin:12px 0 0;padding:12px;border-radius:8px;background:#eefaf3;color:var(--zl-green);font-size:14px;font-weight:600;line-height:1.4}
+.zl3-info{margin:0;padding:4px 0 0;border-top:1px solid var(--zl-line)}
+.zl3-info div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0}
+.zl3-info div+div{border-top:1px solid var(--zl-line)}
+.zl3-info dt{font-size:13px;line-height:1.5;color:var(--zl-mute)}
+.zl3-info dd{margin:0;font-size:14px;line-height:1.5;color:var(--zl-text);white-space:pre-line}
+.zl3-posted{margin-top:8px!important;font-size:12px;color:var(--zl-mute)}
+.zl3-author{display:flex;gap:8px;margin-top:16px}
+.zl3-author button{flex:1 1 0;height:44px;margin:0;padding:0 8px;border:1px solid var(--zl-border);border-radius:8px;background:#fff;color:var(--zl-text);font-size:14px;font-weight:500;cursor:pointer}
+.zl3-author button.is-danger{color:var(--zl-red)}
+.zl3-sec{margin-top:24px}
+.zl3-sec h3{font-size:15px;font-weight:600;line-height:1.4;padding-bottom:4px}
+.zl3-sightings{margin:0;padding:0;list-style:none}
+.zl3-sightings li{padding:12px 0;border-top:1px solid var(--zl-line)}
+.zl3-sightings .zl3-when{display:block}
+.zl3-sightings p{margin-top:4px!important;font-size:14px;line-height:1.5;color:var(--zl-text);white-space:pre-line}
+.zl3-sighting-foot{display:flex;align-items:center;gap:12px;margin-top:4px}
+.zl3-sighting-foot a{font-size:13px;color:var(--zl-blue);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.zl3-sighting-foot .zl3-ghost{padding:0;color:var(--zl-mute);font-size:13px}
+.zl3-actions{position:sticky;bottom:var(--zl3-tabbar,0px);z-index:5;display:flex;gap:8px;margin:24px -16px 0;padding:8px 16px;background:#fff;border-top:1px solid var(--zl-line)}
+.zl3-actions button{flex:1 1 0;height:48px;margin:0;border:0;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.zl3-actions .is-primary{flex:1.6 1 0;background:var(--zl-blue);color:#fff}
+.zl3-actions .is-secondary{background:var(--zl-blue-bg);color:var(--zl-blue)}
+/* 등록 양식 · 목격 알림 양식 */
+.zl3-form{display:flex;flex-direction:column;gap:20px;padding:8px 0 0}
+.zl3-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.zl3-field>label,.zl3-field>legend{padding:0;font-size:14px;font-weight:600;line-height:1.4;color:var(--zl-text)}
+.zl3-field>label em,.zl3-field>legend em{font-style:normal;color:var(--zl-red);margin-left:2px}
+.zl3-field small{font-size:12px;line-height:1.5;color:var(--zl-mute)}
+.zl3-field input:not([type=file]):not([type=radio]),.zl3-field select,.zl3-field textarea{width:100%;min-height:44px;margin:0;padding:10px 12px;border:1px solid var(--zl-border);border-radius:8px;background:#fff;color:var(--zl-text);font:inherit;font-size:15px;line-height:1.4}
+.zl3-field textarea{min-height:96px;resize:vertical}
+.zl3-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zl3-seg{display:flex;gap:8px;flex-wrap:wrap}
+.zl3-seg label{position:relative;flex:1 1 0;min-width:64px}
+.zl3-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.zl3-seg span{display:flex;align-items:center;justify-content:center;height:44px;padding:0 8px;border:1px solid var(--zl-border);border-radius:8px;font-size:14px;font-weight:500;color:var(--zl-sub);white-space:nowrap}
+.zl3-seg input:checked+span{border-color:var(--zl-blue);color:var(--zl-blue);background:var(--zl-blue-bg);font-weight:600}
+.zl3-seg input:focus-visible+span{outline:2px solid var(--zl-blue);outline-offset:2px}
+.zl3-photos{display:flex;gap:8px;flex-wrap:wrap}
+.zl3-thumb{position:relative;width:86px;height:86px;border-radius:8px;overflow:hidden;background:var(--zl-line)}
+.zl3-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.zl3-thumb button{position:absolute;top:0;right:0;width:44px;height:44px;margin:0;padding:4px;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-end}
+.zl3-thumb button span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;background:rgba(25,31,40,.72);color:#fff}
+.zl3-thumb.is-busy::after{content:"올리는 중";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.75);font-size:12px;color:var(--zl-sub)}
+.zl3-addphoto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:86px;height:86px;border:1px dashed #cdd3da;border-radius:8px;color:var(--zl-sub);font-size:12px;cursor:pointer}
+.zl3-addphoto input{position:absolute;opacity:0;width:1px;height:1px}
+.zl3-privacy{padding:12px;border-radius:8px;background:#f7f8fa;font-size:12.5px;line-height:1.55;color:var(--zl-sub)}
+.zl3-error{font-size:13px;line-height:1.5;color:var(--zl-red)}
+.zl3-submit{width:100%;height:48px;margin:0;border:0;border-radius:8px;background:var(--zl-blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.zl3-submit[disabled]{background:#b8cff3;cursor:default}
 @media(max-width:750px){
- html body #app main.content:has(>.zeno-lost-v2){padding-left:16px!important;padding-right:16px!important;padding-top:max(4px,env(safe-area-inset-top))!important}
+ html body #app main.content:has(>.zl3){padding-left:16px!important;padding-right:16px!important;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:calc(var(--zl3-tabbar,64px) + 24px)!important;overflow-x:hidden}
 }
+@media(min-width:751px){.zl3{max-width:640px}}
 </style><style id="zeno-service-guide-release">
 /* CHANGED */
 .zeno-service-guide{margin:24px 0;padding:12px 16px;border:1px solid #cbd3dc;border-radius:12px;color:#172b40;background:#fff}
@@ -7764,10 +7849,10 @@ const ZENO_MORE_COPY=Object.freeze({
  title:'보호소 건강검진 지원',
  description:'유료 서비스 시작 후 매출의 3%를 보호소 동물 건강검진에 지원할 계획이에요.'
 });
-/* 2026-12-02: 잃어버린 아이 찾기 — 외부 공식 경로 연결만. 제노는 실종 글·연락처를 저장하지 않습니다. */
+/* 2026-12-02: 잃어버린 아이 찾기 공식 경로(보호센터·분실 신고). 2026-12-03 v3부터 보호자 게시판(/api/lost/*)이 함께 있고, 이 값은 하단 '도움이 필요하신가요?'에 씁니다. */
 const ZENO_LOST_PET=Object.freeze({
  title:'잃어버린 아이 찾기',
- summary:'청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.',
+ summary:'실종된 아이를 등록하고 보호자들과 함께 찾아요.',
  shelterListUrl:'https://www.animal.go.kr/front/awtis/public/publicList.do',
  reportUrl:'https://www.animal.go.kr',
  centerTel:'0432012298',
@@ -7789,56 +7874,374 @@ async function zenoLoadLostPets(){
  }catch{zenoLostPets.status='error'}
  if(state.page==='lost-pet')render();
 }
-function zenoLostPetPhotos(){
- /* 2026-12-03 v2: 보호 중인 동물 — 가로형(사진 + 정보), 다음 동물이 살짝 보이도록 해 옆으로 넘길 수 있음을 표시. 데이터는 기존 공공데이터 응답 그대로 */
- const L=zenoLostPets;
- if(L.status==='off')return '<p class="zl-note">보호 중인 동물은 아래 전체 보기에서 확인할 수 있어요.</p>';
- if(L.status==='idle'||L.status==='loading')return '<div class="zl-skeleton" aria-busy="true" aria-label="보호 중인 동물을 불러오는 중"><span class="zl-skel-photo"></span><span class="zl-skel-lines"><i></i><i></i><i></i></span></div>';
- if(L.status==='error')return '<p class="zl-note">사진을 불러오지 못했어요. 아래 전체 보기에서 확인해 주세요.</p>';
- if(!L.items.length)return '<p class="zl-note">최근 60일 동안 청주에서 공고된 보호 동물이 없어요.</p>';
- const n=L.items.length;
- const card=(a,i)=>{
-  const title=[a.species,a.kind].filter(Boolean).join(' · ')||'보호 동물';
-  return '<li class="zeno-lost-pet" aria-label="'+(i+1)+' / '+n+'">'
-   +(a.photo?'<img src="'+e(a.photo)+'"'+(Array.isArray(a.photos)&&a.photos.length>1?' data-alt="'+e(a.photos.slice(1).join(' '))+'"':'')+' alt="'+e(title+' 사진')+'" referrerpolicy="no-referrer" loading="'+(i<2?'eager':'lazy')+'" decoding="async">':'<span class="zeno-lost-pet-nophoto">사진 없음</span>')
-   +'<span class="zl-pet-copy"><strong>'+e(title)+'</strong>'
-   +(a.sex||a.age?'<span class="zl-pet-sub">'+e([a.sex,a.age].filter(Boolean).join(' · '))+'</span>':'')
-   +(a.foundAt?'<span class="zl-pet-sub">발견 '+e(a.foundAt)+'</span>':'')
-   +(a.place?'<span class="zl-pet-place">'+e(a.place)+'</span>':'')
-   +'</span></li>';
- };
- return '<div class="zl-meta"><span>최근 발견 순 · 총 '+n+'마리</span><span class="zeno-lost-count" aria-live="polite"><b>1</b> / '+n+'</span></div>'
-  +'<ul class="zeno-lost-pets" aria-label="청주 보호 동물 '+n+'마리, 옆으로 넘겨 보기">'+L.items.map(card).join('')+'</ul>';
+/* >>> LOST-BOARD-UI ('제보'라는 말은 이 구간의 목격 제보 기능에서만 씁니다. 병원 정보 신고 문구와는 무관) */
+/* 2026-12-03 잃어버린 아이 찾기 v3: 보호자가 직접 등록하는 실종·보호 게시판 (서버 /api/lost/*).
+   - 목록·상세는 비로그인 공개, 등록·제보는 로그인 필요. 더미 글·가짜 건수 없음(서버가 준 실제 건수만 표시).
+   - 기존 공공데이터 '보호 중인 동물'(zenoLostPets)은 '보호 중인 아이' 탭 아래 '보호센터 공고'로 그대로 유지. */
+const ZL_SIDO=['서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도'];
+const ZL_SIGUNGU={'충청북도':['청주시','충주시','제천시','보은군','옥천군','영동군','증평군','진천군','괴산군','음성군','단양군']};
+const ZL_SIDO_SHORT={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
+const ZL_SPECIES={cat:'고양이',dog:'강아지',other:'기타'};
+const ZL_SEX={male:'수컷',female:'암컷'};
+const ZL_NEUTER={yes:'했어요',no:'안 했어요'};
+const ZL_WEAR={none:'착용하지 않음',collar:'목걸이 착용',harness:'하네스 착용',both:'목걸이·하네스 착용'};
+const ZL_KIND={missing:{tab:'찾고 있는 아이',add:'실종된 아이 등록',state:'실종',date:'실종 날짜',place:'마지막 목격 장소',empty:'현재 찾고 있는 아이가 없어요.',title:'실종된 아이'},
+ protecting:{tab:'보호 중인 아이',add:'보호 중인 아이 등록',state:'보호 중',date:'발견 날짜',place:'발견 장소',empty:'현재 등록된 보호 중인 아이가 없어요.',title:'보호 중인 아이'}};
+const zl={tab:'missing',species:'',region:'',sort:'recent',list:{key:'',status:'idle',total:0,items:[],next:null,more:false},
+ view:'list',id:'',detail:{id:'',status:'idle',data:null,error:''},form:null,report:null,busy:false};
+const zlSvg=(d,s,cls)=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const zlChev=()=>zlSvg('<path d="m9 5 7 7-7 7"/>',16,'zl3-chev');
+const zlDown='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const zlUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(v||''));
+const zlToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function zlDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';return (m[1]===zlToday().slice(0,4)?'':m[1]+'.')+m[2]+'.'+m[3]}
+function zlFullDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'.'+m[2]+'.'+m[3]:''}
+function zlKstDate(iso){const d=new Date(iso||'');if(isNaN(d))return '';return zlFullDate(new Date(d.getTime()+9*3600e3).toISOString())}
+const zlRegion=p=>p.sigungu||ZL_SIDO_SHORT[p.sido]||p.sido||'';
+const zlTitle=p=>p.name||p.breed||ZL_SPECIES[p.species]||'';
+const zlPhoto=id=>'/api/lost/media/'+encodeURIComponent(id);
+async function zlFetch(method,path,data){
+ const headers={accept:'application/json'};
+ if(state.ownerToken)headers.Authorization='Bearer '+state.ownerToken;
+ if(data!==undefined)headers['Content-Type']='application/json';
+ let r;
+ try{r=await fetch(path,{method,headers,cache:'no-store',credentials:'same-origin',body:data===undefined?undefined:JSON.stringify(data)})}
+ catch{throw Error('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')}
+ const x=await r.json().catch(()=>({}));
+ if(r.status===401&&state.ownerToken&&method!=='GET'){state.ownerToken='';state.owner=null;localStorage.removeItem('zeno-owner-auth')}
+ if(!r.ok)throw Object.assign(Error(x.error||'요청을 처리하지 못했어요. ('+r.status+')'),{status:r.status});
+ return x;
+}
+function zlListKey(){return [zl.tab,zl.species,zl.region,zl.sort,state.ownerToken?'1':'0'].join('|')}
+async function zlLoadList(more=false){
+ const key=zlListKey(),L=zl.list;
+ if(!more&&L.key===key&&(L.status==='loading'||L.status==='ok'))return;
+ if(more&&(L.more||L.next==null))return;
+ const q=new URLSearchParams({kind:zl.tab,sort:zl.sort});
+ if(zl.species)q.set('species',zl.species);
+ if(zl.region)q.set('region',zl.region);
+ if(more)q.set('offset',String(L.next));
+ if(more)L.more=true;else Object.assign(L,{key,status:'loading',items:[],total:0,next:null});
+ if(state.page==='lost-pet'&&zl.view==='list')render();
+ try{
+  const x=await zlFetch('GET','/api/lost/posts?'+q.toString());
+  if(zl.list.key!==key)return;
+  zl.list.items=more?[...zl.list.items,...x.items]:x.items;zl.list.total=x.total;zl.list.next=x.nextOffset;zl.list.status='ok';
+ }catch{if(zl.list.key!==key)return;if(!more)zl.list.status='error';else toast('더 불러오지 못했어요. 다시 시도해 주세요.')}
+ finally{if(zl.list.key===key)zl.list.more=false}
+ if(state.page==='lost-pet'&&zl.view==='list')render();
+}
+async function zlLoadDetail(id,force){
+ const D=zl.detail;
+ if(!force&&D.id===id&&(D.status==='loading'||D.status==='ok'))return;
+ Object.assign(D,{id,status:'loading',error:''});if(!force)D.data=null;
+ try{const x=await zlFetch('GET','/api/lost/posts/'+encodeURIComponent(id));if(zl.detail.id===id){D.data=x;D.status='ok'}}
+ catch(err){if(zl.detail.id===id){D.status=err.status===404?'missing':'error';D.error=err.message}}
+ if(state.page==='lost-pet'&&zl.view==='detail'&&zl.id===id)render();
+}
+function zlGo(view,id,replace){
+ zl.view=view;zl.id=id||'';
+ const st={zenoPage:'lost-pet',lostView:view,lostId:zl.id};
+ if(replace)history.replaceState(st,'',location.href);else history.pushState(st,'',location.href);
+ if(view==='detail')zlLoadDetail(zl.id);
+ render();window.scrollTo({top:0,behavior:'instant'});
+}
+function zlBack(){if(history.state?.zenoPage==='lost-pet'&&history.state?.lostView&&history.state.lostView!=='list'){history.back();return}zl.view='list';render()}
+window.addEventListener('popstate',()=>{
+ if(state.page!=='lost-pet'||history.state?.zenoPage!=='lost-pet')return;
+ const v=history.state?.lostView||'list',id=history.state?.lostId||'';
+ if(v===zl.view&&id===zl.id)return;
+ zl.view=(v==='form'&&!zl.form)||(v==='report'&&!zl.report)?(id?'detail':'list'):v;zl.id=id;
+ if(zl.view==='detail')zlLoadDetail(id);
+ render();
+});
+/* 공유 링크(/owner?lost=ID)로 들어오면 해당 글을 바로 엽니다. */
+(function(){
+ if(typeof APP_MODE!=='undefined'&&APP_MODE!=='owner')return;
+ const id=new URLSearchParams(location.search).get('lost');
+ if(!zlUuid(id))return;
+ const open=()=>{navTo('lost-pet');zlGo('detail',id,true)};
+ if(document.readyState==='complete')setTimeout(open,0);else window.addEventListener('load',()=>setTimeout(open,0),{once:true});
+})();
+
+function zlListRow(p){
+ const k=p.status==='reunited'?'reunited':p.kind;
+ const subLine=[p.name?(p.breed||ZL_SPECIES[p.species]):(p.breed?ZL_SPECIES[p.species]:''),ZL_SEX[p.sex]].filter(Boolean).join(' · ');
+ return '<li><button type="button" class="zl3-item" data-zl="open" data-id="'+e(p.id)+'">'
+  +'<span class="zl3-photo">'+(p.photo?'<img src="'+e(zlPhoto(p.photo))+'" alt="'+e(zlTitle(p)+' 사진')+'" loading="lazy" decoding="async">':'사진 없음')+'</span>'
+  +'<span class="zl3-copy"><span class="zl3-titleline"><span class="zl3-state is-'+k+'">'+(p.status==='reunited'?'귀가':ZL_KIND[p.kind].state)+'</span><span class="zl3-name">'+e(zlTitle(p))+'</span>'+(p.mine?'<span class="zl3-mine">내 글</span>':'')+'</span>'
+  +(subLine?'<span class="zl3-sub">'+e(subLine)+'</span>':'')
+  +'<span class="zl3-when">'+e(zlDate(p.eventDate)+' '+(p.kind==='missing'?'실종':'발견'))+(zlRegion(p)?' · '+e(zlRegion(p)):'')+'</span>'
+  +(p.features?'<span class="zl3-feat">'+e(p.features)+'</span>':'')
+  +'</span>'+zlChev()+'</button></li>';
+}
+function zlShelterSection(){
+ /* 공공데이터(청주시) — 지역·동물 필터가 청주와 맞을 때만 */
+ const P=zenoLostPets,L=ZENO_LOST_PET;
+ if(zl.region&&!['충청북도','충청북도|청주시'].includes(zl.region))return '';
+ const sp={cat:'고양이',dog:'개',other:''}[zl.species];
+ const items=P.status==='ok'?P.items.filter(a=>!zl.species||(zl.species==='other'?!['개','고양이'].includes(a.species):a.species===sp)):[];
+ let body='';
+ if(P.status==='idle'||P.status==='loading')body='<div class="zl3-skel" aria-busy="true"><i></i><span><i></i><i></i></span></div>';
+ else if(P.status==='error')body='<div class="zl3-empty"><p>보호센터 공고를 불러오지 못했어요.</p></div>';
+ else if(P.status==='off')body='';
+ else if(!items.length)body='<div class="zl3-empty"><p>최근 60일 동안 공고된 아이가 없어요.</p></div>';
+ else body='<ul class="zl3-list">'+items.slice(0,10).map(a=>{
+  const title=a.kind||a.species||'보호 동물';
+  return '<li class="zeno-lost-pet"><a class="zl3-item" href="'+e(L.shelterListUrl)+'" target="_blank" rel="noopener noreferrer">'
+   +'<span class="zl3-photo">'+(a.photo?'<img src="'+e(a.photo)+'"'+(Array.isArray(a.photos)&&a.photos.length>1?' data-alt="'+e(a.photos.slice(1).join(' '))+'"':'')+' alt="'+e(title+' 사진')+'" referrerpolicy="no-referrer" loading="lazy" decoding="async">':'<span class="zeno-lost-pet-nophoto">사진 없음</span>')+'</span>'
+   +'<span class="zl3-copy"><span class="zl3-titleline"><span class="zl3-state is-shelter">보호센터</span><span class="zl3-name">'+e(title)+'</span></span>'
+   +((a.sex||a.age)?'<span class="zl3-sub">'+e([a.species!==title?a.species:'',a.sex,a.age].filter(Boolean).join(' · '))+'</span>':'')
+   +(a.foundAt?'<span class="zl3-when">'+e(a.foundAt+' 발견')+'</span>':'')
+   +(a.color?'<span class="zl3-feat">'+e(a.color)+'</span>':'')
+   +'</span>'+zlChev()+'</a></li>';
+ }).join('')+'</ul>'+(items.length>10?'<div class="zl3-more"><a class="zl3-ghost" href="'+e(L.shelterListUrl)+'" target="_blank" rel="noopener noreferrer">보호센터 공고 '+items.length+'건 전체 보기</a></div>':'');
+ if(!body)return '';
+ return '<section class="zl3-shelter" aria-labelledby="zl3-shelter-title"><div class="zl3-shelter-head"><h2 id="zl3-shelter-title">청주시 보호센터 공고</h2><span>국가동물보호정보시스템</span></div>'+body+'</section>';
+}
+function zlHelp(){
+ const L=ZENO_LOST_PET;
+ return '<section class="zl3-help" aria-labelledby="zl3-help-title"><h2 id="zl3-help-title">도움이 필요하신가요?</h2><div class="zl3-help-list">'
+  +'<a class="zl3-help-row" href="tel:'+e(L.centerTel)+'" aria-label="동물보호센터 문의, 청주시 '+e(L.centerTelLabel)+' 전화 걸기"><span><strong>동물보호센터 문의</strong><small>청주시 반려동물보호센터 · '+e(L.centerTelLabel)+'</small></span>'+zlChev()+'</a>'
+  +'<a class="zl3-help-row" href="'+e(L.reportUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="공식 실종 신고 안내, 국가동물보호정보시스템 새 창으로 열기"><span><strong>공식 실종 신고 안내</strong><small>국가동물보호정보시스템 · 반려동물 분실 신고</small></span>'+zlChev()+'</a>'
+  +'</div><p class="zl3-note">ZENO 게시글은 보호자끼리 정보를 나누는 공간이며 공식 실종 신고를 대신하지 않아요. 동물등록이 된 아이는 잃어버린 날부터 10일 이내에 분실 신고가 필요해요.</p>'
+  +'<p class="zl3-note">공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></section>';
+}
+function zlSelect(name,label,value,options,cls){
+ return '<label class="zl3-select'+(cls?' '+cls:'')+(value?' is-on':'')+'"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">'+e(label)+'</span><select data-zl-filter="'+name+'" aria-label="'+e(label)+'">'+options+'</select>'+zlDown+'</label>';
+}
+function zlRegionOptions(v){
+ const o=(val,t)=>'<option value="'+e(val)+'"'+(val===v?' selected':'')+'>'+e(t)+'</option>';
+ return o('','전국')+ZL_SIDO.map(s=>ZL_SIGUNGU[s]?'<optgroup label="'+e(s)+'">'+o(s,ZL_SIDO_SHORT[s]+' 전체')+ZL_SIGUNGU[s].map(g=>o(s+'|'+g,g)).join('')+'</optgroup>':o(s,s)).join('');
+}
+function zlListView(){
+ const K=ZL_KIND[zl.tab],L=zl.list;
+ if(L.key!==zlListKey()||L.status==='idle')setTimeout(()=>zlLoadList(),0);
+ if(zl.tab==='protecting'){const P=zenoLostPets;if(P.status==='idle'||(P.status!=='loading'&&Date.now()-P.triedAt>600000))setTimeout(zenoLoadLostPets,0)}
+ const o=(val,t,cur)=>'<option value="'+val+'"'+(val===cur?' selected':'')+'>'+t+'</option>';
+ const filtered=!!(zl.species||zl.region);
+ let list;
+ if(L.status==='error')list='<div class="zl3-empty" role="alert"><p>게시글을 불러오지 못했어요.<br>네트워크 연결을 확인해 주세요.</p><button type="button" class="zl3-ghost" data-zl="retry">다시 시도</button></div>';
+ else if(L.status!=='ok')list='<div aria-busy="true" aria-label="게시글을 불러오는 중">'+'<div class="zl3-skel"><i></i><span><i></i><i></i></span></div>'.repeat(3)+'</div>';
+ else if(!L.items.length)list='<div class="zl3-empty"><p>'+(filtered?'선택한 조건에 맞는 아이가 없어요.':K.empty)+'</p>'+(filtered?'<button type="button" class="zl3-ghost" data-zl="reset">조건 초기화</button>':'')+'</div>';
+ else list='<ul class="zl3-list" aria-label="'+e(K.tab)+' 목록">'+L.items.map(zlListRow).join('')+'</ul>'+(L.next!=null?'<div class="zl3-more"><button type="button" class="zl3-ghost" data-zl="more"'+(L.more?' disabled':'')+'>'+(L.more?'불러오는 중':'더 보기')+'</button></div>':'');
+ return '<div class="zeno-lost-page zl3 zl3-list-view">'
+  +'<header class="zl3-bar"><button type="button" class="zl3-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">'+zlSvg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+e(ZENO_LOST_PET.title)+'</h1></header>'
+  +'<section class="zl3-intro"><p class="zl3-lead">다시 가족의 품으로</p><p class="zl3-desc">소중한 아이가 가족에게 돌아갈 수 있도록<br>함께 찾아주세요.</p></section>'
+  +'<div class="zl3-tabs" role="tablist" aria-label="게시글 종류">'+['missing','protecting'].map(k=>'<button type="button" class="zl3-tab" role="tab" data-zl="tab" data-value="'+k+'" aria-selected="'+(zl.tab===k)+'">'+ZL_KIND[k].tab+'</button>').join('')+'</div>'
+  +'<div class="zl3-filters" role="group" aria-label="검색 조건">'
+  +zlSelect('region','지역',zl.region,zlRegionOptions(zl.region),'is-region')
+  +zlSelect('species','동물 종류',zl.species,o('','동물 전체',zl.species)+o('cat','고양이',zl.species)+o('dog','강아지',zl.species)+o('other','기타',zl.species))
+  +zlSelect('sort','정렬',zl.sort==='event'?'event':'',o('recent','최근 등록 순',zl.sort)+o('event',zl.tab==='missing'?'최근 실종 순':'최근 발견 순',zl.sort),'is-sort')
+  +'</div>'
+  +'<div class="zl3-meta"><p class="zl3-count" aria-live="polite">'+(L.status==='ok'?e(K.tab)+' <b>'+L.total+'</b>':'')+'</p><button type="button" class="zl3-add" data-zl="new">'+zlSvg('<path d="M12 5v14M5 12h14"/>',16)+e(K.add)+'</button></div>'
+  +list
+  +(zl.tab==='protecting'?zlShelterSection():'')
+  +zlHelp()+'</div>';
+}
+function zlDetailView(){
+ const D=zl.detail,head=(t)=>'<header class="zl3-bar"><button type="button" class="zl3-back" data-zl="back" aria-label="목록으로 돌아가기">'+zlSvg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+e(t)+'</h1></header>';
+ if(D.id!==zl.id||D.status==='idle')setTimeout(()=>zlLoadDetail(zl.id),0);
+ if(D.status==='missing')return '<div class="zeno-lost-page zl3">'+head('잃어버린 아이 찾기')+'<div class="zl3-empty"><p>게시글을 찾을 수 없어요.<br>작성자가 삭제했을 수 있어요.</p><button type="button" class="zl3-ghost" data-zl="back">목록으로</button></div></div>';
+ if(D.status==='error'&&!D.data)return '<div class="zeno-lost-page zl3">'+head('잃어버린 아이 찾기')+'<div class="zl3-empty" role="alert"><p>게시글을 불러오지 못했어요.</p><button type="button" class="zl3-ghost" data-zl="retry-detail">다시 시도</button></div></div>';
+ if(!D.data)return '<div class="zeno-lost-page zl3">'+head('잃어버린 아이 찾기')+'<div aria-busy="true" aria-label="불러오는 중"><div class="zl3-gallery" style="aspect-ratio:4/3"></div><div class="zl3-skel"><span><i></i><i></i></span></div></div></div>';
+ const p=D.data.post,K=ZL_KIND[p.kind],done=p.status==='reunited',mine=p.mine;
+ const sub=[ZL_SPECIES[p.species],p.breed,ZL_SEX[p.sex],p.age].filter(Boolean).join(' · ');
+ const rows=[[K.date,zlFullDate(p.eventDate)],[K.place,[ZL_SIDO_SHORT[p.sido]||p.sido,p.sigungu,p.place].filter(Boolean).join(' ')],['외형 특징',p.features],['행동 특징',p.behavior],['목걸이·하네스',ZL_WEAR[p.wear]||''],['중성화',ZL_NEUTER[p.neutered]||''],['상세 설명',p.description]].filter(r=>r[1]);
+ const sightings=D.data.sightings||[],priv=D.data.sightingsPrivate;
+ const label=p.kind==='missing'?'목격 제보':'제보';
+ const sList=sightings.length?'<ul class="zl3-sightings">'+sightings.map(s=>'<li><span class="zl3-when">'+e(zlFullDate(s.date)+(s.time?' '+s.time:''))+(s.place?' · '+e(s.place):'')+'</span><p>'+e(s.note)+'</p>'
+  +((s.contact||s.mine||mine)?'<div class="zl3-sighting-foot">'+(s.contact?'<a href="tel:'+e(s.contact.replace(/-/g,''))+'">연락처 '+e(s.contact)+'</a>':'')+(s.mine||mine?'<button type="button" class="zl3-ghost" data-zl="del-sighting" data-id="'+e(s.id)+'">삭제</button>':'')+'</div>':'')+'</li>').join('')+'</ul>'
+  :'<p class="zl3-note">'+(priv&&!mine?(D.data.sightingTotal?'제보 내용은 글 작성자에게만 보여요.':'아직 남겨진 제보가 없어요.'):'아직 남겨진 '+label+'가 없어요.')+'</p>';
+ const photos=p.photos||[];
+ return '<div class="zeno-lost-page zl3 zl3-detail-view">'+head(K.title)
+  +(photos.length?'<div class="zl3-gallery" aria-label="사진 '+photos.length+'장">'+photos.map((id,i)=>'<img src="'+e(zlPhoto(id))+'" alt="'+e(zlTitle(p)+' 사진 '+(i+1))+'" decoding="async"'+(i?' loading="lazy"':'')+'>').join('')+'</div>'+(photos.length>1?'<p class="zl3-gallery-count">사진 '+photos.length+'장 · 옆으로 넘겨 보기</p>':''):'')
+  +'<div class="zl3-head"><span class="zl3-state is-'+(done?'reunited':p.kind)+'">'+(done?'가족에게 돌아갔어요':K.state)+'</span><h2>'+e(zlTitle(p))+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>'
+  +(done?'<p class="zl3-reunited" role="status">함께 찾아 주셔서 고마워요. 이 글은 진행 중 목록에서 빠졌어요.</p>':'')
+  +'<dl class="zl3-info">'+rows.map(r=>'<div><dt>'+e(r[0])+'</dt><dd>'+e(r[1])+'</dd></div>').join('')+'</dl>'
+  +'<p class="zl3-posted">등록 '+e(zlKstDate(p.createdAt))+(p.updatedAt&&p.updatedAt!==p.createdAt?' · 수정 '+e(zlKstDate(p.updatedAt)):'')+(p.resolvedAt?' · 찾기 완료 '+e(zlKstDate(p.resolvedAt)):'')+'</p>'
+  +(mine&&!done?'<div class="zl3-author" role="group" aria-label="내 글 관리"><button type="button" data-zl="edit">수정</button><button type="button" data-zl="resolve">찾기 완료</button><button type="button" class="is-danger" data-zl="delete">삭제</button></div>':'')
+  +(mine&&done?'<div class="zl3-author"><button type="button" class="is-danger" data-zl="delete">삭제</button></div>':'')
+  +'<section class="zl3-sec" aria-labelledby="zl3-s-title"><h3 id="zl3-s-title">'+label+(D.data.sightingTotal&&(!priv||mine)?' '+D.data.sightingTotal:'')+'</h3>'+sList+'</section>'
+  +'<div class="zl3-actions">'+(!mine&&!done?'<button type="button" class="is-primary" data-zl="report">'+(p.kind==='missing'?'목격 제보하기':'제보 남기기')+'</button>':'')+'<button type="button" class="is-secondary" data-zl="share">게시글 공유하기</button></div>'
+  +'</div>';
+}
+function zlFormDefaults(kind,p){
+ return p?{kind:p.kind,editId:p.id,photos:(p.photos||[]).map(id=>({id,url:zlPhoto(id)})),species:p.species,name:p.name,breed:p.breed,sex:p.sex,neutered:p.neutered,age:p.age,eventDate:p.eventDate,sido:p.sido,sigungu:p.sigungu,place:p.place,features:p.features,behavior:p.behavior,wear:p.wear,description:p.description,error:''}
+ :{kind,editId:'',photos:[],species:'',name:'',breed:'',sex:'unknown',neutered:'unknown',age:'',eventDate:zlToday(),sido:'충청북도',sigungu:'청주시',place:'',features:'',behavior:'',wear:'unknown',description:'',error:''};
+}
+function zlSeg(name,cur,opts){return '<div class="zl3-seg">'+opts.map(([v,t])=>'<label><input type="radio" name="'+name+'" value="'+v+'"'+(cur===v?' checked':'')+'><span>'+e(t)+'</span></label>').join('')+'</div>'}
+function zlFormView(){
+ const f=zl.form;if(!f){zl.view='list';return zlListView()}
+ const K=ZL_KIND[f.kind],req='<em aria-hidden="true">*</em>';
+ const inp=(n,v,max,ph,type)=>'<input id="zl3-'+n+'" name="'+n+'" type="'+(type||'text')+'" value="'+e(v)+'"'+(max?' maxlength="'+max+'"':'')+(ph?' placeholder="'+e(ph)+'"':'')+(type==='date'?' max="'+zlToday()+'"':'')+'>';
+ const sigList=ZL_SIGUNGU[f.sido];
+ return '<div class="zeno-lost-page zl3 zl3-form-view"><header class="zl3-bar"><button type="button" class="zl3-back" data-zl="back" aria-label="작성 취소하고 돌아가기">'+zlSvg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+(f.editId?'게시글 수정':e(K.add))+'</h1></header>'
+  +'<form class="zl3-form" id="zl3-form" novalidate>'
+  +'<fieldset class="zl3-field"><legend>아이 사진'+req+'</legend><div class="zl3-photos">'+f.photos.map((ph,i)=>'<div class="zl3-thumb'+(ph.busy?' is-busy':'')+'"><img src="'+e(ph.url)+'" alt="선택한 사진 '+(i+1)+'"><button type="button" data-zl="rm-photo" data-index="'+i+'" aria-label="사진 '+(i+1)+' 빼기"><span>'+zlSvg('<path d="M18 6 6 18M6 6l12 12"/>',14)+'</span></button></div>').join('')
+  +(f.photos.length<3?'<label class="zl3-addphoto">'+zlSvg('<path d="M12 5v14M5 12h14"/>',20)+'<span>사진 추가</span><input type="file" accept="image/*" multiple data-zl-file></label>':'')+'</div><small>얼굴과 무늬가 잘 보이는 사진을 1~3장 올려 주세요. 위치정보는 지우고 저장해요.</small></fieldset>'
+  +'<fieldset class="zl3-field"><legend>동물 종류'+req+'</legend>'+zlSeg('species',f.species,[['cat','고양이'],['dog','강아지'],['other','기타']])+'</fieldset>'
+  +'<div class="zl3-field"><label for="zl3-name">이름'+(f.kind==='missing'?req:'')+'</label>'+inp('name',f.name,20,f.kind==='missing'?'예: 노아':'이름을 모르면 비워 두세요')+'</div>'
+  +'<div class="zl3-row2"><div class="zl3-field"><label for="zl3-breed">품종</label>'+inp('breed',f.breed,30,'예: 코리안 숏헤어')+'</div><div class="zl3-field"><label for="zl3-age">나이</label>'+inp('age',f.age,20,'예: 3살, 추정 1살')+'</div></div>'
+  +'<fieldset class="zl3-field"><legend>성별</legend>'+zlSeg('sex',f.sex,[['male','수컷'],['female','암컷'],['unknown','모름']])+'</fieldset>'
+  +'<fieldset class="zl3-field"><legend>중성화</legend>'+zlSeg('neutered',f.neutered,[['yes','했어요'],['no','안 했어요'],['unknown','모름']])+'</fieldset>'
+  +'<div class="zl3-field"><label for="zl3-eventDate">'+e(K.date)+req+'</label>'+inp('eventDate',f.eventDate,0,'','date')+'</div>'
+  +'<fieldset class="zl3-field"><legend>지역'+req+'</legend><div class="zl3-row2"><select name="sido" aria-label="시·도">'+ZL_SIDO.map(s=>'<option value="'+e(s)+'"'+(s===f.sido?' selected':'')+'>'+e(s)+'</option>').join('')+'</select>'
+  +(sigList?'<select name="sigungu" aria-label="시·군·구">'+sigList.map(g=>'<option value="'+e(g)+'"'+(g===f.sigungu?' selected':'')+'>'+e(g)+'</option>').join('')+'</select>':'<select name="sigungu" aria-label="시·군·구" disabled><option value="">시·도 전체</option></select>')+'</div></fieldset>'
+  +'<div class="zl3-field"><label for="zl3-place">'+e(K.place)+req+'</label>'+inp('place',f.place,60,'예: 복대동 ○○공원 근처')+'<small>동·도로명·주변 건물까지만 적어 주세요. 집 주소(동·호수)는 올릴 수 없어요.</small></div>'
+  +'<div class="zl3-field"><label for="zl3-features">외형 특징'+req+'</label>'+inp('features',f.features,80,'예: 회색 줄무늬, 왼쪽 귀 끝이 잘림')+'<small>목록에 함께 보여요.</small></div>'
+  +'<div class="zl3-field"><label for="zl3-behavior">행동 특징</label><textarea id="zl3-behavior" name="behavior" maxlength="300" placeholder="예: 겁이 많아 부르면 숨어요">'+e(f.behavior)+'</textarea></div>'
+  +'<fieldset class="zl3-field"><legend>목걸이·하네스</legend>'+zlSeg('wear',f.wear,[['none','없음'],['collar','목걸이'],['harness','하네스'],['both','둘 다'],['unknown','모름']])+'</fieldset>'
+  +'<div class="zl3-field"><label for="zl3-description">상세 설명</label><textarea id="zl3-description" name="description" maxlength="1000" placeholder="'+(f.kind==='missing'?'잃어버린 상황, 좋아하는 간식 등':'발견한 상황, 현재 상태 등')+'">'+e(f.description)+'</textarea></div>'
+  +'<p class="zl3-privacy">개인정보 보호를 위해 전화번호·이메일·집 주소·링크는 올릴 수 없어요. 다른 보호자가 남긴 제보와 연락처는 작성자에게만 보여요.</p>'
+  +(f.error?'<p class="zl3-error" role="alert">'+e(f.error)+'</p>':'')
+  +'<button type="submit" class="zl3-submit"'+(zl.busy||f.photos.some(p=>p.busy)?' disabled':'')+'>'+(zl.busy?'저장하는 중':f.editId?'수정 완료':'등록하기')+'</button>'
+  +'</form></div>';
+}
+function zlReportView(){
+ const r=zl.report,p=zl.detail.data?.post;if(!r||!p){zl.view='detail';return zlDetailView()}
+ const miss=p.kind==='missing',req='<em aria-hidden="true">*</em>';
+ return '<div class="zeno-lost-page zl3 zl3-form-view"><header class="zl3-bar"><button type="button" class="zl3-back" data-zl="back" aria-label="제보 취소하고 돌아가기">'+zlSvg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+(miss?'목격 제보':'제보 남기기')+'</h1></header>'
+  +'<p class="zl3-note" style="margin-top:0!important">'+e(zlTitle(p))+' · '+e(ZL_KIND[p.kind].state)+' · '+e(zlRegion(p))+'</p>'
+  +'<form class="zl3-form" id="zl3-report" novalidate>'
+  +'<div class="zl3-row2"><div class="zl3-field"><label for="zl3-r-date">'+(miss?'목격 날짜':'날짜')+req+'</label><input id="zl3-r-date" name="date" type="date" max="'+zlToday()+'" value="'+e(r.date)+'"></div><div class="zl3-field"><label for="zl3-r-time">시간</label><input id="zl3-r-time" name="time" type="time" value="'+e(r.time)+'"></div></div>'
+  +'<div class="zl3-field"><label for="zl3-r-place">'+(miss?'목격 장소':'관련 장소')+(miss?req:'')+'</label><input id="zl3-r-place" name="place" maxlength="60" placeholder="예: 복대동 ○○편의점 앞" value="'+e(r.place)+'"></div>'
+  +'<div class="zl3-field"><label for="zl3-r-note">'+(miss?'본 내용':'제보 내용')+req+'</label><textarea id="zl3-r-note" name="note" maxlength="300" placeholder="'+(miss?'어떤 모습이었는지, 어느 방향으로 갔는지':'이 아이를 알아보신 이유 등')+'">'+e(r.note)+'</textarea></div>'
+  +'<div class="zl3-field"><label for="zl3-r-contact">연락처 (선택)</label><input id="zl3-r-contact" name="contact" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="'+e(r.contact)+'"><small>글 작성자에게만 보여요. 목록과 다른 보호자에게는 보이지 않아요.</small></div>'
+  +(r.error?'<p class="zl3-error" role="alert">'+e(r.error)+'</p>':'')
+  +'<button type="submit" class="zl3-submit"'+(zl.busy?' disabled':'')+'>'+(zl.busy?'보내는 중':'제보 보내기')+'</button></form></div>';
 }
 function zenoLostPetPage(){
- /* 다시 불러오기는 화면에 들어올 때만, 마지막 시도 후 10분이 지났을 때만 (실패 시 반복 호출 방지) */
- const P=zenoLostPets;
- if(P.status==='idle'||(P.status!=='loading'&&Date.now()-P.triedAt>600000))setTimeout(zenoLoadLostPets,0);
- const L=ZENO_LOST_PET;
- const ext='target="_blank" rel="noopener noreferrer"';
- const svg=(d,w)=>'<svg viewBox="0 0 24 24" width="'+(w||22)+'" height="'+(w||22)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
- const chevron=svg('<path d="m9 5 7 7-7 7"/>',18).replace('<svg','<svg class="zl-chevron"');
- const row=(attr,icon,title,sub)=>'<a class="zl-row" '+attr+'><span class="zl-row-icon">'+svg(icon)+'</span><span class="zl-row-copy"><strong>'+e(title)+'</strong><span>'+e(sub)+'</span></span>'+chevron+'</a>';
- const icPhone='<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
- const icReport='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/>';
- const updated=(()=>{const d=new Date(P.checkedAt||'');if(P.status!=='ok'||isNaN(d))return '';const k=new Date(d.getTime()+9*3600e3).toISOString();return ' · '+k.slice(5,7)+'.'+k.slice(8,10)+' '+k.slice(11,16)+' 갱신'})();
- return '<div class="zeno-lost-page zeno-lost-v2">'
-  +'<header class="zl-head"><button type="button" class="zl-back" data-action="lost-pet-back" aria-label="더 보기로 돌아가기">'+svg('<path d="m15 18-6-6 6-6"/>',24)+'</button><h1>'+e(L.title)+'</h1></header>'
-  +'<section class="zl-sec zl-animals" aria-labelledby="zl-animals-title"><div class="zl-sec-head"><h2 id="zl-animals-title">보호 중인 동물</h2><span class="zl-region">청주시</span></div>'
-  +zenoLostPetPhotos()
-  +'<a class="zl-all zeno-lost-btn" href="'+e(L.shelterListUrl)+'" '+ext+'>보호 중인 동물 전체 보기</a></section>'
-  +'<section class="zl-sec zl-help" aria-labelledby="zl-help-title"><h2 id="zl-help-title">실종·분실 도움</h2><div class="zl-list">'
-  +row('href="tel:'+e(L.centerTel)+'" aria-label="동물보호센터 문의, 청주시 '+e(L.centerTelLabel)+' 전화 걸기"',icPhone,'동물보호센터 문의','청주시 · '+L.centerTelLabel)
-  +row('href="'+e(L.reportUrl)+'" '+ext+' aria-label="반려동물 분실 신고, 국가동물보호정보시스템 새 창으로 열기"',icReport,'반려동물 분실 신고','국가동물보호정보시스템')
-  +'</div></section>'
-  +'<section class="zl-guide" aria-labelledby="zl-guide-title"><h2 id="zl-guide-title">알아 두세요</h2><ul>'
-  +'<li>비슷한 아이가 있다면 방문 전에 전화로 먼저 확인해 주세요.</li>'
-  +'<li>동물등록이 된 아이라면 잃어버린 날부터 10일 이내에 변경신고가 필요해요.</li>'
-  +"<li>분실 신고는 국가동물보호정보시스템의 '반려동물 분실·구조'에서 할 수 있어요.</li>"
-  +'<li>전체 보기에서 충청북도 → 청주시를 선택하면 보호 중인 동물을 모두 볼 수 있어요.</li>'
-  +'</ul></section>'
-  +'<footer class="zl-source"><p>정보 제공: 국가동물보호정보시스템'+updated+'</p><p>공공기관 정보 기준 · 확인일 '+e(L.checked)+'</p></footer></div>';
+ setTimeout(zlSyncTabbar,0);
+ if(zl.view==='detail'&&zlUuid(zl.id))return zlDetailView();
+ if(zl.view==='form')return zlFormView();
+ if(zl.view==='report')return zlReportView();
+ zl.view='list';return zlListView();
 }
+function zlNeedLogin(){
+ if(state.ownerToken)return false;
+ if(typeof ZENO_PREVIEW_MODE!=='undefined'&&ZENO_PREVIEW_MODE){toast('시연 중에는 글을 등록할 수 없어요.');return true}
+ toast('로그인 후 이용할 수 있어요.');state.pendingPage='lost-pet';navTo('login');return true;
+}
+/* 양식 값은 입력할 때마다 상태에 저장 — 다른 이유로 화면을 다시 그려도 입력이 사라지지 않음 */
+document.addEventListener('input',ev=>{
+ const t=ev.target;if(!(t instanceof Element))return;
+ const form=t.closest('#zl3-form,#zl3-report');if(!form||!t.name)return;
+ const s=form.id==='zl3-form'?zl.form:zl.report;if(!s)return;
+ s[t.name]=t.value;
+},true);
+document.addEventListener('change',async ev=>{
+ const t=ev.target;if(!(t instanceof Element))return;
+ const flt=t.getAttribute('data-zl-filter');
+ if(flt){zl[flt]=t.value||(flt==='sort'?'recent':'');zlLoadList();return}
+ if(t.matches('#zl3-form [name="sido"]')&&zl.form){zl.form.sido=t.value;zl.form.sigungu=(ZL_SIGUNGU[t.value]||[''])[0];render();return}
+ if(t.matches('#zl3-form [name]')&&zl.form&&t.type!=='file'){zl.form[t.name]=t.value;return}
+ if(t.matches('[data-zl-file]')&&zl.form){
+  const files=[...(t.files||[])].slice(0,3-zl.form.photos.length);t.value='';
+  for(const file of files)zlAddPhoto(file);
+ }
+},true);
+async function zlJpeg(file,max,quality){
+ let bmp;
+ try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+ catch{bmp=await new Promise((res,rej)=>{const i=new Image();const u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(Error('decode'))};i.src=u})}
+ const w=bmp.width,h=bmp.height,scale=Math.min(1,max/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+ return await new Promise(res=>c.toBlob(res,'image/jpeg',quality));
+}
+async function zlAddPhoto(file){
+ const f=zl.form;if(!f||f.photos.length>=3)return;
+ if(!/^image\//.test(file.type||'image/')){toast('사진 파일만 올릴 수 있어요.');return}
+ const ph={id:'',url:'',busy:true};f.photos.push(ph);
+ try{
+  let blob=await zlJpeg(file,1600,.82);
+  if(blob&&blob.size>900000)blob=await zlJpeg(file,1280,.75);
+  if(blob&&blob.size>900000)blob=await zlJpeg(file,1024,.7);
+  if(!blob||blob.size>950000)throw Error('사진 용량이 너무 커요. 다른 사진을 선택해 주세요.');
+  ph.url=URL.createObjectURL(blob);render();
+  const r=await fetch('/api/lost/media',{method:'POST',headers:{'Content-Type':'image/jpeg',Authorization:'Bearer '+state.ownerToken},body:blob});
+  const x=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(x.error||'사진을 올리지 못했어요.');
+  ph.id=x.id;ph.busy=false;
+ }catch(err){const i=f.photos.indexOf(ph);if(i>=0)f.photos.splice(i,1);toast(err.message==='decode'?'사진을 읽을 수 없어요. 다른 사진을 선택해 주세요.':err.message)}
+ if(state.page==='lost-pet'&&zl.view==='form')render();
+}
+document.addEventListener('submit',async ev=>{
+ const form=ev.target;if(!(form instanceof HTMLFormElement)||!['zl3-form','zl3-report'].includes(form.id))return;
+ ev.preventDefault();if(zl.busy)return;
+ const fd=new FormData(form);
+ if(form.id==='zl3-form'){
+  const f=zl.form;if(!f)return;
+  for(const k of ['species','sex','neutered','wear','sido','sigungu','name','breed','age','eventDate','place','features','behavior','description'])if(fd.has(k))f[k]=String(fd.get(k)??'');
+  const miss=[!f.photos.length&&'아이 사진',!f.species&&'동물 종류',f.kind==='missing'&&!f.name.trim()&&'이름',!f.eventDate&&ZL_KIND[f.kind].date,!f.place.trim()&&ZL_KIND[f.kind].place,!f.features.trim()&&'외형 특징'].filter(Boolean);
+  if(miss.length){f.error=miss.join(', ')+'을(를) 입력해 주세요.';render();form.ownerDocument.querySelector('.zl3-error')?.scrollIntoView({block:'center'});return}
+  if(f.photos.some(p=>p.busy)){f.error='사진을 올리는 중이에요. 잠시만 기다려 주세요.';render();return}
+  const body={kind:f.kind,photos:f.photos.map(p=>p.id),species:f.species,name:f.name,breed:f.breed,sex:f.sex,neutered:f.neutered,age:f.age,eventDate:f.eventDate,sido:f.sido,sigungu:f.sigungu||'',place:f.place,features:f.features,behavior:f.behavior,wear:f.wear,description:f.description};
+  zl.busy=true;f.error='';render();
+  try{
+   const x=f.editId?await zlFetch('PUT','/api/lost/posts/'+encodeURIComponent(f.editId),body):await zlFetch('POST','/api/lost/posts',body);
+   zl.busy=false;zl.form=null;zl.list.key='';
+   zl.detail={id:x.post.id,status:'idle',data:null,error:''};
+   if(f.editId){zlGo('detail',x.post.id,true);toast('수정했어요.')}
+   else{zl.tab=x.post.kind;zlGo('detail',x.post.id,true);toast('등록했어요. 함께 찾아볼게요.')}
+  }catch(err){zl.busy=false;f.error=err.message;render();if(err.status===401)zlNeedLogin()}
+  return;
+ }
+ const r=zl.report,p=zl.detail.data?.post;if(!r||!p)return;
+ for(const k of ['date','time','place','note','contact'])r[k]=String(fd.get(k)??'');
+ const miss=[!r.date&&'날짜',p.kind==='missing'&&!r.place.trim()&&'목격 장소',!r.note.trim()&&'내용'].filter(Boolean);
+ if(miss.length){r.error=miss.join(', ')+'을(를) 입력해 주세요.';render();return}
+ zl.busy=true;r.error='';render();
+ try{
+  await zlFetch('POST','/api/lost/posts/'+encodeURIComponent(p.id)+'/sightings',{date:r.date,time:r.time,place:r.place,note:r.note,contact:r.contact});
+  zl.busy=false;zl.report=null;zlGo('detail',p.id,true);zlLoadDetail(p.id,true);toast('제보를 보냈어요. 고마워요.');
+ }catch(err){zl.busy=false;r.error=err.message;render();if(err.status===401)zlNeedLogin()}
+});
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-zl]');if(!el||!el.closest('.zl3'))return;
+ const a=el.dataset.zl,id=el.dataset.id;
+ if(a==='tab'){if(zl.tab!==el.dataset.value){zl.tab=el.dataset.value;zl.sort='recent';zlLoadList()}return}
+ if(a==='open'){zl.detail={id,status:'idle',data:null,error:''};zlGo('detail',id);return}
+ if(a==='back'){zlBack();return}
+ if(a==='retry'){zl.list.key='';zlLoadList();return}
+ if(a==='retry-detail'){zlLoadDetail(zl.id,true);render();return}
+ if(a==='reset'){zl.species='';zl.region='';zlLoadList();return}
+ if(a==='more'){zlLoadList(true);return}
+ if(a==='new'){if(zlNeedLogin())return;zl.form=zlFormDefaults(zl.tab);zlGo('form');return}
+ if(a==='rm-photo'&&zl.form){zl.form.photos.splice(Number(el.dataset.index),1);render();return}
+ const p=zl.detail.data?.post;if(!p)return;
+ if(a==='report'){if(zlNeedLogin())return;zl.report={date:zlToday(),time:'',place:'',note:'',contact:'',error:''};zlGo('report',p.id);return}
+ if(a==='edit'){zl.form=zlFormDefaults(p.kind,p);zlGo('form',p.id);return}
+ if(a==='share'){
+  const url=location.origin+'/owner?lost='+encodeURIComponent(p.id);
+  const text='['+(p.status==='reunited'?'귀가':ZL_KIND[p.kind].state)+'] '+zlTitle(p)+(p.breed&&p.name?' · '+p.breed:'')+' · '+zlRegion(p)+' — ZENO 잃어버린 아이 찾기';
+  try{if(navigator.share){await navigator.share({title:'잃어버린 아이 찾기',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요.')}catch{toast('공유 링크: '+url)}
+  return;
+ }
+ if(a==='resolve'){
+  if(!confirmZl('찾기 완료로 바꿀까요? 진행 중 목록에서 빠지고 "가족에게 돌아갔어요"로 표시돼요.'))return;
+  try{await zlFetch('POST','/api/lost/posts/'+encodeURIComponent(p.id)+'/resolve');zl.list.key='';await zlLoadDetail(p.id,true);toast('가족에게 돌아갔어요. 축하해요.')}catch(err){toast(err.message)}
+  return;
+ }
+ if(a==='delete'){
+  if(!confirmZl('게시글을 삭제할까요? 사진과 제보 연락처도 함께 지워져요.'))return;
+  try{await zlFetch('DELETE','/api/lost/posts/'+encodeURIComponent(p.id));zl.list.key='';zl.detail={id:'',status:'idle',data:null,error:''};toast('삭제했어요.');zlBack()}catch(err){toast(err.message)}
+  return;
+ }
+ if(a==='del-sighting'){
+  if(!confirmZl('이 제보를 삭제할까요?'))return;
+  try{await zlFetch('DELETE','/api/lost/sightings/'+encodeURIComponent(id));await zlLoadDetail(p.id,true);toast('삭제했어요.')}catch(err){toast(err.message)}
+ }
+});
+function confirmZl(msg){try{return window.confirm(msg)}catch{return true}}
+/* 상세 하단 버튼이 하단 탭 위에 붙도록 하단 탭 높이(안전 영역 포함)를 측정 */
+function zlSyncTabbar(){const bar=document.querySelector('.mobilebar');const h=bar&&getComputedStyle(bar).display!=='none'?bar.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--zl3-tabbar',Math.round(h)+'px')}
+window.addEventListener('resize',()=>{if(state.page==='lost-pet')zlSyncTabbar()});
+/* 더 보기에서 들어올 때는 항상 목록부터 (기존 이동 처리보다 먼저 실행) */
+document.addEventListener('click',ev=>{if(ev.target instanceof Element&&ev.target.closest('[data-action="lost-pet-open"]')){zl.view='list';zl.id=''}},true);
+/* <<< LOST-BOARD-UI */
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-action="lost-pet-open"],[data-action="lost-pet-back"]');
  if(!el)return;
@@ -8045,7 +8448,7 @@ function authScreen(){
 /* 2026-12-02: 백그라운드 새로 그리기(비로그인 60초 refresh 등) 때 열려 있는 병원 상세의 본문 스크롤·탭 바 위치를 유지.
    같은 상세 모달(state.modal 동일 객체)일 때만 복원하므로 새 병원 열기·탭 전환(scrollTop=0)은 기존과 같음. */
 let zenoRenderedModal=null;
-function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='lost-pet'?zenoLostPetPage():state.page==='etiquette'?zenoEtiquettePage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${state.page==='etiquette'?'':footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
+function render(){const zenoBeforePaintY=window.scrollY;const zenoKeepDetail=state.modal&&state.modal===zenoRenderedModal&&state.modal.type==='details'?{top:document.querySelector('.modal .zeno-detail-scroll')?.scrollTop||0,left:document.querySelector('.modal .zeno-detail-tabs')?.scrollLeft||0}:null;if(APP_MODE==='owner'&&!zenoCanViewPage(state.page)){document.getElementById('app').innerHTML=authScreen();return;}if(state.page==='login'){document.getElementById('app').innerHTML=authScreen();return;}/* Keep the live booking form, including optional intake and pending AI result, during background repaints. Explicit step changes and modal closure still render. */if(state.ownerToken&&state.modal?.type==='book'&&state.modal.step==='details'){const form=document.getElementById('booking-form');if(form&&form.elements.namedItem('hospitalId')?.value===state.modal.id&&form.elements.namedItem('service')?.value===state.modal.service&&form.elements.namedItem('species')?.value===state.modal.kind)return;}if(APP_MODE==='hospital')state.page='hospital';else if(state.page==='hospital'||state.page==='admin')state.page='home';const body=state.page==='home'?home():state.page==='symptoms'?zenoSymptomPage():state.page==='search'?searchPage():state.page==='reservation-directory'?zenoReservationDirectory():state.page==='emergency'?emergency():state.page==='pets'?petsPage():state.page==='bookings'?bookingsPage():state.page==='qa'?qaPage():state.page==='community'?(typeof zenoCommunityPage==='function'?zenoCommunityPage():''):state.page==='pass'?zenoPassPage():state.page==='membership'?membership():state.page==='prices'?pricesPage():state.page==='hospital'?hospitalPage():state.page==='lost-pet'?zenoLostPetPage():state.page==='etiquette'?zenoEtiquettePage():state.page==='more'?morePage():adminPage();document.getElementById('app').innerHTML=`${nav()}<main class="content">${state.appError?`<div class="banner warning">정보를 불러오지 못했어요. <button class="btn secondary small" data-action="refresh">다시 시도</button></div>`:''}${body}${state.page==='etiquette'||state.page==='lost-pet'?'':footer()}</main>${renderModal()}`;zenoRenderedModal=state.modal;if(zenoKeepDetail){const ks=document.querySelector('.modal .zeno-detail-scroll'),kt=document.querySelector('.modal .zeno-detail-tabs');if(ks&&zenoKeepDetail.top)ks.scrollTop=zenoKeepDetail.top;if(kt&&zenoKeepDetail.left)kt.scrollLeft=zenoKeepDetail.left;}requestAnimationFrame(zenoUpdateDetailHint);requestAnimationFrame(zenoSyncBookingViewport);if(zenoBeforePaintY>0)window.scrollTo({left:0,top:zenoBeforePaintY,behavior:'instant'});}
 
 /* Adjust the booking sheet to the Android keyboard's visual viewport, without altering other dialogs. */
 function zenoKeepBookingFieldVisible(dialog,input){

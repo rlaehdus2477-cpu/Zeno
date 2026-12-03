@@ -1,4 +1,4 @@
-// '잃어버린 아이 찾기' 보호 동물 사진 영역 화면 검증 (가짜 API 응답, 외부 접속 없음)
+// '잃어버린 아이 찾기' 보호센터 공고(공공데이터) 사진 영역 화면 검증 — 2026-12-03 v3에서 '보호 중인 아이' 탭 아래로 이동 (가짜 API 응답, 외부 접속 없음)
 // 실행: node tests/lost-pet-photos-ui.mjs  (playwright 필요, PLAYWRIGHT_REQUIRE_FROM으로 위치 지정 가능)
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -23,6 +23,7 @@ for(const scenario of ['ok','off','error','empty']){
    const body=scenario==='ok'?{ok:true,items}:scenario==='empty'?{ok:true,items:[]}:scenario==='off'?{ok:false,reason:'not-configured',items:[]}:{ok:false,reason:'upstream',items:[]};
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   }
+  if(u.pathname==='/api/lost/posts')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,total:0,items:[],nextOffset:null})});
   if(u.pathname==='/api/public/lost-pets/photo')return /^broken/.test(u.searchParams.get('u'))?route.fulfill({status:404,body:''}):route.fulfill({status:200,contentType:'image/webp',body:img});
   return route.fulfill({status:503,contentType:'application/json',body:'{}'});
  });
@@ -31,32 +32,36 @@ for(const scenario of ['ok','off','error','empty']){
  await page.waitForFunction(()=>typeof navTo==='function');
  await page.evaluate(()=>navTo('more'));
  await page.click('[data-action="lost-pet-open"]');
+ // 2026-12-03 v3: 공공데이터 보호 동물은 '보호 중인 아이' 탭 아래 '청주시 보호센터 공고'로 표시
+ await page.click('.zl3-tab[data-value="protecting"]');
  await page.waitForFunction(()=>!['idle','loading'].includes(zenoLostPets.status));
- const step1=page.locator('.zl-animals');
+ const sec=page.locator('.zl3-shelter');
  if(scenario==='ok'){
-  await page.waitForSelector('.zeno-lost-pet');
-  assert.equal(await page.locator('.zeno-lost-pet').count(),8,'한 줄에 모두');
-  const strip=await page.$eval('.zeno-lost-pets',el=>({sw:el.scrollWidth,cw:el.clientWidth,h:el.getBoundingClientRect().height,tops:new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top))).size}));
-  assert.ok(strip.sw>strip.cw,'옆으로 넘겨 보기');assert.equal(strip.tops,1,'한 줄');assert.ok(strip.h<240,'높이 '+strip.h);
-  // 다음 동물이 살짝 보여 옆으로 넘길 수 있음을 알림, 사진 104~116px 정사각형
-  const peek=await page.$eval('.zeno-lost-pets',el=>{const r=el.getBoundingClientRect(),n=el.children[1].getBoundingClientRect(),im=el.querySelector('img').getBoundingClientRect();return {peek:n.left<r.right,w:im.width,h:im.height}});
-  assert.ok(peek.peek,'다음 카드 보임');assert.ok(peek.w>=104&&peek.w<=116&&peek.w===peek.h,'사진 '+peek.w);
-  assert.match(await step1.innerText(),/최근 발견 순 · 총 8마리/);
-  await page.screenshot({path:`${shots}/lost-photos-360.png`});
-  assert.equal(await page.locator('.zeno-lost-count').innerText(),'1 / 8');
-  // 2번째: 앞 주소 두 개가 실패해도 다음 주소로 사진이 나옴
-  await page.waitForFunction(()=>{const i=document.querySelectorAll('.zeno-lost-pet')[1].querySelector('img');return i&&i.complete&&i.naturalWidth>0&&i.src.endsWith('ok1')});
-  await page.$eval('.zeno-lost-pets',el=>el.scrollTo({left:el.children[3].offsetLeft-el.children[0].offsetLeft}));
-  await page.waitForFunction(()=>document.querySelector('.zeno-lost-count b').textContent==='4');
-  // 화면에 들어온 뒤 불러오는 사진: 깨진 사진은 '사진 없음'으로 바뀜
-  await page.waitForFunction(()=>document.querySelectorAll('.zeno-lost-pet .zeno-lost-pet-nophoto').length===1,null,{timeout:10000});
-  await page.screenshot({path:`${shots}/lost-photos-360-scrolled.png`,clip:{x:0,y:0,width:360,height:780}});
+  await page.waitForSelector('.zl3-shelter .zeno-lost-pet');
+  assert.equal(await page.locator('.zl3-shelter .zeno-lost-pet').count(),8,'공고 8건');
+  const row=await page.$eval('.zl3-shelter .zeno-lost-pet',li=>{const ph=li.querySelector('.zl3-photo').getBoundingClientRect();return {w:ph.width,h:ph.height,href:li.querySelector('a').getAttribute('href'),t:li.innerText.replace(/\s+/g,' ').trim()}});
+  assert.equal(row.w,86);assert.equal(row.h,86);
+  assert.equal(row.href,'https://www.animal.go.kr/front/awtis/public/publicList.do');
+  assert.ok(row.t.startsWith('보호센터 믹스견')&&row.t.includes('2026.11.29 발견'),'행 '+row.t);
+  // 앞 주소 두 개가 실패해도 다음 주소로 사진이 나옴, 모두 실패하면 '사진 없음'
+  await page.waitForFunction(()=>{const i=document.querySelectorAll('.zl3-shelter .zeno-lost-pet')[1].querySelector('img');return i&&i.complete&&i.naturalWidth>0&&i.src.endsWith('ok1')});
+  await page.locator('.zl3-shelter .zeno-lost-pet').nth(3).scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelectorAll('.zl3-shelter .zeno-lost-pet-nophoto').length===1,null,{timeout:10000});
+  // 동물 필터: 고양이만
+  await page.selectOption('[data-zl-filter="species"]','cat');
+  await page.waitForFunction(()=>document.querySelectorAll('.zl3-shelter .zeno-lost-pet').length===4);
+  // 청주가 아닌 지역을 고르면 청주 공고는 숨김
+  await page.selectOption('[data-zl-filter="region"]','서울특별시');
+  await page.waitForFunction(()=>!document.querySelector('.zl3-shelter'));
+  await page.selectOption('[data-zl-filter="region"]','');await page.selectOption('[data-zl-filter="species"]','');
+  await page.waitForSelector('.zl3-shelter .zeno-lost-pet');
+  await page.screenshot({path:`${shots}/lost-photos-360.png`,fullPage:true});
  }
- if(scenario==='off'){assert.equal(await step1.locator('.zeno-lost-pets').count(),0,'키가 없으면 목록 없음');assert.match(await step1.innerText(),/전체 보기에서 확인/);}
- if(scenario==='error')assert.match(await step1.innerText(),/사진을 불러오지 못했어요/);
- if(scenario==='empty')assert.match(await step1.innerText(),/보호 동물이 없어요/);
- // 공통: 기존 연결 3개(전체 보기·전화·분실 신고) 유지, 가로 넘침 없음
- assert.equal(await page.locator('.zeno-lost-page a.zl-all').count(),1);assert.equal(await page.locator('.zeno-lost-page a.zl-row').count(),2);
+ if(scenario==='off')assert.equal(await sec.count(),0,'키가 없으면 공고 영역 없음');
+ if(scenario==='error')assert.match(await sec.innerText(),/보호센터 공고를 불러오지 못했어요/);
+ if(scenario==='empty')assert.match(await sec.innerText(),/공고된 아이가 없어요/);
+ // 공통: 하단 안내(보호센터 전화·공식 실종 신고) 유지, 가로 넘침 없음
+ assert.equal(await page.locator('.zl3-help a').count(),2);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'가로 넘침');
  assert.deepEqual(errors,[]);
  console.log('ok',scenario);

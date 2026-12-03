@@ -9,6 +9,9 @@ on:
       - 'tests/community-ui.mjs'
       - 'tests/more-page-ui.mjs'
       - 'tests/lost-pet-ui.mjs'
+      - 'tests/lost-pet-photos-ui.mjs'
+      - 'tests/lost-board-ui.mjs'
+      - 'tests/lost-board-flow.mjs'
       - 'worker.js'
       - 'hospital.html'
       - '.github/workflows/test-owner-search-layout.yml'
@@ -110,6 +113,19 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node tests/community-ui.mjs
+      - name: Lost pet board — shelter notices tab (360px, fake public data)
+        env:
+          SCREENSHOT_DIR: screenshots
+        run: node tests/lost-pet-photos-ui.mjs
+      - name: Lost pet board API (local D1 only)
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+        run: node tests/lost-board-flow.mjs
+      - name: Lost pet board screens with two real users (local D1 only, Galaxy S25+ 384px and 360px)
+        env:
+          SCREENSHOT_DIR: screenshots
+          NO_PROXY: "127.0.0.1,localhost"
+        run: node tests/lost-board-ui.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

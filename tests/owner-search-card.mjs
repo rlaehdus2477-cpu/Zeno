@@ -24,8 +24,12 @@ const localFont=process.env.ZENO_LOCAL_PRETENDARD||'';
 // ---- 원본 데이터: 앱이 실행되기 전의 HOSPITALS 원문을 직접 읽어 기대값을 만든다 ----
 const dataLine=html.split('\n').find(line=>line.startsWith('const HOSPITALS='));
 assert.ok(dataLine,'owner.html에서 HOSPITALS 원본을 찾지 못함');
-// 운영 배포 점검과 같은 금지어: 보호자용 화면 원문에 '제보'가 있으면 안 된다
-assert.ok(!html.includes('제보'),"owner.html에 '제보' 문구가 있음 (운영 배포 점검에서 자동 복구됨)");
+// 운영 배포 점검과 같은 금지어: 보호자용 화면 원문에 '제보'가 있으면 안 된다.
+// 2026-12-03: 잃어버린 아이 찾기 게시판의 '목격 제보'(LOST-BOARD-UI 구간)만 예외 — 병원 정보 '보호자 제보'는 여전히 금지
+const lostStart=html.indexOf('/* >>> LOST-BOARD-UI'),lostEnd=html.indexOf('/* <<< LOST-BOARD-UI */');
+assert.ok(lostStart>0&&lostEnd>lostStart,'잃어버린 아이 찾기 구간 표시를 찾지 못함');
+const outsideLost=html.slice(0,lostStart)+html.slice(lostEnd);
+assert.ok(!outsideLost.includes('제보')&&!html.includes('보호자 제보'),"owner.html에 '제보' 문구가 있음 (운영 배포 점검에서 자동 복구됨)");
 const SOURCE=JSON.parse(dataLine.slice('const HOSPITALS='.length).replace(/;\s*$/,''));
 const byId=new Map(SOURCE.map(h=>[h.id,h]));
 const httpsUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:''}catch{return ''}};

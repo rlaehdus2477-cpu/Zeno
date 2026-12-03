@@ -70,7 +70,7 @@ async function checkLayout(page,w,label,h=800){
  assert.ok(pass.h>=44&&pass.h<=88,label+' PASS 높이 '+pass.h);
  // 메뉴: 카드 없음, 제목 16 · 설명 13, 행 높이·화살표 위치 통일
  const rows=await page.$$eval('.zm-group .zm-row',rs=>rs.map(r=>{const c=getComputedStyle(r),rr=r.getBoundingClientRect(),ch=r.querySelector('svg.zm-chevron').getBoundingClientRect();return {k:r.dataset.nav||r.dataset.action,t:r.innerText.replace(/\s+/g,' ').trim(),h:rr.height,bg:c.backgroundColor,bw:c.borderTopWidth,sh:c.boxShadow,tf:getComputedStyle(r.querySelector('strong')).fontSize,df:getComputedStyle(r.querySelector('.zm-copy>span')).fontSize,cr:Math.round(ch.right)}}));
- assert.deepEqual(rows.map(r=>r.k+'|'+r.t),['bookings|내 예약 예약 요청과 병원 확인 상태를 볼 수 있어요.','lost-pet-open|잃어버린 아이 찾기 청주에서 보호 중인 동물을 확인하고 보호센터에 문의할 수 있어요.','etiquette-open|동물병원 방문 에티켓 모두가 안전하고 편안한 진료 환경을 만들어요.'],label+' 메뉴');
+ assert.deepEqual(rows.map(r=>r.k+'|'+r.t),['bookings|내 예약 예약 요청과 병원 확인 상태를 볼 수 있어요.','lost-pet-open|잃어버린 아이 찾기 실종된 아이를 등록하고 보호자들과 함께 찾아요.','etiquette-open|동물병원 방문 에티켓 모두가 안전하고 편안한 진료 환경을 만들어요.'],label+' 메뉴');
  for(const r of rows){assert.ok(r.h>=44,label+' 터치 '+r.h);assert.equal(r.bg,'rgba(0, 0, 0, 0)');assert.equal(r.bw,'0px');assert.equal(r.sh,'none');assert.equal(r.tf,'16px');assert.equal(r.df,'13px')}
  assert.equal(new Set(rows.map(r=>r.cr)).size,1,label+' 화살표 위치 통일');
  assert.equal(rows[0].cr,w-20,label+' 화살표 오른쪽 여백');
