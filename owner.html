@@ -4592,7 +4592,23 @@ function defaultStore(){return {settings:Object.fromEntries(['soo','naeum','pub0
 function localGet(){try{return {...defaultStore(),...JSON.parse(localStorage.getItem(STOREKEY)||'{}')}}catch{return defaultStore()}}
 function localSet(x){localStorage.setItem(STOREKEY,JSON.stringify(x));window.dispatchEvent(new Event('zeno-refresh'))}
 /* Presentation preview: use /owner?demo=1, never bypass server-side ownership checks. */
-const ZENO_PREVIEW_MODE=APP_MODE==='owner'&&new URLSearchParams(location.search).get('demo')==='1';
+/* 2026-12-03 도연 요청: 로그인 없이 모든 기능을 쓰도록 체험 계정을 자동 연결하므로 별도 시연 모드는 끕니다.
+   예전 QR(/owner?demo=1)로 들어와도 일반 화면과 똑같이 모든 기능이 열립니다. */
+const ZENO_PREVIEW_MODE=false;
+function zenoIsGuest(){return !!(state.ownerToken&&state.owner&&(state.owner.guest||String(state.owner.username||'').startsWith('zg_')))}
+/* 로그인하지 않은 기기에 체험 계정을 연결합니다. 실패하면 예전처럼 비로그인 화면으로 둡니다. */
+async function zenoEnsureGuest(){
+ if(APP_MODE!=='owner'||state.ownerToken)return false;
+ try{
+  const r=await fetch('/api/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)return false;
+  const out=await r.json();
+  if(!out?.token||!out?.owner?.id)return false;
+  state.ownerToken=out.token;state.owner=out.owner;ownerId=out.owner.id;state.profileLoaded=false;
+  try{localStorage.setItem('zeno-owner-auth',out.token)}catch{}
+  return true;
+ }catch(err){console.warn('ZENO guest:',err);return false}
+}
 const state={ownerToken:ZENO_PREVIEW_MODE?'':(localStorage.getItem('zeno-owner-auth')||''),owner:null,authMode:'login',serverReady:false,profileLoaded:false,profileSaving:false,page:APP_MODE==='hospital'?'hospital':'home',internalFocusOnly:false,filter:'전체',query:'',specialty:'',exoticSpecies:'',detail:null,modal:null,local:true,settings:{},hospitalSpecialties:{},bookings:[],questions:[],reviews:[],hospitalBookings:[],hospitalQuestions:[],activeHospital:sessionStorage.getItem('zeno-h-hospital')||'soo',hospitalToken:sessionStorage.getItem('zeno-h-token')||'',adminToken:sessionStorage.getItem('zeno-admin-token')||'',pets:[],petPhotos:{},records:[],favorites:[],viewH:'soo',hTab:'bookings',appError:'',loading:false,adminStats:null,bookingTab:'전체',activeFilters:[],petTab:'전체',profileSaveError:'',authError:'',pendingAction:null,pendingPage:'',recoveryCode:'',afterRecoveryAction:null,authNotice:'',priceCategory:'전체 병원',healthCheckSpecies:'강아지',detailTab:'',symptomGuideOpen:false,symptomLabel:'',homeArea:'청주 전체',homeAreaOpen:false,homeShowAllCare:false,homeCarePickerOpen:false,homeCareSelection:'',homeCarePickerQuery:'',searchRegion:'',nearbyPosition:null,nearbyCoordinates:null,nearbyBusy:false,nearbyMissing:0,nearbyError:'',nearbyStage:'',nearbyAccuracy:0,nearbyProcessed:0,nearbyTotal:0};
 let toastTimer;
 function toast(message){let o=document.querySelector('.toast');if(o)o.remove();o=document.createElement('div');o.className='toast';o.textContent=message;o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.setAttribute('aria-atomic','true');document.body.appendChild(o);clearTimeout(toastTimer);toastTimer=setTimeout(()=>o.remove(),4500)}
@@ -5127,7 +5143,7 @@ function nav(){
  '<button class="'+(mobile?'':'navlink ')+(ownerSection===m[0]?'active':'')+'" data-nav="'+e(m[0])+'"'+(ownerSection===m[0]?' aria-current="page"':'')+'><span class="ico">'+zenoTabIcon(m[0])+'</span><b>'+e(mobile&&m[0]==='community'?'커뮤니티':m[1])+'</b></button>';
  return '<aside class="sidebar"><div class="brand"><img class="original-logo" alt="ZENO" src="/brand-wordmark-v4.webp"></div>'
  +'<p class="side-caption">'+(APP_MODE==='hospital'?'병원 운영':'보호자 서비스')+'</p><nav>'+menu.map(m=>item(m)).join('')+'</nav>'
- +'<div class="sidelow"><strong>ZENO</strong>'+(APP_MODE==='owner'?state.ownerToken?'<button class="btn secondary small full" data-action="owner-logout">로그아웃</button>':ZENO_PREVIEW_MODE?'':'<button class="btn secondary small full" data-nav="login">로그인</button>':'')+'</div></aside>'
+ +'<div class="sidelow"><strong>ZENO</strong>'+(APP_MODE==='owner'?state.ownerToken&&!zenoIsGuest()?'<button class="btn secondary small full" data-action="owner-logout">로그아웃</button>':ZENO_PREVIEW_MODE?'':'<button class="btn secondary small full" data-nav="login">로그인</button>':'')+'</div></aside>'
  +'<div class="mobilebar">'+(APP_MODE==='hospital'?menu:menu.filter(m=>['home','search','community','pets','more'].includes(m[0]))).map(m=>item(m,true)).join('')+'</div>';
 }
 
@@ -8314,7 +8330,7 @@ function morePage(){
  const mine='<nav class="zm-group" aria-label="내 예약">'+row('data-nav="bookings"','내 예약',ZENO_MORE_BOOKINGS_DESC)+'</nav>';
  const guide='<nav class="zm-group" aria-label="생활 안내">'+row('data-action="lost-pet-open"',ZENO_LOST_PET.title,ZENO_LOST_PET.summary)+row('data-action="etiquette-open"',ZENO_ETIQUETTE.title,ZENO_ETIQUETTE.summary)+'</nav>';
  const giving='<section class="zm-giving" aria-label="'+e(ZENO_MORE_COPY.title)+'"><h2>'+e(ZENO_MORE_COPY.title)+'</h2><p>'+e(ZENO_MORE_COPY.description)+'</p></section>';
- const accountLink=state.ownerToken?'<button type="button" class="zm-link" data-action="more-sheet" data-value="account">계정 관리</button>'
+ const accountLink=zenoIsGuest()?'<button type="button" class="zm-link" data-nav="login">로그인 · 회원가입</button>':state.ownerToken?'<button type="button" class="zm-link" data-action="more-sheet" data-value="account">계정 관리</button>'
   :ZENO_PREVIEW_MODE?'':'<button type="button" class="zm-link" data-nav="login">로그인</button>';
  /* 이용약관·개인정보 처리방침: 기존 공개 문서 경로가 없어 화면 안 안내(more-sheet)로 엶 */
  const links='<nav class="zm-links" aria-label="서비스 안내 및 계정"><button type="button" class="zm-link" data-action="more-sheet" data-value="service">서비스 안내</button>'+accountLink
@@ -8440,6 +8456,7 @@ function authScreen(){
  +'<div class="auth-tabs"><button type="button" data-action="auth-mode" data-value="login" class="'+(!signup?'selected':'')+'">로그인</button><button type="button" data-action="auth-mode" data-value="register" class="'+(signup?'selected':'')+'">회원가입</button></div>'
  +(state.authError?'<div id="zeno-auth-error" class="zeno-auth-error" role="alert">'+e(state.authError)+'</div>':'')
  +(state.authNotice?'<div class="zeno-auth-notice" role="status">'+e(state.authNotice)+'</div>':'')
+ +(signup&&zenoIsGuest()?'<div class="zeno-auth-notice" role="status">회원가입하면 지금까지 이 기기에서 쓴 기록이 그대로 계정에 남아요.</div>':'')
  +'<form id="owner-auth" autocomplete="on">'
  +'<label class="auth-label" for="zeno-username">아이디</label><input id="zeno-username" name="username" autocomplete="username" placeholder="아이디" pattern="[A-Za-z][A-Za-z0-9_]{3,23}" required minlength="4" maxlength="24" aria-describedby="zeno-username-help">'
  +(signup?'<small id="zeno-username-help">영문으로 시작하는 4~24자, 영문·숫자·밑줄(_)만 가능해요.</small>':'<span id="zeno-username-help" class="sr-only">가입 시 사용한 아이디</span>')
@@ -8588,7 +8605,7 @@ if(a==='recovery-setup'){if(!state.ownerToken){navTo('login');return}openModal('
 if(a==='copy-recovery-code'){const code=state.recoveryCode;if(!code)return;try{await navigator.clipboard.writeText(code);toast('복구 코드를 복사했어요. 안전하게 보관해 주세요.')}catch(err){const input=document.getElementById('zeno-recovery-code-value');if(input){input.focus();input.select();toast('복구 코드를 선택했습니다. 길게 눌러 복사해 주세요.')}}return}
 if(a==='more-sheet'){openModal(val==='account'?'more-account':val==='terms'?'more-terms':val==='privacy'?'more-privacy':'more-service');return}
 if(a==='owner-logout'&&state.modal?.type==='more-account')state.modal=null;/* 2026-12-03: 계정 관리 창에서 로그아웃하면 창도 닫힘 */
-if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();return}
+if(a==='owner-logout'){clearTimeout(profileSaveTimer);state.recoveryCode='';state.afterRecoveryAction=null;state.profileSaving=false;state.profileSaveError='';state.ownerToken='';state.page='home';state.owner=null;ownerId='';state.pets=[];state.petPhotos={};state.records=[];state.favorites=[];state.bookings=[];state.questions=[];state.reviews=[];state.authMode='login';localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile();render();zenoEnsureGuest().then(ok=>{if(ok)refresh()});return}
 if(a==='refresh'){await refresh(true);toast('최신 정보를 불러왔습니다.');return}
 if(a==='details'||a==='book'){if(a==='book'&&!state.ownerToken&&!ZENO_PREVIEW_MODE){state.pendingAction={type:'book',id};navTo('login');return}if(a==='details')state.detailTab=ev.target.closest('[data-fee-direct]')?'fees':ev.target.closest('img.zeno-list-photo')?'photos':(ev.target.closest('.zeno-hours-card')?'hours':((zenoHasFilter('고양이 대기실')||zenoWaitingQuery(state.query).waiting||ev.target.closest('.zeno-list-condition')?.textContent.includes('대기실'))?'intro':state.specialty?'services':'hours'));openModal(a==='details'?'details':'book',id);return}
 if(a==='zeno-book-kind'||a==='zeno-book-service'){if(!state.modal||state.modal.type!=='book')return;const h=hospitalById(state.modal.id);if(!h)return;if(a==='zeno-book-kind'){if(!zenoBookingAnimals(h).includes(val))return;state.modal.kind=val;state.modal.service='';}else{if(!zenoBookingServices(h,state.modal.kind).some(x=>x[0]===val))return;state.modal.service=val;}render();return}
@@ -8903,7 +8920,8 @@ if(id==='owner-auth'){
  try{
   const payload={username:val(d.username),password:d.password};
   if(mode==='register')payload.displayName=val(d.displayName);
-  const out=await api('POST','/api/auth/'+mode,payload);
+  const claim=mode==='register'&&zenoIsGuest();/* 체험 계정에서 회원가입하면 지금까지 쓴 기록을 그대로 가져감 */
+  const out=await api('POST',claim?'/api/auth/claim':'/api/auth/'+mode,payload);
   state.ownerToken=out.token;state.owner=out.owner;ownerId=out.owner.id;state.profileLoaded=false;
   // The guest profile remains device-local; do not merge into another account.
   state.pets=[];state.records=[];state.petPhotos={};state.favorites=[];
@@ -9030,6 +9048,7 @@ async function start(){
   }
   zenoStartFailures=0;
   state.appError='';
+  if(APP_MODE==='owner'&&!state.ownerToken)await zenoEnsureGuest();
   if(APP_MODE==='owner'&&state.ownerToken){
    try{const x=await api('GET','/api/auth/me');state.owner=x.owner;ownerId=x.owner.id}
    catch(err){if(/인증|401|로그인/.test(err.message)){state.ownerToken='';state.owner=null;localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile()}}

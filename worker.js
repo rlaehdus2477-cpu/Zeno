@@ -2655,13 +2655,53 @@ if(path==='/api/hospital/point-ads'&&method==='POST'){
  validateHospital(hid);await checkHospital(request,env,hid);
  return redeemHomeAd(db,hid,data);
 }
-if(path==='/api/bootstrap'&&method==='GET'){const session=await checkOwner(request,env);let owner=session.ownerId;await ensureOwnerPetPhotoTable(db);await ensureHospitalOps(db);const [settings,bookings,questions,reviews]=await Promise.all([db.prepare('SELECT s.*,o.emergency_status,o.updated_at AS emergency_updated_at FROM hospital_settings s LEFT JOIN hospital_operational_status o ON o.hospital_id=s.hospital_id').all(),db.prepare('SELECT * FROM bookings WHERE owner_id=? ORDER BY created_at DESC LIMIT 150').bind(owner).all(),db.prepare('SELECT * FROM questions WHERE owner_id=? ORDER BY created_at DESC LIMIT 120').bind(owner).all(),db.prepare('SELECT * FROM reviews WHERE owner_id=? ORDER BY created_at DESC LIMIT 120').bind(owner).all()]);const ss=Object.fromEntries([...IDS].map(id=>[id,DEFAULT()]));for(const x of(settings.results||[]))ss[x.hospital_id]=savedSettings(x);const user=await db.prepare('SELECT id,username,display_name,profile_json FROM owners WHERE id=?').bind(owner).first();const photoRows=await db.prepare('SELECT pet_id,image_data FROM owner_pet_photos WHERE owner_id=? LIMIT 20').bind(owner).all();const petPhotos=Object.fromEntries((photoRows.results||[]).map(p=>[p.pet_id,p.image_data]));assert(user,'사용자 계정을 찾을 수 없습니다.',401);return json({profile:profileParse(user.profile_json),petPhotos,owner:{id:user.id,username:user.username,displayName:user.display_name},settings:ss,bookings:(bookings.results||[]).map(booking),questions:(questions.results||[]).map(question),reviews:(reviews.results||[]).map(review)})}
+if(path==='/api/bootstrap'&&method==='GET'){const session=await checkOwner(request,env);let owner=session.ownerId;await ensureOwnerPetPhotoTable(db);await ensureHospitalOps(db);const [settings,bookings,questions,reviews]=await Promise.all([db.prepare('SELECT s.*,o.emergency_status,o.updated_at AS emergency_updated_at FROM hospital_settings s LEFT JOIN hospital_operational_status o ON o.hospital_id=s.hospital_id').all(),db.prepare('SELECT * FROM bookings WHERE owner_id=? ORDER BY created_at DESC LIMIT 150').bind(owner).all(),db.prepare('SELECT * FROM questions WHERE owner_id=? ORDER BY created_at DESC LIMIT 120').bind(owner).all(),db.prepare('SELECT * FROM reviews WHERE owner_id=? ORDER BY created_at DESC LIMIT 120').bind(owner).all()]);const ss=Object.fromEntries([...IDS].map(id=>[id,DEFAULT()]));for(const x of(settings.results||[]))ss[x.hospital_id]=savedSettings(x);const user=await db.prepare('SELECT id,username,display_name,profile_json FROM owners WHERE id=?').bind(owner).first();const photoRows=await db.prepare('SELECT pet_id,image_data FROM owner_pet_photos WHERE owner_id=? LIMIT 20').bind(owner).all();const petPhotos=Object.fromEntries((photoRows.results||[]).map(p=>[p.pet_id,p.image_data]));assert(user,'사용자 계정을 찾을 수 없습니다.',401);return json({profile:profileParse(user.profile_json),petPhotos,owner:{id:user.id,username:user.username,displayName:user.display_name,guest:String(user.username||'').startsWith('zg_')},settings:ss,bookings:(bookings.results||[]).map(booking),questions:(questions.results||[]).map(question),reviews:(reviews.results||[]).map(review)})}
 
+/* 로그인 없이 쓰는 체험 계정(2026-12-03, 도연 요청): 처음 들어온 기기에 계정을 자동으로 만들어
+   예약·PASS·커뮤니티를 바로 쓸 수 있게 합니다. 아이디는 zg_로 시작하며 비밀번호로는 로그인할 수 없습니다.
+   같은 IP에서 1시간에 60개까지만 만들 수 있습니다(발표장처럼 한 와이파이에 여러 명이 있는 경우 고려). */
+if(path==='/api/auth/guest'&&method==='POST'){
+ assert(env.SESSION_SECRET,'서버 비밀키가 아직 설정되지 않았습니다.',503);
+ const lkey=await limiterKey(request,env,'guest-create'),ms=Date.now();
+ const lrow=await db.prepare('SELECT * FROM login_limits WHERE key=?').bind(lkey).first();
+ const count=lrow&&lrow.expires_at>ms?lrow.attempts:0;
+ if(count>=60)throw new HttpError('잠시 후 다시 시도해 주세요.',429);
+ await db.prepare('INSERT INTO login_limits(key,attempts,expires_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET attempts=excluded.attempts,expires_at=excluded.expires_at').bind(lkey,count+1,lrow&&lrow.expires_at>ms?lrow.expires_at:ms+3600*1000).run();
+ const id=crypto.randomUUID(),username='zg_'+id.replace(/-/g,'').slice(0,20),t=now();
+ const unusable='guest-no-password:'+b64(crypto.getRandomValues(new Uint8Array(24)));
+ await db.prepare('INSERT INTO owners(id,username,display_name,password_hash,salt,profile_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,username,'체험 보호자',unusable,'guest','{"pets":[],"records":[],"favorites":[]}',t,t).run();
+ return json({token:await sign({role:'owner',ownerId:id,guest:true,iat:Date.now(),exp:Date.now()+180*24*3600*1000},env.SESSION_SECRET),owner:{id,username,displayName:'체험 보호자',guest:true}},201);
+}
+/* 체험 계정을 그대로 정식 계정으로 바꿉니다. 지금까지 쓴 반려동물·예약·PASS 기록이 그대로 남습니다. */
+if(path==='/api/auth/claim'&&method==='POST'){
+ assert(env.SESSION_SECRET,'서버 비밀키가 아직 설정되지 않았습니다.',503);
+ const sess=await checkOwner(request,env);
+ const cur=await db.prepare('SELECT id,username FROM owners WHERE id=?').bind(sess.ownerId).first();
+ assert(cur&&String(cur.username).startsWith('zg_'),'이미 회원가입된 계정입니다.',409);
+ let username=normUsername(data.username),password=String(data.password||''),name=clean(data.displayName,30);
+ assert(validUsername(username)&&!username.startsWith('zg_'),'아이디는 영문 소문자로 시작하는 4~24자 영문·숫자·밑줄이어야 합니다.');
+ assert(password.length>=10&&password.length<=100,'비밀번호는 10자 이상으로 설정해 주세요.');
+ assert(name.length>=2,'표시할 이름을 2자 이상 입력해 주세요.');
+ const limit=await checkLoginLimit(request,env,'register');
+ const found=await db.prepare('SELECT id FROM owners WHERE username=?').bind(username).first();
+ if(found){await recordBadLogin(db,limit);throw new HttpError('이미 사용 중인 아이디입니다.',409)}
+ const salt=b64(crypto.getRandomValues(new Uint8Array(18))),hash=await passwordHash(password,salt,env.SESSION_SECRET),t=now();
+ await zenoEnsureRecoveryTable(db);
+ const recoveryCode=zenoCreateRecoveryCode(),recoveryHash=await zenoRecoveryHash(recoveryCode,cur.id,env.SESSION_SECRET);
+ const res=await db.batch([
+  db.prepare("UPDATE owners SET username=?,display_name=?,password_hash=?,salt=?,updated_at=? WHERE id=? AND username LIKE 'zg\\_%' ESCAPE '\\'").bind(username,name,hash,salt,t,cur.id),
+  db.prepare('INSERT INTO owner_recovery(owner_id,code_hash,token_not_before,created_at,used_at) VALUES(?,?,0,?,NULL) ON CONFLICT(owner_id) DO UPDATE SET code_hash=excluded.code_hash,created_at=excluded.created_at,used_at=NULL').bind(cur.id,recoveryHash,t)
+ ]);
+ if(res?.[0]?.meta?.changes!==1)throw new HttpError('이미 회원가입된 계정입니다.',409);
+ await recordBadLogin(db,limit);
+ return json({token:await sign({role:'owner',ownerId:cur.id,iat:Date.now(),exp:Date.now()+7*24*3600*1000},env.SESSION_SECRET),owner:{id:cur.id,username,displayName:name,guest:false},recoveryCode});
+}
 if(path==='/api/auth/register'&&method==='POST'){
  assert(env.SESSION_SECRET,'서버 비밀키가 아직 설정되지 않았습니다.',503);
  let username=normUsername(data.username),password=String(data.password||''),name=clean(data.displayName,30);
  assert(validUsername(username),'아이디는 영문 소문자로 시작하는 4~24자 영문·숫자·밑줄이어야 합니다.');
  assert(password.length>=10&&password.length<=100,'비밀번호는 10자 이상으로 설정해 주세요.');
+ assert(!username.startsWith('zg_'),'zg_로 시작하는 아이디는 사용할 수 없습니다.');
  assert(name.length>=2,'표시할 이름을 2자 이상 입력해 주세요.');
  const limit=await checkLoginLimit(request,env,'register');
  const found=await db.prepare('SELECT id FROM owners WHERE username=?').bind(username).first();
@@ -2724,7 +2764,7 @@ if(path==='/api/auth/recovery/reset'&&method==='POST'){
 }
 if(path==='/api/auth/me'&&method==='GET'){
  const sess=await checkOwner(request,env);const row=await db.prepare('SELECT id,username,display_name FROM owners WHERE id=?').bind(sess.ownerId).first();
- assert(row,'가입 정보를 확인할 수 없습니다.',401);return json({owner:{id:row.id,username:row.username,displayName:row.display_name}});
+ assert(row,'가입 정보를 확인할 수 없습니다.',401);return json({owner:{id:row.id,username:row.username,displayName:row.display_name,guest:String(row.username||'').startsWith('zg_')}});
 }
 if(path==='/api/profile'&&method==='PUT'){
  const sess=await checkOwner(request,env);const profile=validProfile(data);
