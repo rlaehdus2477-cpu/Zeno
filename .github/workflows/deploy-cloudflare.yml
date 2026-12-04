@@ -189,6 +189,11 @@ jobs:
         env:
           NO_PROXY: "127.0.0.1,localhost"
 
+      - name: Guest device records move tests (local D1 only, blocks deploy on failure)
+        run: node tests/guest-profile-move-flow.mjs
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+
       - name: Inpatient and night care tests (local D1 only, blocks deploy on failure)
         run: node tests/inpatient-care-flow.mjs
         env:
