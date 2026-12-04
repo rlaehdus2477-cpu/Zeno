@@ -170,6 +170,49 @@ async function main() {
     expect(b.profile.pets.length === 2 && b.profile.records.length === 2 && b.petPhotos.p2 === PNG_B, '전환 후 기록 이상');
     expect((await merge(c.data.token, {pets: [{id: 'z', name: '추가'}], records: [], favorites: []})).status === 409, '전환 후 병합 허용');
   });
+  await check(7, '병합과 회원가입 동시 실행: 전환된 계정에는 병합 저장 안 됨(저장 순간 체험 계정 확인)', async () => {
+    for (let i = 0; i < 6; i++) {
+      const g = await guest();
+      const [m, c] = await Promise.all([
+        merge(g.token, {pets: [{id: 'race', name: '경쟁'}], records: [], favorites: []}),
+        api('POST', '/api/auth/claim', {token: g.token, body: {username: 'race_owner_' + i, password: 'test-password-9', displayName: '경쟁보호자'}}),
+      ]);
+      expect(c.status === 200 && c.data.owner.id === g.owner.id, '회원가입 실패: ' + JSON.stringify(c));
+      expect(m.status === 200 || m.status === 409, '예상 밖 응답: ' + m.status);
+      const b = await boot(c.data.token);
+      const has = (b.profile?.pets || []).some(p => p.id === 'race');
+      expect(has === (m.status === 200 && m.data.saved === true), `병합 응답(${m.status})과 저장 상태(${has}) 불일치`);
+      expect((await merge(c.data.token, {pets: [{id: 'late', name: '늦게'}], records: [], favorites: []})).status === 409, '전환 후 병합 허용');
+    }
+  });
+  await check(8, '용량 55,000자: 아이·병원·기록 모두 한도 안에서만 추가', async () => {
+    const V = await guest();
+    const big = Array.from({length: 53}, (_, i) => ({id: 'b' + i, petId: 'v1', kind: '메모', date: '2026-12-01', memo: '가'.repeat(990)}));
+    const put = await api('PUT', '/api/profile', {token: V.token, body: {pets: [{id: 'v1', name: '큰기록'}], records: [], favorites: []}});
+    expect(put.status === 200, '준비 실패');
+    let r;
+    for (let i = 0; i < 53; i += 13) {
+      r = await merge(V.token, {pets: [], records: big.slice(i, i + 13), favorites: []});
+      expect(r.status === 200, '기록 채우기 실패: ' + r.status);
+    }
+    const before = JSON.stringify(r.data.profile).length;
+    const pets = Array.from({length: 15}, (_, i) => ({id: 'vp' + i, name: '이름이긴아이'.repeat(5).slice(0, 35), species: '고양이고양이', age: '12살', weight: '5kg'}));
+    const favs = ['soo', 'naeum', 'pub045', 'pub001', 'pub002'];
+    r = await merge(V.token, {pets, records: [], favorites: favs});
+    expect(r.status === 200, '병합 실패');
+    const len = JSON.stringify(r.data.profile).length;
+    expect(len <= 55000, '55,000자 초과: ' + len);
+    expect(r.data.complete === false && r.data.skipped.pets.length + r.data.skipped.favorites.length > 0, `한도 근처에서 건너뜀 없음(전 ${before}, 후 ${len})`);
+    const b = await boot(V.token);
+    expect(JSON.stringify(b.profile).length <= 55000, '저장된 프로필 한도 초과');
+  });
+  await check(9, '요청 60,000바이트 초과는 거부(화면에서 나눠 보내야 함), 원본 계정 기록은 그대로', async () => {
+    const W = await guest();
+    const recs = Array.from({length: 25}, (_, i) => ({id: 'k' + i, petId: 'w1', memo: '한'.repeat(900)}));
+    const r = await merge(W.token, {pets: [{id: 'w1', name: '한글'}], records: recs, favorites: []});
+    expect(r.status === 413, '큰 요청이 거부되지 않음: ' + r.status);
+    expect(((await boot(W.token)).profile?.pets || []).length === 0, '거부된 요청이 일부 저장됨');
+  });
 }
 
 let fatal = null;
@@ -178,4 +221,4 @@ finally { stopServer(); }
 const failed = results.filter(r => !r.ok);
 console.log(`\n결과: ${results.length - failed.length}/${results.length} 통과`);
 if (fatal) { console.error('테스트 준비 중 오류:', fatal.message); process.exit(1); }
-if (results.length !== 6 || failed.length) process.exit(1);
+if (results.length !== 9 || failed.length) process.exit(1);

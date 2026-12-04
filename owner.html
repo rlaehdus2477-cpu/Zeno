@@ -8457,6 +8457,7 @@ function authScreen(){
  +(state.authError?'<div id="zeno-auth-error" class="zeno-auth-error" role="alert">'+e(state.authError)+'</div>':'')
  +(state.authNotice?'<div class="zeno-auth-notice" role="status">'+e(state.authNotice)+'</div>':'')
  +(signup&&zenoIsGuest()?'<div class="zeno-auth-notice" role="status">회원가입하면 지금까지 이 기기에서 쓴 기록이 그대로 계정에 남아요.</div>':'')
+ +(signup&&zenoIsGuest()&&zenoGuestMovePendingCount()?'<div class="zeno-auth-notice" role="status">저장 한도 때문에 계정으로 옮기지 못한 기록 '+zenoGuestMovePendingCount()+'개는 이 기기에 그대로 남아 있어요. 내 아이 화면의 백업 · 복원에서 따로 보관할 수 있어요.</div>':'')
  +'<form id="owner-auth" autocomplete="on">'
  +'<label class="auth-label" for="zeno-username">아이디</label><input id="zeno-username" name="username" autocomplete="username" placeholder="아이디" pattern="[A-Za-z][A-Za-z0-9_]{3,23}" required minlength="4" maxlength="24" aria-describedby="zeno-username-help">'
  +(signup?'<small id="zeno-username-help">영문으로 시작하는 4~24자, 영문·숫자·밑줄(_)만 가능해요.</small>':'<span id="zeno-username-help" class="sr-only">가입 시 사용한 아이디</span>')
@@ -9047,6 +9048,12 @@ function zenoGuestMoveSource(){
  const favorites=[...new Set(local.favorites.filter(f=>typeof f==='string'&&f))];
  return {pets,records,favorites,photos};
 }
+/* 회원가입 화면 안내용: 이 기기에서 아직 계정으로 옮기지 못한 기록 수(가입은 막지 않음) */
+function zenoGuestMovePendingCount(){
+ const m=zenoGuestMoveRead();
+ if(!m||!state.owner?.id||m.ownerId!==state.owner.id||m.profileDone)return 0;
+ const k=m.skipped||{};return (k.pets||0)+(k.records||0)+(k.favorites||0);
+}
 async function zenoMoveGuestProfileToAccount(){
  if(APP_MODE!=='owner'||zenoGuestMoving)return false;
  const token=state.ownerToken,owner=state.owner;
@@ -9068,15 +9075,29 @@ async function zenoMoveGuestProfileToAccount(){
   /* 회원가입 전환(/api/auth/claim) 뒤에는 서버 병합을 하지 않고(체험 계정 전용) 남은 사진만 다시 시도 */
   if(!move.profileDone&&owner.guest===true){
    const revision=zenoProfileRevision;
+   /* 요청 크기(60,000바이트) 안에 들도록 나눠 보냄(GPT 2차 검토 4). 아이·병원은 매번 함께 보내 petId 검증이 되게 하고,
+      건강 기록만 UTF-8 기준 약 45,000바이트씩 나눔. 서버 병합은 id 기준이라 반복·재시도해도 중복 없음 */
+   const enc=new TextEncoder(),bytes=x=>enc.encode(JSON.stringify(x)).length;
+   const baseBytes=bytes({pets:src.pets,records:[],favorites:src.favorites});
+   const batches=[];let cur=[],curBytes=baseBytes;
+   for(const r of src.records){const n=bytes(r)+1;if(cur.length&&curBytes+n>45000){batches.push(cur);cur=[];curBytes=baseBytes}cur.push(r);curBytes+=n}
+   batches.push(cur);
+   const skippedRecs=new Set();let last=null,complete=true;
    state.profileSaving=true;
-   let out;
-   try{out=await api('POST','/api/profile/merge-device',{pets:src.pets,records:src.records,favorites:src.favorites})}
-   finally{if(same())state.profileSaving=false}
-   if(!same()||revision!==zenoProfileRevision||!out?.profile)return false;
+   try{
+    for(const records of batches){
+     const out=await api('POST','/api/profile/merge-device',{pets:src.pets,records,favorites:src.favorites});
+     if(!same()||!out?.profile)return false;
+     last=out;if(out.complete!==true)complete=false;
+     for(const id of out.skipped?.records||[])skippedRecs.add(id);
+    }
+   }finally{if(same())state.profileSaving=false}
+   if(!same()||revision!==zenoProfileRevision||!last?.profile)return false;
+   const out=last;
    state.pets=out.profile.pets||[];state.records=out.profile.records||[];state.favorites=out.profile.favorites||[];
    changed=true;
-   move.profileDone=out.complete===true;
-   move.skipped={pets:(out.skipped?.pets||[]).length,records:(out.skipped?.records||[]).length,favorites:(out.skipped?.favorites||[]).length};
+   move.profileDone=complete;
+   move.skipped={pets:(out.skipped?.pets||[]).length,records:skippedRecs.size,favorites:(out.skipped?.favorites||[]).length};
    if(!move.profileDone&&!move.notified){move.notified=true;toast('저장 한도 때문에 일부 기록은 옮기지 못했어요. 이 기기에는 그대로 남아 있어요.')}
    zenoGuestMoveWrite(move);
   }
@@ -9090,6 +9111,9 @@ async function zenoMoveGuestProfileToAccount(){
     const r=await api('PUT','/api/pet-photos/'+encodeURIComponent(id),{image,onlyIfMissing:true});
     if(!same())return changed;
     if(r?.saved){state.petPhotos[id]=image;changed=true}
+    else if(r?.existed){/* 서버에 이미 사진이 있으면 그 사진으로 화면을 맞춤(GPT 2차 검토 5) */
+     try{const v=await api('GET','/api/bootstrap');if(!same())return changed;if(v?.petPhotos&&typeof v.petPhotos==='object'){state.petPhotos=v.petPhotos;changed=true}}catch(err){console.warn('ZENO guest photo sync:',err)}
+    }
    }catch(err){if(!same())return changed;console.warn('ZENO guest photo move:',err);pending.push(id)}
   }
   if(same()){move.photosPending=pending;if(move.profileDone&&!pending.length)move.doneAt=new Date().toISOString();zenoGuestMoveWrite(move)}

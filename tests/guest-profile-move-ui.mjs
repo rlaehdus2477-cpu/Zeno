@@ -235,6 +235,74 @@ async function main() {
     expect(backup.pets >= 5, '백업에 기기·계정 기록 누락: ' + JSON.stringify(backup));
     expect(!D.errors.length, '화면 오류: ' + D.errors.join('\n'));
   });
+  await check(7, '한글 건강 기록이 많아 60,000바이트를 넘으면 나눠 보내서 모두 이전', async () => {
+    const recs = Array.from({length: 60}, (_, i) => ({id: 'kr' + i, petId: 'kp', kind: '메모', date: '2026-12-01', memo: '한글건강기록'.repeat(70)}));
+    const H = await device();
+    await openApp(H, {pets: [{id: 'kp', name: '한글이', species: '고양이'}], records: recs, favorites: []});
+    const merges = H.calls.filter(c => c === 'POST /api/profile/merge-device').length;
+    const b = (await api('GET', '/api/bootstrap', {token: await token(H.page)})).data;
+    const m = await move(H.page);
+    expect(merges >= 2, '나눠 보내지 않음: ' + merges);
+    expect(b.profile.records.length === 60 && m.profileDone === true, `기록 ${b.profile.records.length}개, 완료 ${m.profileDone}`);
+    expect((await local(H.page)).records.length === 60, '기기 원본 변경');
+  });
+  await check(8, '사진 API가 existed를 돌려주면 서버 사진으로 화면을 맞춤', async () => {
+    const SERVER_PHOTO = 'data:image/png;base64,QUJDRA==';
+    let done = false;
+    const I = await device({'PUT /api/pet-photos/': async route => {
+      if (!done) { done = true; const auth = route.request().headers()['authorization']; await fetch(BASE + new URL(route.request().url()).pathname, {method: 'PUT', headers: {'content-type': 'application/json', authorization: auth}, body: JSON.stringify({image: SERVER_PHOTO})}); }
+      return null;
+    }});
+    await openApp(I, DEVICE);
+    expect(done, '사진 업로드가 실행되지 않음');
+    expect(await I.page.evaluate(() => state.petPhotos.dp1) === SERVER_PHOTO, '화면 사진이 서버 사진과 다름');
+    expect((await move(I.page)).photosPending.length === 0, '보류 정리 안 됨');
+  });
+  await check(9, '미완료 상태 회원가입: 안내 표시, 가입 막지 않음, 기기 원본·백업 유지', async () => {
+    const many = {pets: Array.from({length: 22}, (_, i) => ({id: 'j' + i, name: '아이' + i, species: '고양이'})), records: [], favorites: []};
+    const J = await device();
+    await openApp(J, many);
+    const id = (await move(J.page)).ownerId;
+    await J.page.evaluate(() => { state.page = 'login'; state.authMode = 'register'; render(); });
+    const notice = await J.page.locator('.zeno-auth-notice', {hasText: '옮기지 못한 기록 2개'}).count();
+    expect(notice === 1, '미이전 안내 없음');
+    await J.page.fill('#zeno-username', 'ui_partial_owner');
+    await J.page.fill('#zeno-displayname', '부분이전');
+    await J.page.fill('#zeno-password', 'test-password-9');
+    await J.page.locator('form#owner-auth [type=submit]').click();
+    await J.page.waitForFunction(() => state.owner && state.owner.guest === false, null, {timeout: 15000});
+    expect(await J.page.evaluate(() => state.owner.id) === id, 'ownerId 바뀜');
+    const b = (await api('GET', '/api/bootstrap', {token: await token(J.page)})).data;
+    expect(b.profile.pets.length === 20, '가입 후 계정 기록 이상');
+    expect((await local(J.page)).pets.length === 22, '기기 원본 손실');
+    const backup = await J.page.evaluate(() => zenoCollectBackup().count);
+    expect(backup.pets >= 22, '백업에 미이전 기록 없음: ' + JSON.stringify(backup));
+    expect(!J.errors.length, '화면 오류: ' + J.errors.join('\n'));
+  });
+  await check(10, '이전 중 회원가입: 가입 성공, 화면 기록 = 서버 기록, 완료 처리 안 함', async () => {
+    let release;
+    const gate = new Promise(r => { release = r; });
+    const K = await device({'POST /api/profile/merge-device': async () => { await gate; return null; }});
+    await K.context.addInitScript(([k, v]) => { if (!localStorage.getItem('__seeded')) { localStorage.setItem(k, v); localStorage.setItem('__seeded', '1'); } }, ['zeno-guest-pet-profile-v1', JSON.stringify(DEVICE)]);
+    await K.page.goto('http://zeno.test/owner', {waitUntil: 'domcontentloaded'});
+    await K.page.waitForFunction(() => zenoGuestMoving === true, null, {timeout: 20000});
+    await K.page.evaluate(() => { state.page = 'login'; state.authMode = 'register'; render(); });
+    await K.page.fill('#zeno-username', 'ui_race_owner');
+    await K.page.fill('#zeno-displayname', '동시가입');
+    await K.page.fill('#zeno-password', 'test-password-9');
+    await K.page.locator('form#owner-auth [type=submit]').click();
+    await K.page.waitForFunction(() => state.owner && state.owner.guest === false, null, {timeout: 15000});
+    release();
+    await K.page.waitForFunction(() => zenoGuestMoving === false);
+    await K.page.evaluate(() => refresh());
+    await K.page.waitForTimeout(500);
+    const b = (await api('GET', '/api/bootstrap', {token: await token(K.page)})).data;
+    const shown = await K.page.evaluate(() => state.pets.map(p => p.id).sort().join(','));
+    expect(shown === b.profile.pets.map(p => p.id).sort().join(','), `화면(${shown})과 서버 기록 불일치`);
+    expect(b.profile.pets.length === 0, '전환된 계정에 병합 저장됨');
+    expect((await move(K.page)).profileDone === false, '완료 처리됨');
+    expect((await local(K.page)).pets.length === 3, '기기 원본 손실');
+  });
 }
 
 let fatal = null;
@@ -243,4 +311,4 @@ finally { try { await browser?.close(); } catch {} stopServer(); }
 const failed = results.filter(r => !r.ok);
 console.log(`\n결과: ${results.length - failed.length}/${results.length} 통과`);
 if (fatal) { console.error('테스트 준비 중 오류:', fatal.message); process.exit(1); }
-if (results.length !== 6 || failed.length) process.exit(1);
+if (results.length !== 10 || failed.length) process.exit(1);

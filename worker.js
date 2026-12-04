@@ -2787,14 +2787,19 @@ if(path==='/api/profile/merge-device'&&method==='POST'){
   const pets=[...cur.pets],records=[...cur.records],favorites=[...cur.favorites];
   const petIds=new Set(pets.map(p=>String(p?.id||''))),recIds=new Set(records.map(r=>String(r?.id||'')));
   const added={pets:[],records:[],favorites:[]},skipped={pets:[],records:[],favorites:[]};
-  for(const p of devPets){if(petIds.has(p.id))continue;if(pets.length>=20){skipped.pets.push(p.id);continue}pets.push(p);petIds.add(p.id);added.pets.push(p.id)}
-  let size=JSON.stringify({pets,records,favorites:[...new Set([...favorites,...devFavs])].slice(0,30)}).length;
-  for(const r of devRecs){if(recIds.has(r.id))continue;const need=JSON.stringify(r).length+1;if(!petIds.has(r.petId)||records.length>=200||size+need>55000){skipped.records.push(r.id);continue}records.push(r);recIds.add(r.id);size+=need;added.records.push(r.id)}
-  for(const f of devFavs){if(favorites.includes(f))continue;if(favorites.length>=30){skipped.favorites.push(f);continue}favorites.push(f);added.favorites.push(f)}
+  /* 최종 profile_json 55,000자 한도를 아이·기록·병원 모두에 적용(GPT 2차 검토 3) */
+  let size=JSON.stringify({pets,records,favorites}).length;
+  const fits=x=>size+JSON.stringify(x).length+1<=55000;
+  for(const p of devPets){if(petIds.has(p.id))continue;if(pets.length>=20||!fits(p)){skipped.pets.push(p.id);continue}pets.push(p);petIds.add(p.id);size+=JSON.stringify(p).length+1;added.pets.push(p.id)}
+  for(const f of devFavs){if(favorites.includes(f))continue;if(favorites.length>=30||!fits(f)){skipped.favorites.push(f);continue}favorites.push(f);size+=JSON.stringify(f).length+1;added.favorites.push(f)}
+  for(const r of devRecs){if(recIds.has(r.id))continue;if(!petIds.has(r.petId)||records.length>=200||!fits(r)){skipped.records.push(r.id);continue}records.push(r);recIds.add(r.id);size+=JSON.stringify(r).length+1;added.records.push(r.id)}
   const profile={pets,records,favorites};
   const complete=!skipped.pets.length&&!skipped.records.length&&!skipped.favorites.length;
   if(!added.pets.length&&!added.records.length&&!added.favorites.length)return json({saved:false,profile,added,skipped,complete});
-  const res=await db.prepare('UPDATE owners SET profile_json=?,updated_at=? WHERE id=? AND profile_json IS ?').bind(JSON.stringify(profile),now(),sess.ownerId,row.profile_json).run();
+  const body=JSON.stringify(profile);
+  if(body.length>55000)throw new HttpError('건강 기록 용량이 너무 큽니다.',413);
+  /* 저장 순간에도 체험 계정인지 확인(GPT 2차 검토 1): SELECT 뒤 /api/auth/claim으로 정식 전환되면 저장하지 않음 */
+  const res=await db.prepare("UPDATE owners SET profile_json=?,updated_at=? WHERE id=? AND profile_json IS ? AND username LIKE 'zg\\_%' ESCAPE '\\'").bind(body,now(),sess.ownerId,row.profile_json).run();
   if(res?.meta?.changes===1)return json({saved:true,profile,added,skipped,complete});
  }
  throw new HttpError('다른 곳에서 기록을 저장 중이에요. 잠시 후 다시 시도해 주세요.',409);
