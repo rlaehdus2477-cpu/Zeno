@@ -15,6 +15,8 @@ on:
       - "tests/pass-flow.mjs"
       - "tests/pass-nutrition-unit.mjs"
       - "tests/inpatient-care-flow.mjs"
+      - "tests/guest-profile-move-flow.mjs"
+      - "tests/guest-profile-move-ui.mjs"
       - ".github/workflows/test-booking-flow.yml"
   workflow_dispatch:
 
@@ -49,6 +51,16 @@ jobs:
           NO_PROXY: "127.0.0.1,localhost"
       - name: Inpatient and night care tests (local D1 only)
         run: node tests/inpatient-care-flow.mjs
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+      - name: Guest device records move to guest account - server (local D1 only)
+        run: node tests/guest-profile-move-flow.mjs
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+      - name: Install Playwright for guest move UI test
+        run: npm install --no-save --no-package-lock playwright@1.65.1 && npx playwright install --with-deps chromium
+      - name: Guest device records move to guest account - browser + local D1
+        run: node tests/guest-profile-move-ui.mjs
         env:
           NO_PROXY: "127.0.0.1,localhost"
       - name: ZENO PASS nutrition calculation tests

@@ -2586,7 +2586,7 @@ if(!env.DB)return fail('D1 데이터베이스 연결이 필요합니다. SETUP.m
 {const cmWs=await communityWebSocket(request,env,path,url);if(cmWs)return cmWs;const cmRes=await communityDispatch(request,env,url,path,method);if(cmRes)return cmRes;}
 {const lpRes=await lostBoardDispatch(request,env,url,path,method);if(lpRes)return lpRes;}
 const db=env.DB;let data={};if(['POST','PATCH','PUT'].includes(method)){
- const maxBody=method==='PUT'&&/^\/api\/pet-photos\/[a-zA-Z0-9_-]{1,90}$/.test(path)?90000:(method==='POST'&&path==='/api/pass/receipts/photo'?1400000:18000);
+ const maxBody=method==='PUT'&&/^\/api\/pet-photos\/[a-zA-Z0-9_-]{1,90}$/.test(path)?90000:(method==='POST'&&path==='/api/pass/receipts/photo'?1400000:(method==='POST'&&path==='/api/profile/merge-device'?60000:18000));
  const size=Number(request.headers.get('content-length')||0);
  assert(size<=maxBody,'요청이 너무 큽니다.',413);
  const raw=await request.text();assert(new TextEncoder().encode(raw).length<=maxBody,'요청이 너무 큽니다.',413);
@@ -2766,6 +2766,39 @@ if(path==='/api/auth/me'&&method==='GET'){
  const sess=await checkOwner(request,env);const row=await db.prepare('SELECT id,username,display_name FROM owners WHERE id=?').bind(sess.ownerId).first();
  assert(row,'가입 정보를 확인할 수 없습니다.',401);return json({owner:{id:row.id,username:row.username,displayName:row.display_name,guest:String(row.username||'').startsWith('zg_')}});
 }
+/* 2026-12-04 기기 기록 → 체험 계정 이전(PR #378). 전체 교체(PUT /api/profile)가 아니라 서버에서 병합합니다.
+   - 체험 계정(zg_)만 허용
+   - 계정에 이미 있는 기록이 우선, 없는 id만 추가. 기기 기록 안의 중복 id 제거
+   - 아이 20·기록 200·병원 30·용량 한도를 넘거나, 연결된 아이가 없는 기록은 건너뛰고 skipped로 알려 줌(complete=false)
+   - profile_json이 읽은 값 그대로일 때만 저장(compare-and-swap)해서 다른 탭·기기의 최신 저장을 덮어쓰지 않음 */
+if(path==='/api/profile/merge-device'&&method==='POST'){
+ const sess=await checkOwner(request,env);
+ const arr=v=>Array.isArray(v)?v:[];
+ assert(arr(data.pets).length<=200&&arr(data.records).length<=2000&&arr(data.favorites).length<=300,'기기 기록이 너무 많습니다.',413);
+ const seen=new Set(),devPets=[],devRecs=[];
+ for(const p of arr(data.pets)){if(!p||typeof p!=='object')continue;const x={id:clean(p.id,90),name:clean(p.name,35),species:clean(p.species,30),age:clean(p.age,25),weight:clean(p.weight,25),homeHospitalId:clean(p.homeHospitalId,30),...(zpPetSex(p.sex)?{sex:zpPetSex(p.sex)}:{})};if(!x.id||!x.name||seen.has('p:'+x.id))continue;seen.add('p:'+x.id);devPets.push(x)}
+ for(const r of arr(data.records)){if(!r||typeof r!=='object')continue;const x={id:clean(r.id,90),petId:clean(r.petId,90),kind:clean(r.kind,35),date:clean(r.date,10),memo:clean(r.memo,1000)};if(!x.id||!x.petId||seen.has('r:'+x.id))continue;seen.add('r:'+x.id);devRecs.push(x)}
+ const devFavs=[...new Set(arr(data.favorites).map(f=>clean(f,30)))].filter(f=>/^(?:pub[0-9]{3}|[a-z][a-z0-9]{1,25})$/.test(f));
+ for(let attempt=0;attempt<4;attempt++){
+  const row=await db.prepare('SELECT username,profile_json FROM owners WHERE id=?').bind(sess.ownerId).first();
+  assert(row,'가입 정보를 확인할 수 없습니다.',401);
+  assert(String(row.username||'').startsWith('zg_'),'체험 계정에서만 기기 기록을 옮길 수 있어요.',409);
+  const cur=profileParse(row.profile_json);
+  const pets=[...cur.pets],records=[...cur.records],favorites=[...cur.favorites];
+  const petIds=new Set(pets.map(p=>String(p?.id||''))),recIds=new Set(records.map(r=>String(r?.id||'')));
+  const added={pets:[],records:[],favorites:[]},skipped={pets:[],records:[],favorites:[]};
+  for(const p of devPets){if(petIds.has(p.id))continue;if(pets.length>=20){skipped.pets.push(p.id);continue}pets.push(p);petIds.add(p.id);added.pets.push(p.id)}
+  let size=JSON.stringify({pets,records,favorites:[...new Set([...favorites,...devFavs])].slice(0,30)}).length;
+  for(const r of devRecs){if(recIds.has(r.id))continue;const need=JSON.stringify(r).length+1;if(!petIds.has(r.petId)||records.length>=200||size+need>55000){skipped.records.push(r.id);continue}records.push(r);recIds.add(r.id);size+=need;added.records.push(r.id)}
+  for(const f of devFavs){if(favorites.includes(f))continue;if(favorites.length>=30){skipped.favorites.push(f);continue}favorites.push(f);added.favorites.push(f)}
+  const profile={pets,records,favorites};
+  const complete=!skipped.pets.length&&!skipped.records.length&&!skipped.favorites.length;
+  if(!added.pets.length&&!added.records.length&&!added.favorites.length)return json({saved:false,profile,added,skipped,complete});
+  const res=await db.prepare('UPDATE owners SET profile_json=?,updated_at=? WHERE id=? AND profile_json IS ?').bind(JSON.stringify(profile),now(),sess.ownerId,row.profile_json).run();
+  if(res?.meta?.changes===1)return json({saved:true,profile,added,skipped,complete});
+ }
+ throw new HttpError('다른 곳에서 기록을 저장 중이에요. 잠시 후 다시 시도해 주세요.',409);
+}
 if(path==='/api/profile'&&method==='PUT'){
  const sess=await checkOwner(request,env);const profile=validProfile(data);
  await db.prepare('UPDATE owners SET profile_json=?,updated_at=? WHERE id=?').bind(JSON.stringify(profile),now(),sess.ownerId).run();
@@ -2786,6 +2819,11 @@ if(/^\/api\/pet-photos\/[a-zA-Z0-9_-]{1,90}$/.test(path)&&['PUT','DELETE'].inclu
  }
  const image=String(data.image||'');
  assert(image.length<=75000&&/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(image),'사진 형식이나 크기를 확인해 주세요.',413);
+ /* onlyIfMissing(2026-12-04 기기 기록 이전): 계정에 이미 있는 사진은 덮어쓰지 않음 */
+ if(data.onlyIfMissing===true){
+  const r=await db.prepare('INSERT INTO owner_pet_photos(owner_id,pet_id,image_data,updated_at) VALUES(?,?,?,?) ON CONFLICT(owner_id,pet_id) DO NOTHING').bind(sess.ownerId,petId,image,now()).run();
+  return json({saved:r?.meta?.changes===1,existed:r?.meta?.changes!==1});
+ }
  await db.prepare('INSERT INTO owner_pet_photos(owner_id,pet_id,image_data,updated_at) VALUES(?,?,?,?) ON CONFLICT(owner_id,pet_id) DO UPDATE SET image_data=excluded.image_data, updated_at=excluded.updated_at').bind(sess.ownerId,petId,image,now()).run();
  return json({saved:true});
 }

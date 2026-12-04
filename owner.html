@@ -9025,43 +9025,77 @@ function zenoPoll(){
  if(!zenoCanPoll())return;
  refresh().catch(err=>console.warn('ZENO background sync:',err));
 }
-/* 2026-12-04 체험 계정 자동 연결(#377) 이후 '내 아이'가 0마리로 보이던 문제 수정.
-   로그인 없이 이 기기에만 저장해 둔 아이·건강 기록·저장한 병원을 체험 계정에 처음 연결될 때 한 번 옮깁니다.
-   - 체험 계정(zg_)에만 적용, 정식 계정에는 기기 기록을 섞지 않음
-   - 계정에 이미 있는 기록은 그대로 두고 없는 것만 추가(id 기준)
-   - 기기 기록은 지우지 않음. 실패하면 다음 실행 때 다시 시도 */
+/* 2026-12-04 체험 계정 자동 연결(#377) 이후 '내 아이'가 0마리로 보이던 문제 수정 (PR #378, GPT 검토 반영).
+   로그인 없이 이 기기에만 저장해 둔 아이·건강 기록·저장한 병원·사진을 체험 계정으로 옮깁니다.
+   - 서버가 확인한 체험 계정(owner.guest===true)일 때만 새로 시작
+   - 처음 옮긴 계정을 기기에 기록(ZENO_GUEST_MOVE_KEY). 다른 계정으로는 자동으로 옮기지 않음
+   - 프로필 이전과 사진 이전 상태를 따로 관리. 실패한 사진만 다음 실행 때 다시 시도
+   - 서버 병합(/api/profile/merge-device): 계정 기록 우선, 다른 탭·기기 저장을 덮어쓰지 않음
+   - 한도 초과·연결된 아이 없는 기록은 완료 처리하지 않고 다음 실행 때 다시 시도
+   - 계정에 이미 있는 사진은 덮어쓰지 않음(onlyIfMissing)
+   - 이전 중 로그아웃·계정 변경·직접 수정이 생기면 결과를 반영하지 않고 다음 실행 때 다시 시도
+   - 기기 원본 기록은 지우지 않음 */
+const ZENO_GUEST_MOVE_KEY='zeno-guest-profile-move-v1';
+let zenoGuestMoving=false;
+function zenoGuestMoveRead(){try{const d=JSON.parse(localStorage.getItem(ZENO_GUEST_MOVE_KEY)||'null');return d&&typeof d==='object'&&typeof d.ownerId==='string'&&d.ownerId?d:null}catch{return null}}
+function zenoGuestMoveWrite(d){try{localStorage.setItem(ZENO_GUEST_MOVE_KEY,JSON.stringify(d));return true}catch{return false}}
+function zenoGuestMoveSource(){
+ const local=zenoGuestProfileRead(),seen=new Set(),photos={};
+ const pets=[],records=[];
+ for(const p of local.pets){if(!p||typeof p!=='object'||!p.id||!p.name||seen.has('p:'+p.id))continue;seen.add('p:'+p.id);const c={...p};const ph=zenoPetPhotoSource(c.photoUrl);delete c.photoUrl;if(ph&&ph.startsWith('data:'))photos[c.id]=ph;pets.push(c)}
+ for(const r of local.records){if(!r||typeof r!=='object'||!r.id||!r.petId||seen.has('r:'+r.id))continue;seen.add('r:'+r.id);records.push(r)}
+ const favorites=[...new Set(local.favorites.filter(f=>typeof f==='string'&&f))];
+ return {pets,records,favorites,photos};
+}
 async function zenoMoveGuestProfileToAccount(){
- if(APP_MODE!=='owner'||!state.ownerToken||!zenoIsGuest()||!state.owner?.id||!state.profileLoaded||state.profileSaving)return false;
- const doneKey='zeno-guest-profile-moved-'+state.owner.id;
- try{if(localStorage.getItem(doneKey))return false}catch{return false}
- const mark=()=>{try{localStorage.setItem(doneKey,new Date().toISOString())}catch{}};
- const local=zenoGuestProfileRead();
- if(!local.pets.length&&!local.records.length&&!local.favorites.length){mark();return false}
- const has=(arr,key)=>new Set(arr.map(x=>String(key(x)||'')));
- const petIds=has(state.pets,p=>p?.id),recIds=has(state.records,r=>r?.id);
- const photos={};
- const addPets=local.pets.filter(p=>p&&p.id&&p.name&&!petIds.has(String(p.id))).map(p=>{const c={...p};const ph=zenoPetPhotoSource(c.photoUrl);delete c.photoUrl;if(ph&&ph.startsWith('data:'))photos[c.id]=ph;return c});
- const addRecs=local.records.filter(r=>r&&r.id&&r.petId&&!recIds.has(String(r.id)));
- const pets=[...state.pets.map(p=>{const c={...p};delete c.photoUrl;return c}),...addPets].slice(0,20);
- const records=[...state.records,...addRecs].slice(0,200);
- const favorites=[...new Set([...state.favorites,...local.favorites])].slice(0,30);
- if(!addPets.length&&!addRecs.length&&favorites.length===state.favorites.length){mark();return false}
- state.profileSaving=true;
- try{
-  await api('PUT','/api/profile',{pets,records,favorites});
-  state.pets=pets;state.records=records;state.favorites=favorites;
-  state.profileSaving=false;state.profileSaveError='';
-  mark();
-  for(const [id,image] of Object.entries(photos)){
-   if(!pets.some(p=>p.id===id))continue;
-   try{await api('PUT','/api/pet-photos/'+encodeURIComponent(id),{image});state.petPhotos[id]=image}catch(err){console.warn('ZENO guest photo move:',err)}
-  }
-  return true;
- }catch(err){
-  state.profileSaving=false;
-  console.warn('ZENO guest profile move:',err);
-  return false;
+ if(APP_MODE!=='owner'||zenoGuestMoving)return false;
+ const token=state.ownerToken,owner=state.owner;
+ if(!token||!owner?.id||!state.profileLoaded||state.profileSaving)return false;
+ let move=zenoGuestMoveRead();
+ if(move&&move.ownerId!==owner.id)return false;
+ if(move&&move.profileDone&&!(move.photosPending||[]).length)return false;
+ const src=zenoGuestMoveSource();
+ if(!move){
+  if(owner.guest!==true)return false;
+  if(!src.pets.length&&!src.records.length&&!src.favorites.length)return false;
+  move={ownerId:owner.id,startedAt:new Date().toISOString(),profileDone:false,photosPending:Object.keys(src.photos)};
+  if(!zenoGuestMoveWrite(move))return false;
  }
+ const same=()=>state.ownerToken===token&&state.owner?.id===owner.id;
+ zenoGuestMoving=true;
+ let changed=false;
+ try{
+  /* 회원가입 전환(/api/auth/claim) 뒤에는 서버 병합을 하지 않고(체험 계정 전용) 남은 사진만 다시 시도 */
+  if(!move.profileDone&&owner.guest===true){
+   const revision=zenoProfileRevision;
+   state.profileSaving=true;
+   let out;
+   try{out=await api('POST','/api/profile/merge-device',{pets:src.pets,records:src.records,favorites:src.favorites})}
+   finally{if(same())state.profileSaving=false}
+   if(!same()||revision!==zenoProfileRevision||!out?.profile)return false;
+   state.pets=out.profile.pets||[];state.records=out.profile.records||[];state.favorites=out.profile.favorites||[];
+   changed=true;
+   move.profileDone=out.complete===true;
+   move.skipped={pets:(out.skipped?.pets||[]).length,records:(out.skipped?.records||[]).length,favorites:(out.skipped?.favorites||[]).length};
+   if(!move.profileDone&&!move.notified){move.notified=true;toast('저장 한도 때문에 일부 기록은 옮기지 못했어요. 이 기기에는 그대로 남아 있어요.')}
+   zenoGuestMoveWrite(move);
+  }
+  const pending=[];
+  for(const id of move.photosPending||[]){
+   const image=src.photos[id];
+   if(!image)continue;
+   if(!state.pets.some(p=>p.id===id)){pending.push(id);continue}
+   if(state.petPhotos[id])continue;
+   try{
+    const r=await api('PUT','/api/pet-photos/'+encodeURIComponent(id),{image,onlyIfMissing:true});
+    if(!same())return changed;
+    if(r?.saved){state.petPhotos[id]=image;changed=true}
+   }catch(err){if(!same())return changed;console.warn('ZENO guest photo move:',err);pending.push(id)}
+  }
+  if(same()){move.photosPending=pending;if(move.profileDone&&!pending.length)move.doneAt=new Date().toISOString();zenoGuestMoveWrite(move)}
+  return changed;
+ }catch(err){console.warn('ZENO guest profile move:',err);return changed}
+ finally{zenoGuestMoving=false}
 }
 async function start(){
  if(zenoStarted||zenoStartPending)return;
