@@ -9025,6 +9025,44 @@ function zenoPoll(){
  if(!zenoCanPoll())return;
  refresh().catch(err=>console.warn('ZENO background sync:',err));
 }
+/* 2026-12-04 체험 계정 자동 연결(#377) 이후 '내 아이'가 0마리로 보이던 문제 수정.
+   로그인 없이 이 기기에만 저장해 둔 아이·건강 기록·저장한 병원을 체험 계정에 처음 연결될 때 한 번 옮깁니다.
+   - 체험 계정(zg_)에만 적용, 정식 계정에는 기기 기록을 섞지 않음
+   - 계정에 이미 있는 기록은 그대로 두고 없는 것만 추가(id 기준)
+   - 기기 기록은 지우지 않음. 실패하면 다음 실행 때 다시 시도 */
+async function zenoMoveGuestProfileToAccount(){
+ if(APP_MODE!=='owner'||!state.ownerToken||!zenoIsGuest()||!state.owner?.id||!state.profileLoaded||state.profileSaving)return false;
+ const doneKey='zeno-guest-profile-moved-'+state.owner.id;
+ try{if(localStorage.getItem(doneKey))return false}catch{return false}
+ const mark=()=>{try{localStorage.setItem(doneKey,new Date().toISOString())}catch{}};
+ const local=zenoGuestProfileRead();
+ if(!local.pets.length&&!local.records.length&&!local.favorites.length){mark();return false}
+ const has=(arr,key)=>new Set(arr.map(x=>String(key(x)||'')));
+ const petIds=has(state.pets,p=>p?.id),recIds=has(state.records,r=>r?.id);
+ const photos={};
+ const addPets=local.pets.filter(p=>p&&p.id&&p.name&&!petIds.has(String(p.id))).map(p=>{const c={...p};const ph=zenoPetPhotoSource(c.photoUrl);delete c.photoUrl;if(ph&&ph.startsWith('data:'))photos[c.id]=ph;return c});
+ const addRecs=local.records.filter(r=>r&&r.id&&r.petId&&!recIds.has(String(r.id)));
+ const pets=[...state.pets.map(p=>{const c={...p};delete c.photoUrl;return c}),...addPets].slice(0,20);
+ const records=[...state.records,...addRecs].slice(0,200);
+ const favorites=[...new Set([...state.favorites,...local.favorites])].slice(0,30);
+ if(!addPets.length&&!addRecs.length&&favorites.length===state.favorites.length){mark();return false}
+ state.profileSaving=true;
+ try{
+  await api('PUT','/api/profile',{pets,records,favorites});
+  state.pets=pets;state.records=records;state.favorites=favorites;
+  state.profileSaving=false;state.profileSaveError='';
+  mark();
+  for(const [id,image] of Object.entries(photos)){
+   if(!pets.some(p=>p.id===id))continue;
+   try{await api('PUT','/api/pet-photos/'+encodeURIComponent(id),{image});state.petPhotos[id]=image}catch(err){console.warn('ZENO guest photo move:',err)}
+  }
+  return true;
+ }catch(err){
+  state.profileSaving=false;
+  console.warn('ZENO guest profile move:',err);
+  return false;
+ }
+}
 async function start(){
  if(zenoStarted||zenoStartPending)return;
  zenoStartPending=true;
@@ -9054,6 +9092,7 @@ async function start(){
    catch(err){if(/인증|401|로그인/.test(err.message)){state.ownerToken='';state.owner=null;localStorage.removeItem('zeno-owner-auth');zenoApplyGuestProfile()}}
   }
   await refresh();
+  if(await zenoMoveGuestProfileToAccount())render();
   zenoStarted=true;
   if(!zenoPollTimer)zenoPollTimer=setInterval(zenoPoll,25000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)zenoPoll()});
