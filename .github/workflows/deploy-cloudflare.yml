@@ -256,7 +256,7 @@ jobs:
             return JSON.stringify(JSON.parse(html.slice(start+'const HOSPITALS='.length,end+1)).map(h=>[h.id,h.reservationInfo||null,h.reservationUrl||null]));
           };
           const expectedReservationSnapshot=reservationSnapshot(fs.readFileSync('owner.html','utf8'));
-          const base='https://zeno.rlaehdus2477.workers.dev';
+          const base='https://zeno.zenopet.workers.dev';
           async function get(path){
             const response=await fetch(base+path,{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
             if(!response.ok)throw Error(path+' returned HTTP '+response.status);
@@ -389,7 +389,7 @@ jobs:
           import fs from 'node:fs';
           import {chromium} from 'playwright';
           import {verifyEmergencyDirectory} from './tests/emergency-directory-ui.mjs';
-          const base='https://zeno.rlaehdus2477.workers.dev';
+          const base='https://zeno.zenopet.workers.dev';
           const expected=fs.readFileSync('worker.js','utf8').match(/const OWNER_UI_REVISION\s*=\s*'([^']+)'/)?.[1];
           assert.ok(expected);
           fs.mkdirSync('screenshots/live-detail',{recursive:true});
@@ -527,7 +527,7 @@ jobs:
       - name: Verify deployed nutrition catalog in mobile Chromium (read-only fixtures)
         run: node tests/pass-nutrition-ui.mjs
         env:
-          ZENO_LIVE_URL: https://zeno.rlaehdus2477.workers.dev/owner
+          ZENO_LIVE_URL: https://zeno.zenopet.workers.dev/owner
 
       - name: Upload production nutrition screenshots
         if: always()
